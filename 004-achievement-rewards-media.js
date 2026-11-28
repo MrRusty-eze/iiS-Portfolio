@@ -1,7 +1,7 @@
 // Newest first. Upload a file to the repository, then add a line inside the [ ].
 // { file: "photo1.png", caption: "What it shows", date: "2026-11-27" },
 const MEDIA = [
-  { file: "004-achievement-rewards-01-journal-in-hand.png", caption: "The Achievement Journal in your hotbar.", date: "2026-11-28" },
+  { file: "004-achievement-rewards-01-journal-in-hand.jpg", caption: "The Achievement Journal in your hotbar.", date: "2026-11-28" },
   { file: "004-achievement-rewards-02-journal-recipe.png", caption: "The Achievement Journal recipe.", date: "2026-11-28" },
   { file: "004-achievement-rewards-03-journal-home.png", caption: "The journal home screen: points, completion out of 179 achievements, and rewards waiting.", date: "2026-11-28" },
   { file: "004-achievement-rewards-04-journal-menu.png", caption: "Every list is a tap away: In Progress, Completed, Categories, Secret Achievements and All Achievements.", date: "2026-11-28" },
