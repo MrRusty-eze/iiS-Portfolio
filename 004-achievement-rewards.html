@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Achievement Rewards</title>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Pixelify+Sans:wght@600&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head><body><main><a href="index.html">All mods</a><div class="head"><img src="004-achievement-rewards-icon.png" alt=""><h1>Achievement Rewards</h1></div><p>Achievements, rewards and long-term progression.</p>
+<h2>Features</h2><ul><li>Achievement Journal item</li><li>Achievements sorted by category and tier</li><li>Points that count toward one-time milestones</li><li>Reward items including shoulder lanterns, a hammer and a Sculk Vial</li></ul><p>For Minecraft Bedrock 1.26.30 or newer.</p>
+<h2>Images and videos</h2><div class="gallery" id="g"><p>No images or videos yet.</p></div><nav><a href="index.html">All mods</a><a href="005-crouched-miner.html">Next: Crouched Miner</a></nav>
+<script src="004-achievement-rewards-media.js"></script><script>
+const g=document.getElementById("g");if(MEDIA.length)g.textContent="";
+for(const m of MEDIA){const f=document.createElement("figure");f.className="slot";const vid=/\.(mp4|webm|mov)$/i.test(m.file);
+const el=document.createElement(vid?"video":"img");el.src=encodeURIComponent(m.file);if(vid){el.controls=true;el.playsInline=true;el.preload="metadata"}else{el.alt=m.caption||"";el.loading="lazy"}
+const c=document.createElement("figcaption");c.textContent=[m.caption,m.date].filter(Boolean).join(", ");f.append(el,c);g.append(f)}
+</script></main></body></html>
