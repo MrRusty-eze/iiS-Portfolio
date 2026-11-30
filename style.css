@@ -62,3 +62,22 @@ a.card:hover{transform:translateY(-4px)}
 h2.sub{margin:48px 0 20px}
 footer{margin-top:80px;padding:24px 0 40px;color:var(--muted);font-size:.9rem;text-align:center}
 @media (max-width:760px){.hero-grid{grid-template-columns:1fr}.logo-disc{order:-1;width:150px}.hero{border-radius:0 0 40px 40px}}
+
+/* ---- Mod detail pages (001-backpack.html etc.) ---- */
+body{font-family:Poppins,"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px clamp(16px,5vw,28px) 56px}
+main>a:first-child{display:inline-block;margin-bottom:18px;font-weight:600;color:var(--blood);text-decoration:none}
+main>a:first-child::before{content:"\2190  "}
+main .head{display:flex;align-items:center;gap:16px;margin-bottom:12px}
+main .head img{width:72px;height:72px;flex:none;border-radius:14px;object-fit:cover;background:var(--thorn)}
+main h1{margin:0;font-size:clamp(1.8rem,6vw,2.6rem);line-height:1.1;letter-spacing:-.02em}
+main h2{margin:30px 0 10px;font-size:1.2rem}
+main .note{margin:0 0 6px;font-size:1.1rem;color:var(--muted)}
+main ul{margin:0 0 14px;padding-left:1.2em}
+main li{margin-bottom:4px}
+main p a,main nav a{color:var(--blood);font-weight:600}
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px}
+.slot{margin:0}
+.slot img,.slot video{display:block;width:100%;max-width:100%;height:auto;border-radius:12px;background:var(--thorn)}
+.slot figcaption{margin-top:6px;font-size:.85rem;color:var(--muted)}
+main nav{margin-top:36px;padding-top:18px;border-top:1px solid #dccfd0}
