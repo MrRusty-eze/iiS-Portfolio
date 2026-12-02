@@ -1,0 +1,18 @@
+Paste ONE line near the top of each page (under the <h1> title or the tagline).
+
+001-backpack.html
+<p class="get-it"><a href="https://www.curseforge.com/minecraft-bedrock/addons/iis-vanilla-style-backpacks">Get it on CurseForge</a></p>
+
+002-auto-builder.html
+<p class="get-it"><a href="https://www.curseforge.com/minecraft-bedrock/addons/iis-auto-builder-exploration-traversal-tool">Get it on CurseForge</a></p>
+
+003-enchantment-overhaul.html
+<p class="get-it"><a href="https://www.curseforge.com/minecraft-bedrock/addons/iis-enchanters-overhaul">Get it on CurseForge</a></p>
+
+004-achievement-rewards.html
+<p class="get-it"><a href="https://www.curseforge.com/minecraft-bedrock/addons/iis-journal-of-achievements">Get it on CurseForge</a></p>
+
+005-crouched-miner.html
+<p class="get-it"><a href="https://www.curseforge.com/minecraft-bedrock/addons/iis-crouched-miner">Get it on CurseForge</a></p>
+
+Not included: 006 Food Insight (no CurseForge link given yet).
