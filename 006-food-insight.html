@@ -1,9 +1,57 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Food Insight</title>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Kalam:wght@400;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head><body><main><a href="index.html">All mods</a><div class="head"><img src="006-food-insight-icon.png" alt=""><h1>Food Insight</h1></div><p class="note">See what that snack will actually do before you eat it.</p><h2>What’s in it</h2><ul><li>Food values, saturation and exhaustion on screen</li><li>Preview for the food you are holding</li><li>Uses the title channel, so titles from maps or other add-ons may briefly clash with it</li><li>Turn the HUD off with /scriptevent foodinsight:hud off</li></ul><p>For Minecraft Bedrock 1.26.60 or newer.</p>
-<h2>Take a look</h2><div class="gallery" id="g"><p>Pictures are on the way.</p></div><nav><a href="index.html">All mods</a><a href="007-potions-fletching.html">Next: Potions &amp; Fletching Expansion</a></nav>
-<script src="006-food-insight-media.js"></script><script>
-const g=document.getElementById("g");if(MEDIA.length)g.textContent="";
-for(const m of MEDIA){const f=document.createElement("figure");f.className="slot";const vid=/\.(mp4|webm|mov)$/i.test(m.file);
-const el=document.createElement(vid?"video":"img");el.src=encodeURIComponent(m.file);if(vid){el.controls=true;el.playsInline=true;el.preload="metadata"}else{el.alt=m.caption||"";el.loading="lazy"}
-const c=document.createElement("figcaption");c.textContent=[m.caption,m.date].filter(Boolean).join(", ");f.append(el,c);g.append(f)}
-</script></main></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Food Insight</title>
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chelsea+Market&family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="a-fae">
+<header class="site-header"><div class="wrap">
+<a class="brand" href="index.html">Internal Ink Softworks</a>
+<nav aria-label="Main"><ul class="site-nav"><li><a href="index.html">Home</a></li><li><a href="index.html#about">About</a></li><li><a href="index.html#work">Our work</a></li><li><a href="minecraft.html" aria-current="page">Minecraft mods</a></li></ul></nav>
+</div></header>
+<main><div class="wrap">
+<div class="crumbs"><a href="minecraft.html">← All mods</a></div>
+<div class="mod-head"><img src="006-food-insight-icon.png" alt=""><h1>Food Insight</h1></div>
+<p class="lead">See what that snack will actually do before you eat it.</p>
+
+<h2>What’s in it</h2>
+<ul class="feat"><li>Food values, saturation and exhaustion on screen</li><li>Preview for the food you are holding</li><li>Uses the title channel, so titles from maps or other add-ons may briefly clash with it</li><li>Turn the HUD off with <code>/scriptevent foodinsight:hud off</code></li></ul>
+<p class="ver">For Minecraft Bedrock 1.26.60 or newer.</p>
+
+<h2>Take a look</h2>
+<div id="gallery" class="gallery"></div>
+
+<div class="pager"><a href="minecraft.html">← All mods</a><a href="007-potions-fletching.html">Next: Potions &amp; Fletching Expansion →</a></div>
+</div></main>
+<footer class="site-footer"><div class="wrap">&copy; Internal Ink Softworks</div></footer>
+<script src="006-food-insight-media.js"></script>
+<script>
+(function(){
+  var box=document.getElementById("gallery");
+  var items=(typeof MEDIA!=="undefined"&&MEDIA&&MEDIA.length)?MEDIA:[];
+  if(!items.length){box.innerHTML='<p class="empty">Pictures are on the way.</p>';box.className="";return;}
+  var lb=document.createElement("div");lb.className="lightbox";lb.innerHTML="<img alt=''>";document.body.appendChild(lb);
+  lb.addEventListener("click",function(){lb.className="lightbox"});
+  items.forEach(function(it){
+    var fig=document.createElement("figure");fig.className="tile";
+    var isVid=/\.(mp4|webm|mov)$/i.test(it.file);
+    var el;
+    if(isVid){el=document.createElement("video");el.controls=true;el.setAttribute("playsinline","");el.preload="metadata";el.src=it.file;}
+    else{el=document.createElement("img");el.loading="lazy";el.src=it.file;el.alt=it.caption||"";
+      el.addEventListener("click",function(){lb.firstChild.src=it.file;lb.className="lightbox on"});}
+    fig.appendChild(el);
+    var cap=document.createElement("figcaption");
+    cap.appendChild(document.createTextNode(it.caption||""));
+    if(it.date){var d=document.createElement("span");d.className="d";d.textContent=(it.caption?", ":"")+it.date;cap.appendChild(d);}
+    fig.appendChild(cap);box.appendChild(fig);
+  });
+})();
+</script>
+</body>
+</html>
