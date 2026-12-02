@@ -7,7 +7,7 @@
 <link rel="icon" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Chelsea+Market&family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Fraunces:wght@500;700&family=Montserrat:wght@400;600;700&family=Unbounded:wght@500;600&display=swap" rel="stylesheet">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#2D1036">
 <style>
@@ -143,6 +143,16 @@ footer.site-footer{margin-top:56px;padding:26px 0 40px;text-align:center;color:v
 .lb-btn.off{opacity:.38;pointer-events:none;cursor:default}
 @media(min-width:720px){.lb-btn small{display:inline}}
 @media(max-width:380px){.lb-btn{padding:6px 11px;font-size:.82rem}.listing-bar .wrap{padding-left:12px;padding-right:12px}}
+
+/* fonts: Caprasimo = headings, Fraunces = subheadings, Montserrat = body, Unbounded = buttons and accents */
+:root{--display:"Caprasimo","Trebuchet MS","Segoe UI",system-ui,sans-serif;--sub:"Fraunces",Georgia,"Times New Roman",serif;--accent-font:"Unbounded","Montserrat","Segoe UI",system-ui,sans-serif}
+h3{font-family:var(--sub);font-weight:700}
+.btn,.get-it a,.badge,.lb-btn{font-family:var(--accent-font)}
+.btn,.get-it a{font-size:.85rem;font-weight:600}
+.badge{font-size:.68rem;font-weight:600}
+.lb-btn{font-size:.72rem;font-weight:600}
+.lb-btn small{font-family:var(--body);font-size:.78rem}
+@media(max-width:380px){.lb-btn{font-size:.66rem;padding:6px 10px}}
 </style>
 </head>
 <body class="a-honey" style="background-color:#2A1E30;color:#F1E2C6">
