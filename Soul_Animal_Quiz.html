@@ -494,7 +494,7 @@ function start(){
     el("p","small","Based on the uQuiz “What pinniped form would your daemon take?” by @firstginger. This is an early version: the first stage covers all 43 groups, and the animal stage is ready for every group too."));
   const b=el("button","go","Start the quiz");
   b.onclick=()=>run(Q.map(q=>[q[0],q[1].map(o=>o[0])]),"Stage 1",ans=>result(score(ans)));
-  const home=el("p","small");const a=el("a","","Back to Internal Ink Softworks");a.href="index.html";home.append(a);
+  const home=el("p","small");const a=el("a","","Back to questionnaires");a.href="questionnaires.html";home.append(a);
   app.append(b,home);
 }
 start();

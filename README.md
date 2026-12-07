@@ -1,5 +1,5 @@
-# iiS-minecraft
-Site: https://mrrusty-eze.github.io/iiS-minecraft/
+# iiS_Productions
+Site: https://mrrusty-eze.github.io/iiS_Productions/
 
 To add media: upload the file here, then add this line inside the [ ] of that mod's -media.js file:
 { file: "name.png", caption: "Text", date: "2026-11-27" },
