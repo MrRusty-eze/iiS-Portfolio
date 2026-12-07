@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#2D1036">
+<title>Soul Animal Quiz</title>
+<style>
+:root{--bg:#2D1036;--card:#3b1a48;--line:#5d3a6e;--ink:#f5ecf8;--dim:#bfa6c9;--gold:#f2c46d;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:28px 18px 60px}
+h1,h2{font-family:Georgia,serif;font-weight:700;line-height:1.2}
+h1{font-size:2.3rem;margin:.2em 0}
+h2{font-size:1.35rem;margin:.6em 0 1em}
+p{max-width:60ch}
+.meta,.small{color:var(--dim);font-size:.92rem}
+a{color:var(--gold)}
+button{font:inherit;color:inherit;cursor:pointer}
+.opt{display:block;width:100%;text-align:left;margin:0 0 10px;padding:13px 16px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.opt:hover{border-color:var(--gold)}
+.opt.on{background:var(--gold);color:#2D1036;border-color:var(--gold)}
+.go{margin:10px 8px 0 0;padding:13px 28px;background:var(--gold);color:#2D1036;border:0;border-radius:10px;font-weight:700}
+.go:disabled{opacity:.35;cursor:default}
+.alt{background:none;color:var(--gold);border:1px solid var(--gold)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.result{font-family:Georgia,serif;font-size:2.4rem;color:var(--gold);margin:.2em 0}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const AX="EDCIOSR";
+// Stage 1: 18 questions. Effects: letters = trait points (E extraversion, D dominance, C caution, I independence, O order, S sensitivity, R roaming); @ element; # time of day; ! fear
+const Q=[
+["Warning: This quiz has options that include spiders and snakes. The results image does NOT feature either animal (it’s a web and scales). I cannot guarantee you will not receive that answer, but this question will help offset the chances. Do you have a fear of spiders or snakes?",[["Spiders","!A"],["Snakes","!S"],["Both","!AS"],["Neither",""]]],
+["Are you more extroverted or introverted?",[["Very extroverted. I love spending my day with people and don’t get worn out easily.","E2"],["Extroverted. I like being around others, but at some point I hit a wall and need alone time.","E1"],["Introverted. I like being alone, but I get excited about hangouts with my friends.","E-1"],["Very introverted. I prefer to be alone and dread most social situations.","E-2"]]],
+["Do you have a large presence?",[["Yes, because I’m friendly and talkative.","E2"],["Yes, because of my intimidating confidence.","D2"],["No, I’m more a wallflower.","E-1 D-1"],["No, and I prefer to not attract attention.","E-1 D-2"],["Just around my friends.","E-1 I-1"]]],
+["What word best describes you?",[["Adaptable","R1 O-1"],["Ambitious","D2"],["Charismatic","E2 D1"],["Diligent","O2"],["Intuitive","S1 O-1"],["Logical","O1 C1"],["Original","O-2 I1"],["Specialized","I1 O1"]]],
+["Power, wisdom, or courage?",[["Power","D2"],["Wisdom","C1 O1"],["Courage","D1 C-2"]]],
+["What is your favorite time of day?",[["Morning","#m"],["Afternoon","#d"],["Evening","#e"],["Night","#n"]]],
+["What’s most important when making a decision?",[["That it’s what’s best for everyone and will make the group happy.","E1 I-2 S1"],["That it’s flexible and won’t lock me into a choice.","R1 O-2"],["That it’s based in fact and is something that’s worked in the past.","O2 C1"],["That it’s the choice I know I want to make, no matter what anyone else thinks.","D2 I2"],["That it’s safe and won’t be too much of a risk.","C2"],["That it’ll lead to the best possible outcome regardless of other factors.","D1 O1"]]],
+["What element do you most associate with?",[["Fire","@f"],["Earth","@e"],["Water","@w"],["Air","@a"],["Spirit","@s"]]],
+["What is your social circle like?",[["Huge, and I love making new friends!","E2 I-1"],["I have great friends I can rely on, I don’t really care about befriending strangers.","I1 C1"],["My social circle has changed depending on where I am in life and what I need from my friends.","R1 O-1"],["It’s hard to make friends with me, but once you do, we’re friends for life.","I1 S1"],["Maybe one good friend but mostly just me, myself, and I.","I2 E-2"]]],
+["What is your role in your friend group?",[["The leader, I’m a confident friend who comes up with plans.","D2 E1"],["The social butterfly, I love meeting people and finding new experiences.","E2 R1"],["The teasing and playful one, I know how to have a good time.","E1 O-1"],["The supportive peacemaker, I’m there for others and a shoulder to cry on.","I-1 S1"],["The insecure and anxious one, I tend to need a lot of support.","C1 S2 D-1"],["The withdrawn one, I struggle with being emotionally vulnerable and connecting with others.","I2 E-1 S1"]]],
+["Security or freedom?",[["Security","C2"],["Freedom","R2 C-1"]]],
+["You are happiest when",[["You feel part of something greater than yourself","I-2"],["You’re laughing with friends","E1"],["You finish a challenge","D1"],["You’re teaching others","I-1 O1"],["You create something new","O-2 I1"],["You’re learning new things","O1 I1"],["You get to demonstrate expertise to others","D1 E1"]]],
+["Are you competitive?",[["Yes, absolutely","D2"],["It depends on the circumstances",""],["No, not at all","D-2"]]],
+["What is a weakness of yours?",[["Carefree","O-2 C-1"],["Guarded","S1 I1"],["Independent","I2"],["Manipulative","D1 O-1"],["Passive","D-2"],["Perfectionistic","O2"],["Self-doubting","S2 D-1"],["Self-serving","I1 D1"],["Unfocused","O-2"]]],
+["How hard is it for you to move on?",[["Very difficult. I will see projects and relationships until their bitter end.","S2 O1"],["A little hard. I take things to heart so it’s a while before I move on, but I do.","S1"],["Alright. I’m good at making mature decisions and deciding when a change needs to be made.","O1"],["Easily. If something or someone isn’t working, I move on.","R1 S-1"]]],
+["Fight or flight?",[["I will always pick fight to defend myself and the things that matter to me.","D2 C-2"],["Fight unless the challenge is too great, then flight.","D1 C-1"],["Flight unless I feel cornered, then fight.","C1"],["I will always pick flight, I value self-preservation and survival.","C2 D-1"]]],
+["Are you more lawful, neutral, or chaotic?",[["Lawful","O2"],["Neutral",""],["Chaotic","O-2"]]],
+["How far are you willing to travel?",[["Home is wherever I am.","R1"],["I want to experience the whole world, home will be there when I’m done.","R2"],["As far as I need to achieve my goals.","R1 D1"],["Traveling is fine but not too far or for too long.","R-1 C1"],["I feel no need to travel, I’m happy at home.","R-2"]]]
+];
+// Category profiles: name|E,D,C,I,O,S,R|element|time|share of takers (%).
+const CATS=`Wild cat|-1,2,-1,2,0,-1,1|f|n|4
+Corvid|1,1,0,0,-1,0,1|s|d|4
+Domestic cat|-1,0,1,2,0,1,-1|e|n|3
+Musteloid|1,-1,0,0,-1,0,0|e|n|3
+Prosimian|0,-1,1,0,0,1,0|s|n|3
+Perching bird|1,-1,1,0,1,1,1|a|m|3
+Deer|-1,-1,2,0,1,2,0|e|m|3
+Wild dog|2,1,0,-1,1,0,1|e|d|3
+Owl|-1,0,0,1,1,0,0|s|n|3
+Serpent|-1,1,0,2,0,0,0|e|n|3
+Fox|1,0,0,1,-1,0,1|f|e|3
+Bear|-1,2,1,2,0,0,-1|e|d|2
+Raptor|-1,2,-1,2,1,-1,2|a|d|2
+Crustacean|-1,0,2,0,1,0,-1|w|d|2
+Bovine|1,0,2,-1,2,0,-1|e|m|2
+Rabbit|1,-2,2,-1,0,2,0|e|m|2
+Ungulate|1,0,1,-1,1,0,1|e|d|2
+Pinniped|2,-1,0,-1,-1,0,0|w|d|2
+Xenarthra|-1,-1,1,1,-1,1,-1|e|n|2
+Bat|-1,0,0,0,-1,1,1|a|n|2
+Caprine|0,1,0,1,-1,0,1|e|m|2
+Landfowl|1,0,1,-1,2,0,-1|e|m|2
+Water bird|1,0,0,0,1,0,2|w|m|2
+Anthropoid|2,1,0,-2,-1,0,1|s|d|2
+Equine|1,0,0,-1,1,1,2|e|m|2
+Rodent|1,-2,1,-1,0,1,0|e|n|2
+Swine|1,0,1,-1,-1,0,0|e|d|1
+Marsupial|0,0,0,0,-1,0,1|e|d|1
+Viverroid|1,1,0,0,-1,0,0|e|d|1
+Domestic dog|2,-1,1,-2,1,1,-1|e|m|1
+Mustelid|0,1,-1,1,-1,0,1|w|e|1
+Cavitave|0,0,0,0,1,0,1|a|m|1
+Insect|1,-2,0,-2,2,0,0|e|d|1
+Shore bird|1,-1,0,0,0,1,2|w|m|1
+Strisore|0,1,-1,1,-1,0,2|a|e|1
+Antelope|1,-1,1,-1,0,0,2|e|m|1
+Eulipotyphla|-1,-1,1,1,0,1,-1|e|n|1
+Lizard|-1,0,0,2,0,0,-1|f|d|1
+Amphibian|0,-1,1,0,0,1,0|w|n|1
+Crocodilian|-1,2,-1,2,1,-1,-1|w|d|1
+Flightless bird|1,0,1,-1,1,0,-1|e|d|1
+Arachnid|-1,0,0,2,2,0,-1|e|n|0.5
+Turtle|-1,0,2,1,1,0,-1|w|d|0.5`.split("\n").map(l=>{const p=l.split("|");return{n:p[0],v:p[1].split(",").map(Number),e:p[2],t:p[3],p:+p[4]}});
+// Stage 2 data, keyed by group name. Each animal lists its preferred answer index for each question.
+const XQ=[
+["Are you an anxious person?",["Yes, I’m usually anxious about something.","No, my anxiety is at a normal level and/or I’m very confident."]],
+["How social are you?",["I can enjoy being around a few friends.","I’m independent and enjoy my alone time the most."]],
+["Do you think/plan ahead?",["Yes, I enjoy having a plan and looking before I leap.","No, I follow my heart and take things as they come."]],
+["Do you stand up for yourself?",["Yes, if pushed I will assert myself.","I know how to avoid those situations before they even happen.","No, but I’m a sensitive person and hurt in private."]],
+["Are you flexible?",["Yes, I’m adaptable.","No, once something is decided I have a hard time changing."]]];
+const XA=[["Three-banded armadillo",[0,0,0,1,1]],["Nine-banded armadillo",[1,0,1,0,0]],["Giant armadillo",[1,1,0,0,1]],["Pink fairy armadillo",[0,1,1,2,0]],["Six-banded armadillo",[1,1,1,0,0]],["Giant anteater",[1,1,1,0,1]],["Southern tamandua",[1,0,0,0,0]],["Silky anteater",[0,1,1,1,0]],["Two-toed sloth",[1,1,1,1,0]],["Three-toed sloth",[0,0,1,2,1]]];
+const S2={Xenarthra:[XQ,XA]};
+S2.Cavitave=[[
+["Do you have a temper?",["Yes, I run hot and say what I think.","Only if I’m pushed too far.","No, I’m even-tempered."]],
+["Are you a hard worker?",["Yes, I always push to achieve.","I work hard on what I care about.","I’m pretty laid back."]],
+["How do you get what you want?",["Charm and conversation.","Steady effort.","Boldly, taking risks.","Firm boundaries."]],
+["Are you a social or independent person?",["Social.","Independent."]],
+["Are you spontaneous?",["Yes, I follow my instincts.","No, I like a plan."]]],
+[["Toucan",[0,1,2,0,0]],["Woodpecker",[1,0,1,0,1]],["Hornbill",[1,1,0,0,1]],["Hoopoe",[0,2,2,1,0]],["Kingfisher",[1,0,3,1,1]],["Kookaburra",[2,2,0,0,0]]]];
+S2.Corvid=[[
+["Are you more curious or cautious?",["Curious, I poke at everything.","Cautious, I watch first."]],
+["How social are you?",["I thrive in a big flock.","I prefer one or two close companions.","I’m a loner."]],
+["Do you plan ahead?",["Yes, several steps ahead.","No, I improvise."]],
+["How do you handle conflict?",["Head on.","I outsmart it or avoid it.","I tease and provoke."]],
+["What do you value most?",["Wisdom and mystery.","Adaptability.","Fun and mischief."]]],
+[["Raven",[0,1,0,0,0]],["Carrion crow",[0,0,0,1,1]],["Magpie",[0,0,1,2,2]],["Jay",[1,2,1,1,1]],["Jackdaw",[0,1,1,2,2]],["Rook",[1,0,0,1,1]]]];
+
+S2.Serpent=[[
+["Do you attract attention?",["Yes, I stand out.","No, I keep a low profile."]],
+["Are you patient or a go-getter?",["Patient.","Go-getter."]],
+["Are you adaptable?",["Yes.","No, I like what I know."]],
+["Are you assertive?",["Yes.","Only when needed.","No."]],
+["Do you work hard?",["Yes, relentlessly.","When it matters.","I take it easy."]]],
+[["Blind snake",[1,0,1,2,0]],["File snake",[0,1,1,0,0]],["Viper",[0,0,1,1,1]],["Corn snake",[1,0,0,2,2]],["Garter snake",[1,0,0,0,1]],["Milk snake",[1,0,1,1,1]]]];
+S2.Marsupial=[[
+["Do you like being adventurous?",["Yes.","No."]],
+["Are you high energy or low energy?",["High energy.","Low energy."]],
+["Are you anxious?",["Yes.","No."]],
+["Do you get attached to others?",["Yes.","No."]],
+["Do you finish what you start?",["Yes.","Not always."]]],
+[["Opossum",[1,1,0,1,1]],["Tasmanian devil",[0,0,1,1,0]],["Pygmy possum",[0,1,0,0,0]],["Brushtail possum",[1,1,0,1,0]],["Sugar glider",[0,0,1,0,1]],["Tree kangaroo",[1,1,1,0,0]]]];
+S2.Bat=[[
+["Are you more flexible or more of a perfectionist?",["Flexible.","Perfectionist."]],
+["How social are you?",["Very social.","A few close friends.","Mostly solitary."]],
+["Are you competitive?",["Yes.","No."]],
+["Are you high or low energy?",["High energy.","Low energy."]],
+["What’s most important to you?",["Loyalty.","Ambition.","Patience and precision."]]],
+[["Flying fox",[0,0,1,0,0]],["Disk-winged bat",[1,1,1,1,0]],["Vampire bat",[0,0,1,0,1]],["Little brown bat",[1,1,1,1,2]],["Ghost bat",[0,1,1,0,0]],["Yellow-winged bat",[1,2,1,1,2]],["Sac-winged bat",[0,0,0,1,1]]]];
+S2.Arachnid=[[
+["Are you a passive or reactive person?",["Passive.","Reactive."]],
+["How well do you do in social settings?",["I do well.","I struggle.","I avoid them."]],
+["How do you get what you want?",["Persistence.","Patience and stealth.","Directly."]],
+["Do you plan ahead?",["Yes.","No."]],
+["Do you like attention?",["Yes.","No."]]],
+[["Harvestman",[0,2,1,1,1]],["Black widow spider",[1,1,0,1,1]],["Horseshoe crab",[0,1,0,0,1]],["Trapdoor spider",[0,2,1,0,1]]]];
+S2.Fox=[[
+["What are your thoughts on socializing?",["I love a crowd.","A few close friends is plenty.","I prefer solitude."]],
+["Do you stand up for yourself?",["Yes.","I avoid conflict.","No."]],
+["Are you curious about new things?",["Yes.","Not especially."]],
+["Do you stay in your comfort zone?",["Yes.","No, I push out of it."]],
+["Are you fiercely loyal?",["Yes.","I’m more independent."]]],
+[["Grey fox",[2,1,0,0,1]],["Arctic fox",[1,1,0,0,1]],["Fennec fox",[0,0,0,1,0]],["Bat-eared fox",[1,1,1,0,0]],["Simien fox",[1,0,0,1,0]],["Andean fox",[2,0,0,1,1]],["Darwin’s fox",[2,1,1,0,0]],["Corsac fox",[0,1,0,1,0]],["Rüppell’s fox",[1,1,1,1,1]]]];
+
+S2.Antelope=[[
+["How would you describe your friend circle?",["Large and social.","Small and close.","Loose; I drift between people."]],
+["Is your pride important to you?",["Yes.","No."]],
+["Do you stand your ground?",["Yes.","Only if pushed.","No."]],
+["Are you a hard worker?",["Yes, patient and steady.","Not especially."]],
+["Do you embrace change?",["Yes.","No, I like routine."]],
+["Are you insecure?",["Yes.","No."]]],
+[["Gazelle",[0,0,1,0,0,1]],["Duiker",[1,1,1,0,1,0]],["Impala",[0,0,2,1,0,1]],["Wildebeest",[2,0,0,0,0,1]],["Oryx",[1,0,0,0,1,1]],["Waterbuck",[2,0,0,1,1,1]],["Addax",[1,1,2,0,0,1]],["Reedbuck",[1,0,2,1,1,0]],["Dik-dik",[1,1,2,1,1,0]],["Eland",[0,1,2,1,0,1]]]];
+S2.Rodent=[[
+["What is your friend group like?",["Big and chatty.","A few close friends.","Mostly alone."]],
+["Do you stand up for yourself?",["Yes.","Only when pushed.","No."]],
+["Do you prefer planning ahead or being spontaneous?",["Planning ahead.","Spontaneous."]],
+["Do you like staying busy?",["Yes.","No."]],
+["Is your head in the clouds, or are you grounded?",["Head in the clouds.","Grounded."]],
+["How high energy are you?",["High.","Low."]]],
+[["Rat",[0,0,1,0,1,0]],["Mouse",[1,2,0,0,1,0]],["Squirrel",[0,1,0,0,1,0]],["Hamster",[0,2,1,1,0,1]],["Beaver",[1,1,0,0,1,1]],["Capybara",[0,1,1,1,1,1]],["Guinea pig",[1,2,1,1,1,1]],["Porcupine",[2,0,0,0,1,1]],["Flying squirrel",[0,2,1,0,0,0]],["Kangaroo rat",[2,0,0,1,1,1]],["Gopher",[1,0,0,0,1,1]],["Chipmunk",[0,1,0,0,0,0]],["Gundi",[1,2,0,1,1,1]]]];
+S2.Deer=[[
+["How well do you do in social settings?",["Well.","Poorly.","Only with a few people."]],
+["Do you need prestige and recognition?",["Yes.","No."]],
+["Do you thrive in competition?",["Yes.","No."]],
+["How do you act when you’re stressed?",["I take charge.","I withdraw.","I get anxious."]],
+["Are you confrontational?",["Yes.","No."]],
+["How easily do you accept help?",["Easily.","Rarely."]]],
+[["White-tailed deer",[2,1,1,1,1,1]],["Moose",[2,0,0,1,1,1]],["Reindeer",[0,0,0,0,0,0]],["Mouse deer",[1,1,1,1,0,1]],["Fallow deer",[2,0,0,0,0,1]],["Elk",[0,0,0,0,1,0]],["Water deer",[2,1,1,0,0,1]],["Pudu",[1,1,1,2,1,1]]]];
+S2.Bovine=[[
+["How easily do you say no to people?",["Easily.","With difficulty.","Almost never."]],
+["How dedicated are you to your friends and community?",["Fiercely.","Moderately."]],
+["How do you deal with stressful situations?",["Calm and steady.","I get defensive.","I withdraw."]],
+["How do you best support others?",["Practical help.","Protection.","Being a calm presence."]],
+["Would people call you stubborn?",["Yes.","No."]],
+["Are you a perfectionist?",["Yes.","No."]]],
+[["Bison",[0,1,0,1,0,1]],["Domestic cow",[2,0,0,2,1,1]],["Muskox",[1,0,0,1,1,1]],["Yak",[2,0,0,0,1,1]],["Water buffalo",[1,1,2,0,0,1]],["Cape buffalo",[0,0,1,1,0,1]],["Kudu",[1,1,2,2,1,0]],["Bongo",[2,0,2,2,1,0]],["Nyala",[0,1,1,1,0,0]]]];
+S2.Insect=[[
+["Do you like teamwork?",["Yes.","No, I work alone."]],
+["Do you live externally or internally?",["Externally.","Internally."]],
+["How social are you?",["Very.","Somewhat.","Not very."]],
+["Are you an optimist or a pessimist?",["Optimist.","Pessimist."]],
+["Do you go out of your way to help others?",["Always.","Sometimes."]],
+["Do you defend yourself?",["Yes.","No, I avoid it."]]],
+[["Ant",[0,0,1,0,0,1]],["Beetle",[1,0,1,0,1,0]],["Mantis",[1,1,2,1,1,0]],["Ladybug",[0,0,0,0,1,1]],["Moth",[1,1,2,0,1,1]],["Butterfly",[0,1,1,0,0,1]],["Cockroach",[0,0,0,0,1,0]],["Bumblebee",[0,0,0,0,0,1]],["Firefly",[0,1,1,0,0,1]],["Wasp",[0,0,0,0,1,0]],["Grasshopper",[1,1,0,0,1,0]],["Dragonfly",[1,1,1,0,1,1]]]];
+
+S2.Musteloid=[[
+["How social are you?",["Very.","Somewhat.","Not very."]],
+["Are you a proud or humble person?",["Proud.","Humble."]],
+["Are you impulsive or patient?",["Impulsive.","Patient."]],
+["Is it important to be honest, even if it hurts someone’s feelings?",["Yes.","No, I’m tactful."]],
+["Are you a hard worker?",["Yes.","Not really."]],
+["Do people think of you as lazy?",["Yes.","No."]]],
+[["Raccoon",[0,1,0,1,1,0]],["Kinkajou",[2,1,1,0,0,1]],["Skunk",[1,0,0,0,1,1]],["Red panda",[2,1,1,1,0,0]],["Coati",[0,1,0,0,0,1]],["Ringtail",[2,0,1,1,0,0]],["Olingo",[2,1,1,1,0,1]],["Olinguito",[2,1,1,1,1,0]],["Cacomistle",[2,0,1,0,0,1]]]];
+S2.Mustelid=[[
+["Do you prefer to plan or be spontaneous?",["Plan.","Be spontaneous."]],
+["At the end of the day, who is your biggest priority?",["Myself.","My loved ones.","My goals."]],
+["Are you private or open?",["Private.","Open."]],
+["Are you confrontational?",["Yes.","No."]],
+["Are you a high or low energy person?",["High energy.","Low energy."]],
+["Are you extroverted or introverted?",["Extroverted.","Introverted."]]],
+[["Stoat",[1,0,0,0,0,1]],["Badger",[0,2,0,0,0,1]],["Wolverine",[0,0,0,0,1,1]],["Polecat",[1,2,1,0,0,0]],["Marten",[1,0,0,1,0,0]],["Ferret",[1,1,1,0,0,0]],["Sea otter",[1,0,1,1,1,0]],["River otter",[1,1,1,1,1,0]],["Tayra",[0,2,0,1,0,1]]]];
+S2.Swine=[[
+["Are you confrontational?",["Yes.","No."]],
+["Are you more high or low energy?",["High energy.","Low energy."]],
+["How sociable are you?",["Very.","Somewhat.","Not very."]],
+["Work harder or work smarter?",["Harder.","Smarter."]]],
+[["Domestic pig",[1,1,0,1]],["Babirusa",[0,1,2,0]],["Wild boar",[0,0,1,0]],["Pygmy hog",[1,0,0,0]]]];
+S2.Owl=[[
+["When are you most active?",["Daytime.","Dusk and dawn.","Late at night."]],
+["How social are you?",["Very.","A few close friends.","Mostly solitary."]],
+["Do you like attention?",["Yes.","No."]],
+["Do you think before you act?",["Always.","Sometimes.","Rarely."]],
+["Are you more patient or more active?",["Patient.","Active."]]],
+[["Barn owl",[2,1,1,0,0]],["Great horned owl",[1,2,0,1,1]],["Snowy owl",[0,2,0,0,0]],["Burrowing owl",[0,0,0,2,1]],["Screech owl",[1,1,1,2,1]],["Barred owl",[2,0,1,1,0]]]];
+S2["Wild cat"]=[[
+["How social are you?",["Very.","A few close friends.","Solitary."]],
+["Power, speed, or stealth?",["Power.","Speed.","Stealth."]],
+["Do you stand up for yourself?",["Always.","Sometimes."]],
+["Do you like being the center of attention?",["Yes.","No."]],
+["Do you plan or pounce?",["Plan.","Pounce."]]],
+[["Lion",[0,0,0,0,1]],["Tiger",[2,0,0,1,1]],["Leopard",[2,2,0,1,0]],["Cheetah",[1,1,1,0,1]],["Lynx",[2,2,1,1,0]],["Ocelot",[2,2,1,1,1]],["Cougar",[2,1,0,1,0]]]];
+
+S2.Bear=[[
+["How social are you?",["Very.","A few close friends.","Solitary."]],
+["Are you high energy or laid back?",["High energy.","Laid back."]],
+["How is your temper?",["Slow to anger, fierce when pushed.","Easygoing."]],
+["Do you plan ahead?",["Yes.","No."]],
+["Comfort or adventure?",["Comfort.","Adventure."]]],
+[["Polar bear",[2,0,0,0,1]],["Grizzly bear",[2,0,0,0,0]],["Black bear",[1,1,1,0,0]],["Giant panda",[1,1,1,1,0]],["Sun bear",[0,0,1,1,1]],["Sloth bear",[1,1,1,1,1]],["Spectacled bear",[2,1,1,0,1]]]];
+S2.Raptor=[[
+["Do you work alone or in a team?",["Alone.","In a team."]],
+["Patient and observant, or bold and fast?",["Patient.","Bold."]],
+["Big picture or details?",["Big picture.","Details."]],
+["Are you competitive?",["Yes.","No."]],
+["Do you take risks?",["Yes.","No."]]],
+[["Golden eagle",[0,0,0,0,1]],["Peregrine falcon",[0,1,0,0,0]],["Red-tailed hawk",[0,0,0,1,1]],["Osprey",[0,0,1,1,0]],["Harris’s hawk",[1,1,1,0,0]],["Kestrel",[0,1,1,1,1]],["Vulture",[1,0,1,1,1]]]];
+S2.Equine=[[
+["Do you thrive in a herd?",["Yes.","I prefer a small group."]],
+["Are you spirited or calm?",["Spirited.","Calm."]],
+["Are you stubborn?",["Yes.","No."]],
+["Freedom or duty?",["Freedom.","Duty."]],
+["How do you work?",["Tirelessly.","In bursts."]]],
+[["Horse",[0,0,1,0,0]],["Mustang",[0,0,1,0,1]],["Donkey",[1,1,0,1,1]],["Mule",[1,1,0,1,0]],["Zebra",[0,0,0,0,1]],["Pony",[0,0,0,1,1]]]];
+S2["Wild dog"]=[[
+["How important is your pack?",["Everything.","Important, but I need space."]],
+["Do you lead or follow?",["Lead.","Follow.","Depends."]],
+["Stamina or short bursts?",["I keep going.","Short bursts."]],
+["How quickly do you trust?",["Quickly.","Slowly."]],
+["Fight or flight?",["Fight.","Flight."]]],
+[["Gray wolf",[0,0,0,1,0]],["African wild dog",[0,2,0,0,1]],["Coyote",[1,2,1,0,1]],["Dingo",[1,0,0,1,0]],["Dhole",[0,1,0,0,1]],["Jackal",[1,2,1,1,1]],["Maned wolf",[1,0,1,1,1]]]];
+S2["Domestic cat"]=[[
+["Are you cuddly or affectionate on your own terms?",["Cuddly.","On my own terms."]],
+["Playful or lazy?",["Playful.","Lazy."]],
+["Social or aloof?",["Social.","Aloof."]],
+["Are you curious?",["Yes.","Not especially."]],
+["Do you love routine?",["Yes.","No."]]],
+[["Tabby",[0,0,0,0,0]],["Siamese",[0,0,0,0,1]],["Maine coon",[0,1,0,1,0]],["Persian",[1,1,1,1,0]],["Bengal",[1,0,1,0,1]],["Black cat",[1,1,1,0,0]]]];
+S2["Domestic dog"]=[[
+["Are you high or low energy?",["High.","Low."]],
+["Fiercely loyal, or friendly with everyone?",["Fiercely loyal.","Friendly with everyone."]],
+["Do you lead or follow?",["Lead.","Follow."]],
+["Are you eager to learn?",["Yes.","I do my own thing."]],
+["Big presence or small?",["Big.","Small."]]],
+[["Labrador",[0,1,1,0,0]],["German shepherd",[0,0,0,0,0]],["Border collie",[0,0,1,0,1]],["Husky",[0,1,0,1,0]],["Bulldog",[1,1,1,1,1]],["Chihuahua",[0,0,0,1,1]],["Beagle",[0,1,1,1,1]]]];
+S2.Rabbit=[[
+["How social are you?",["Warren-lover.","Solo."]],
+["Are you often anxious?",["Often.","Rarely."]],
+["Bouncy or calm?",["Bouncy.","Calm."]],
+["Homebody or wanderer?",["Homebody.","Wanderer."]],
+["Under stress, do you freeze or run?",["Freeze.","Run."]]],
+[["European rabbit",[0,0,0,0,0]],["Cottontail",[0,0,0,1,1]],["Snowshoe hare",[1,1,0,1,1]],["Jackrabbit",[1,1,0,1,1]],["Pika",[0,0,1,0,0]],["Brush rabbit",[1,0,1,0,0]]]];
+S2.Pinniped=[[
+["How social are you?",["Colony.","One or two companions.","Solo."]],
+["Are you dominant?",["Yes.","No."]],
+["Playful or serious?",["Playful.","Serious."]],
+["Do you like attention?",["Yes.","No."]],
+["Adventurous or settled?",["Adventurous.","Settled."]]],
+[["Harbor seal",[0,1,0,1,1]],["Grey seal",[1,0,0,1,1]],["Elephant seal",[2,0,1,0,1]],["Leopard seal",[2,0,1,1,0]],["Walrus",[0,0,1,0,1]],["California sea lion",[0,1,0,0,0]],["Fur seal",[0,0,0,0,0]],["Weddell seal",[1,1,0,1,1]]]];
+S2.Lizard=[[
+["Do you like basking in the sun or hiding in the shade?",["Basking.","Hiding."]],
+["Social or solitary?",["Social.","Solitary."]],
+["Flashy or camouflaged?",["Flashy.","Camouflaged."]],
+["Adventurous?",["Yes.","No."]],
+["Do you have a temper?",["Yes.","No."]]],
+[["Bearded dragon",[0,0,0,1,1]],["Gecko",[1,0,1,0,1]],["Chameleon",[1,1,0,1,1]],["Green iguana",[0,0,0,1,1]],["Komodo dragon",[0,1,1,0,0]],["Anole",[0,0,0,0,1]],["Monitor lizard",[0,1,1,0,0]]]];
+
+S2.Prosimian=[[
+["How social are you?",["Part of a big troop.","One or two companions.","Solo."]],
+["Active or calm?",["Active.","Calm."]],
+["Day person or night person?",["Day.","Night."]],
+["Quirky or conventional?",["Quirky.","Conventional."]],
+["Cautious or bold?",["Cautious.","Bold."]]],
+[["Ring-tailed lemur",[0,0,0,1,1]],["Sifaka",[0,0,0,0,1]],["Aye-aye",[2,1,1,0,0]],["Slow loris",[2,1,1,1,0]],["Bushbaby",[1,0,1,0,1]],["Tarsier",[1,1,1,0,0]],["Mouse lemur",[2,0,1,1,0]]]];
+S2["Perching bird"]=[[
+["Chatty or quiet?",["Chatty.","Quiet."]],
+["How social are you?",["Big flock.","A mate or a few friends.","Solo."]],
+["Flashy or understated?",["Flashy.","Understated."]],
+["Wanderer or homebody?",["Wanderer.","Homebody."]],
+["Bold or shy?",["Bold.","Shy."]]],
+[["Robin",[0,1,1,0,0]],["House sparrow",[0,0,1,1,0]],["Cardinal",[0,1,0,1,0]],["Goldfinch",[0,0,0,0,1]],["Starling",[0,0,1,0,0]],["Swallow",[0,0,1,0,1]],["Chickadee",[0,1,1,1,1]],["Mockingbird",[0,2,1,1,0]],["Nightingale",[1,2,1,0,1]]]];
+S2.Crustacean=[[
+["Do you keep people at a distance?",["Yes, I have a thick shell.","No, I’m open."]],
+["How social are you?",["Very.","A few close friends.","Solo."]],
+["Are you adaptable?",["Yes.","No."]],
+["Patient or feisty?",["Patient.","Feisty."]],
+["Homebody or wanderer?",["Homebody.","Wanderer."]]],
+[["Lobster",[0,2,1,1,1]],["Hermit crab",[0,1,0,0,1]],["Blue crab",[0,0,0,1,1]],["Mantis shrimp",[0,2,0,1,1]],["Crayfish",[1,1,0,1,0]],["Fiddler crab",[1,0,1,1,0]],["Barnacle",[0,0,1,0,0]]]];
+S2.Ungulate=[[
+["Large and imposing, or gentle and unassuming?",["Large and imposing.","Gentle and unassuming."]],
+["How social are you?",["Herd.","A few close friends.","Solo."]],
+["Short temper or long fuse?",["Short temper.","Long fuse."]],
+["Calm or restless?",["Calm.","Restless."]],
+["Do you reach high, or are you content?",["Reach high.","Content."]]],
+[["Giraffe",[1,0,1,0,0]],["Rhinoceros",[0,2,0,0,1]],["Hippopotamus",[0,0,0,0,1]],["Camel",[1,1,1,0,1]],["Llama",[1,0,1,1,1]],["Tapir",[1,2,1,0,1]],["Okapi",[1,2,1,0,0]]]];
+S2.Landfowl=[[
+["How social are you?",["Big flock.","A few close friends.","Solo."]],
+["Showy or modest?",["Showy.","Modest."]],
+["Are you bossy?",["Yes.","No."]],
+["Homebody or roamer?",["Homebody.","Roamer."]],
+["Are you always on alert?",["Always.","Rarely."]]],
+[["Chicken",[0,1,0,0,0]],["Turkey",[0,0,0,1,1]],["Pheasant",[1,0,1,1,0]],["Peacock",[1,0,0,0,1]],["Quail",[0,1,1,0,0]],["Grouse",[2,1,1,0,0]],["Guinea fowl",[0,1,0,1,0]]]];
+S2["Water bird"]=[[
+["How social are you?",["Big flock.","One partner.","Solo."]],
+["Graceful or scrappy?",["Graceful.","Scrappy."]],
+["Loud or quiet?",["Loud.","Quiet."]],
+["Loyal for life, or a free spirit?",["Loyal for life.","Free spirit."]],
+["Patient or active?",["Patient.","Active."]]],
+[["Duck",[0,1,0,1,1]],["Swan",[1,0,1,0,0]],["Goose",[0,1,0,0,1]],["Pelican",[0,1,1,1,0]],["Heron",[2,0,1,1,0]],["Flamingo",[0,0,0,1,0]],["Loon",[1,0,0,0,0]],["Cormorant",[0,1,1,1,1]]]];
+S2.Anthropoid=[[
+["How social are you?",["Big troop.","Close family.","Solo."]],
+["Inventive or traditional?",["Inventive.","Traditional."]],
+["Are you dominant?",["Yes.","No."]],
+["Playful or serious?",["Playful.","Serious."]],
+["Peacemaker or assertive?",["Peacemaker.","Assertive."]]],
+[["Chimpanzee",[0,0,0,0,1]],["Gorilla",[1,1,0,1,0]],["Orangutan",[2,0,1,1,0]],["Bonobo",[0,0,1,0,0]],["Capuchin",[0,0,1,0,1]],["Baboon",[0,1,0,1,1]],["Gibbon",[1,0,1,0,0]],["Macaque",[0,1,0,0,1]],["Spider monkey",[0,0,1,1,0]]]];
+S2.Viverroid=[[
+["How social are you?",["Big group.","One or two companions.","Solo."]],
+["Bold or cautious?",["Bold.","Cautious."]],
+["Are you opportunistic?",["Yes.","No."]],
+["Day person or night person?",["Day.","Night."]],
+["Playful or serious?",["Playful.","Serious."]]],
+[["Meerkat",[0,1,1,0,0]],["Mongoose",[1,0,0,0,1]],["Hyena",[0,0,0,1,0]],["Civet",[2,1,0,1,1]],["Genet",[2,1,0,1,0]],["Fossa",[2,0,0,1,1]],["Binturong",[2,1,1,1,0]]]];
+
+S2.Eulipotyphla=[[
+["How social are you?",["Very.","One or two companions.","Solo."]],
+["Do you keep your spikes up?",["Yes, I’m defensive.","No."]],
+["Frantic or steady?",["Frantic.","Steady."]],
+["Day person or night person?",["Day.","Night."]],
+["Is your nose always to the ground?",["Yes, I’m always digging.","No."]]],
+[["European hedgehog",[2,0,1,1,1]],["Star-nosed mole",[2,1,1,1,0]],["Common shrew",[2,0,0,0,0]],["Etruscan shrew",[1,1,0,0,0]],["Russian desman",[1,1,1,1,0]],["Moonrat",[2,1,1,1,1]],["Solenodon",[2,0,1,1,0]]]];
+S2.Amphibian=[[
+["Water or land?",["Water.","Land."]],
+["Loud or quiet?",["Loud.","Quiet."]],
+["Defensive or open?",["Defensive.","Open."]],
+["Are you adaptable?",["Yes.","No."]],
+["Have you changed a lot in your life?",["Yes.","No."]]],
+[["Bullfrog",[0,0,0,0,1]],["Tree frog",[1,0,1,0,0]],["Toad",[1,1,0,0,1]],["Salamander",[1,1,0,1,1]],["Newt",[0,1,0,0,0]],["Axolotl",[0,1,1,1,1]],["Poison dart frog",[1,0,0,1,0]]]];
+S2.Crocodilian=[[
+["Patient ambusher or aggressive?",["Patient.","Aggressive."]],
+["Are you fiercely protective of your own?",["Yes.","Hands off."]],
+["Do you tolerate others?",["Yes.","I prefer solo."]],
+["Are you dominant?",["Yes.","No."]],
+["Roam far or stay home?",["Roam far.","Stay home."]]],
+[["American alligator",[0,0,0,1,1]],["Saltwater crocodile",[1,1,1,0,0]],["Nile crocodile",[0,0,0,0,1]],["Caiman",[1,0,0,1,0]],["Gharial",[0,1,0,1,1]],["Dwarf crocodile",[0,1,1,1,1]]]];
+S2["Flightless bird"]=[[
+["How social are you?",["Big flock.","A few close friends.","Solo."]],
+["Fast or steady?",["Fast, always moving.","Steady."]],
+["Bold or shy?",["Bold.","Shy."]],
+["Do you prefer cold weather?",["Yes.","No."]],
+["Are you protective of your own?",["Yes.","No."]]],
+[["Ostrich",[0,0,0,1,1]],["Emu",[1,0,0,1,1]],["Penguin",[0,1,0,0,0]],["Kiwi",[2,1,1,0,0]],["Cassowary",[2,1,0,1,0]],["Rhea",[0,0,1,1,1]]]];
+S2.Turtle=[[
+["Slow and steady, or quick?",["Slow and steady.","Quick."]],
+["When stressed, do you retreat or face it?",["Retreat.","Face it."]],
+["Solo or in a group?",["Solo.","In a group."]],
+["Roamer or homebody?",["Roamer.","Homebody."]],
+["Long-term planner or live in the moment?",["Long-term planner.","Live in the moment."]]],
+[["Sea turtle",[0,0,0,0,0]],["Giant tortoise",[0,0,0,1,0]],["Box turtle",[0,0,0,1,1]],["Snapping turtle",[1,1,0,1,1]],["Painted turtle",[1,0,1,1,1]],["Leatherback",[0,1,0,0,0]],["Red-eared slider",[1,0,1,1,0]]]];
+S2.Strisore=[[
+["Hyper or chill?",["Hyper.","Chill."]],
+["Day person or night person?",["Day.","Night."]],
+["Flashy or camouflaged?",["Flashy.","Camouflaged."]],
+["Social or solo?",["Social.","Solo."]],
+["Always on the move, or happy to be still?",["Always moving.","Happy to be still."]]],
+[["Hummingbird",[0,0,0,1,0]],["Swift",[0,0,1,0,0]],["Nightjar",[1,1,1,1,0]],["Tawny frogmouth",[1,1,1,0,1]],["Common nighthawk",[1,1,1,0,0]],["Potoo",[1,1,1,1,1]]]];
+S2["Shore bird"]=[[
+["How social are you?",["Big flock.","One partner.","Solo."]],
+["Bold or shy?",["Bold.","Shy."]],
+["Are you opportunistic?",["Yes.","No."]],
+["Wanderer or homebody?",["Wanderer.","Homebody."]],
+["Loud or quiet?",["Loud.","Quiet."]]],
+[["Seagull",[0,0,0,0,0]],["Tern",[0,0,1,0,0]],["Puffin",[0,1,1,1,1]],["Sandpiper",[0,1,1,0,1]],["Plover",[1,1,1,0,0]],["Oystercatcher",[1,0,1,1,0]],["Avocet",[0,1,1,1,0]]]];
+S2.Caprine=[[
+["Always aiming higher, or content where you are?",["Aiming higher.","Content."]],
+["How social are you?",["Herd.","A few close friends.","Solo."]],
+["Are you stubborn?",["Yes.","No."]],
+["Curious and mischievous?",["Yes.","No."]],
+["Do you meet conflict head-on?",["Yes.","No."]]],
+[["Domestic goat",[0,0,0,0,1]],["Sheep",[1,0,1,1,1]],["Alpine ibex",[0,1,0,1,0]],["Bighorn sheep",[0,0,0,1,0]],["Mouflon",[1,1,1,1,0]],["Chamois",[0,1,1,0,1]],["Markhor",[0,2,0,0,0]]]];
+
+// Tie-breakers: per group, extra questions [question,[optionA,optionB],bits]; bits has one 0/1 per animal (0 = prefers A, 1 = prefers B).
+const T2={"Xenarthra":[["Climbing or staying on the ground?",["Climbing.","Staying on the ground."],"1111110000"],["Quick and busy, or slow and deliberate?",["Quick and busy.","Slow and deliberate."],"0010110011"],["Digger or gentle observer?",["Digger.","Gentle observer."],"1000011111"]],"Cavitave":[["Showy or understated?",["Showy.","Understated."],"010011"],["Do you hold grudges?",["Yes.","No."],"000101"],["Laugh off problems, or tackle them methodically?",["Laugh them off.","Tackle them methodically."],"011010"]],"Corvid":[["Do you collect things?",["Yes.","No."],"010001"],["Mischievous or solemn?",["Mischievous.","Solemn."],"110101"],["Loud or measured?",["Loud.","Measured."],"100100"]],"Serpent":[["Strike first or wait?",["Strike first.","Wait."],"101110"],["Hide away or stay out in the open?",["Hide away.","Stay in the open."],"011010"],["Intimidate or blend in?",["Intimidate.","Blend in."],"100111"]],"Marsupial":[["Play dead or fight back?",["Play dead.","Fight back."],"010100"],["Tree-dweller or ground-dweller?",["Tree-dweller.","Ground-dweller."],"110100"],["Cheerful or serious?",["Cheerful.","Serious."],"010101"]],"Bat":[["The sweet life or the hunt?",["The sweet life.","The hunt."],"0011111"],["Big crowd or small group?",["Big crowd.","Small group."],"0100110"],["Loud or quiet?",["Loud.","Quiet."],"0111010"]],"Arachnid":[["Lie in wait or roam?",["Lie in wait.","Roam."],"1010"],["Do you make others uneasy?",["Yes.","No."],"0110"],["Ancient and enduring, or small and sharp?",["Ancient and enduring.","Small and sharp."],"0011"]],"Fox":[["Cold climates or warm ones?",["Cold.","Warm."],"101100011"],["Quiet or chatty?",["Quiet.","Chatty."],"001010010"],["Planner or improviser?",["Planner.","Improviser."],"101000110"]],"Antelope":[["Open spaces or dense cover?",["Open spaces.","Dense cover."],"0100010110"],["Loud and showy, or reserved?",["Loud and showy.","Reserved."],"0100111110"],["Spontaneous or routine-loving?",["Spontaneous.","Routine-loving."],"0110101110"]],"Rodent":[["Collect things or travel light?",["Collect things.","Travel light."],"0100011110001"],["Up high or underground?",["Up high.","Underground."],"1101111001101"],["Bold or timid?",["Bold.","Timid."],"0100001010001"]],"Deer":[["Cold and snowy, or temperate?",["Cold and snowy.","Temperate."],"10011011"],["Show off or stay hidden?",["Show off.","Stay hidden."],"10010011"],["Charge in or hold your ground?",["Charge in.","Hold your ground."],"10110001"]],"Bovine":[["Cold climates or warm ones?",["Cold.","Warm."],"010011111"],["Big herd or small group?",["Big herd.","Small group."],"000000111"],["Gentle or fierce?",["Gentle.","Fierce."],"100001001"]],"Insect":[["Day or night?",["Day.","Night."],"001010101000"],["Flying or crawling?",["Flying.","Crawling."],"111000100010"],["Colorful or plain?",["Colorful.","Plain."],"111010101010"]],"Musteloid":[["Prankster or serious?",["Prankster.","Serious."],"010101111"],["Up in the trees or on the ground?",["Up in the trees.","On the ground."],"101010000"],["Group or solo?",["Group.","Solo."],"001101111"]],"Mustelid":[["Cold or warm?",["Cold.","Warm."],"010101011"],["Humor or intensity?",["Humor.","Intensity."],"111100001"],["Together or solo?",["Together.","Solo."],"101110001"]],"Swine":[["Cozy and comfortable, or tough and wild?",["Cozy and comfortable.","Tough and wild."],"0110"],["Bold or modest?",["Bold.","Modest."],"1101"],["Team player or independent?",["Team player.","Independent."],"1100"]],"Owl":[["Hunt in silence or call out?",["Hunt in silence.","Call out."],"010111"],["Cold or warm places?",["Cold.","Warm."],"100110"],["Above ground or below?",["Above ground.","Below ground."],"001100"]],"Wild cat":[["Open plains or forest?",["Open plains.","Forest."],"0110111"],["Brute strength or sleek precision?",["Brute strength.","Sleek precision."],"0010111"],["Loud or quiet?",["Loud.","Quiet."],"0011110"]],"Bear":[["Cold or warm places?",["Cold.","Warm."],"0001111"],["Picky or opportunistic?",["Picky.","Opportunistic."],"0110100"],["Loner or family-minded?",["Loner.","Family-minded."],"0010110"]],"Raptor":[["Dive fast or soar slow?",["Dive fast.","Soar slow."],"1010111"],["Hunt for yourself or scavenge?",["Hunt for myself.","Scavenge."],"0000001"],["Mountains or open fields?",["Mountains.","Open fields."],"0011110"]],"Equine":[["Willing or stubborn?",["Willing.","Stubborn."],"100001"],["Striking or plain?",["Striking.","Plain."],"001101"],["Free-roaming or settled?",["Free-roaming.","Settled."],"101101"]],"Wild dog":[["Howl or yip?",["Howl.","Yip."],"0110110"],["Grassland or forest?",["Grassland.","Forest."],"1000100"],["Big pack or just a pair?",["Big pack.","Just a pair."],"0011011"]],"Domestic cat":[["Chatty or silent?",["Chatty.","Silent."],"101101"],["Rugged or elegant?",["Rugged.","Elegant."],"010101"],["Mysterious or friendly?",["Mysterious.","Friendly."],"101000"]],"Domestic dog":[["Work or play?",["Work.","Play."],"1001111"],["Follow your nose or follow orders?",["Follow my nose.","Follow orders."],"1110010"],["Big heart or big attitude?",["Big heart.","Big attitude."],"0101010"]],"Rabbit":[["Burrow or nest above ground?",["Burrow.","Nest above ground."],"011101"],["Cold or warm places?",["Cold.","Warm."],"110101"],["Social or solo?",["Social.","Solo."],"011010"]],"Pinniped":[["Ice or rocky beach?",["Ice.","Rocky beach."],"11100110"],["Loud or quiet?",["Loud.","Quiet."],"10010011"],["Big and imposing, or sleek?",["Big and imposing.","Sleek."],"10010110"]],"Lizard":[["In the trees or on the ground?",["In the trees.","On the ground."],"1000101"],["Change with your mood or stay steady?",["Change with my mood.","Stay steady."],"1101101"],["Day or night?",["Day.","Night."],"0100000"]],"Prosimian":[["Leaping or creeping?",["Leaping.","Creeping."],"0011000"],["Chatty or quiet?",["Chatty.","Quiet."],"0011011"],["Insect-hunter or fruit-lover?",["Insect-hunter.","Fruit-lover."],"1100001"]],"Perching bird":[["Seeds or insects?",["Seeds.","Insects."],"100011011"],["Town or countryside?",["Town.","Countryside."],"001101101"],["Imitator or original?",["Imitator.","Original."],"111101101"]],"Crustacean":[["Claws out front, or tucked away?",["Claws out front.","Tucked away."],"0100001"],["Colorful or plain?",["Colorful.","Plain."],"1100101"],["Hit first or hide?",["Hit first.","Hide."],"0100111"]],"Ungulate":[["Near water or on dry land?",["Near water.","On dry land."],"1001101"],["Loud or quiet?",["Loud.","Quiet."],"1000011"],["Open country or forest?",["Open country.","Forest."],"0010111"]],"Landfowl":[["Fly or run?",["Fly.","Run."],"1000101"],["Loud or quiet?",["Loud.","Quiet."],"0000110"],["Woods or open fields?",["Woods.","Open fields."],"1010101"]],"Water bird":[["Dive or wade?",["Dive.","Wade."],"01101100"],["Fish or plants?",["Fish.","Plants."],"11100100"],["Honk loudly or call softly?",["Honk loudly.","Call softly."],"01011001"]],"Anthropoid":[["Tail or no tail?",["Tail.","No tail."],"111100100"],["Ground or canopy?",["Ground.","Canopy."],"001010101"],["Tool-user or showman?",["Tool-user.","Showman."],"010101101"]],"Viverroid":[["Desert or forest?",["Desert.","Forest."],"0001111"],["Sentinel or scavenger?",["Sentinel.","Scavenger."],"0111001"],["Climb or dig?",["Climb.","Dig."],"1110000"]],"Eulipotyphla":[["Water or land?",["Water.","Land."],"1011011"],["Spiky or soft?",["Spiky.","Soft."],"0111101"],["Tiny or a bit bigger?",["Tiny.","A bit bigger."],"1100111"]],"Amphibian":[["Bumpy or smooth?",["Bumpy.","Smooth."],"1101011"],["Tail or no tail?",["Tail.","No tail."],"1110001"],["Colorful or plain?",["Colorful.","Plain."],"1011100"]],"Crocodilian":[["Big or small?",["Big.","Small."],"000101"],["Loud or quiet?",["Loud.","Quiet."],"011101"],["Cooperative or strictly solo?",["Cooperative.","Strictly solo."],"110101"]],"Flightless bird":[["Cold or warm places?",["Cold.","Warm."],"110011"],["Dive or run?",["Dive.","Run."],"110111"],["Day or night?",["Day.","Night."],"000100"]],"Turtle":[["Water or land?",["Water.","Land."],"0110000"],["Gentle or bite back?",["Gentle.","Bite back."],"0001010"],["Bask in the sun or dive deep?",["Bask in the sun.","Dive deep."],"1000010"]],"Strisore":[["Open sky or hidden in trees?",["Open sky.","Hidden in trees."],"001101"],["Territorial or flock-minded?",["Territorial.","Flock-minded."],"010010"],["Loud or quiet?",["Loud.","Quiet."],"101001"]],"Shore bird":[["Scavenge or hunt?",["Scavenge.","Hunt."],"0110000"],["Colorful or plain?",["Colorful.","Plain."],"1101101"],["Cliffs or mudflats?",["Cliffs.","Mudflats."],"0001111"]],"Caprine":[["Cliffs or meadows?",["Cliffs.","Meadows."],"1100100"],["Head-butt or avoid the fight?",["Head-butt.","Avoid the fight."],"0100111"],["Fancy horns or plain?",["Fancy horns.","Plain."],"1100010"]]};
+
+const app=document.getElementById("app");
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function run(qs,label,done){
+  let i=0,ans=[];
+  const show=()=>{
+    app.replaceChildren();
+    const q=qs[i];let sel=-1;
+    app.append(el("p","meta",label+": question "+(i+1)+" of "+qs.length),el("h2","",q[0]));
+    const nx=el("button","go",i+1<qs.length?"Next":"See my result");nx.disabled=true;
+    q[1].forEach((o,k)=>{const b=el("button","opt",o);b.onclick=()=>{sel=k;app.querySelectorAll(".opt").forEach((x,j)=>x.classList.toggle("on",j===k));nx.disabled=false};app.append(b)});
+    nx.onclick=()=>{ans.push(sel);i++;i<qs.length?show():done(ans)};
+    app.append(nx);window.scrollTo(0,0);
+  };
+  show();
+}
+// Stage 1 scoring: each trait total is turned into a z-score (MU/SD = average and spread for random answers),
+// then compared with each group's trait profile; element and time-of-day add small bonuses.
+// BIAS is a small calibration so every group is reachable and results roughly follow the original quiz's takers.
+const MU=[1.007, 2.72, 1.256, 1.098, 0.288, 1.997, 2.119],SD=[2.668, 3.058, 2.765, 2.237, 2.932, 1.639, 1.996];
+const BIAS={"Wild cat":1.32,"Corvid":-0.22,"Domestic cat":0.4,"Musteloid":-0.56,"Prosimian":-0.41,"Perching bird":0.69,"Deer":1.24,"Wild dog":0.42,"Owl":-1,"Serpent":0.57,"Fox":-0.35,"Bear":0.83,"Raptor":2.08,"Crustacean":-0.37,"Bovine":0.94,"Rabbit":2.04,"Ungulate":0.17,"Pinniped":-0.04,"Xenarthra":-0.3,"Bat":-1.25,"Caprine":-0.36,"Landfowl":0.27,"Water bird":0.06,"Anthropoid":0.51,"Equine":0.63,"Rodent":0.65,"Swine":-0.85,"Marsupial":-1.24,"Viverroid":-1.24,"Domestic dog":0.78,"Mustelid":-1.18,"Cavitave":-1.28,"Insect":0.8,"Shore bird":0.06,"Strisore":-0.64,"Antelope":0.17,"Eulipotyphla":-0.4,"Lizard":-0.82,"Amphibian":-0.99,"Crocodilian":0.41,"Flightless bird":-0.69,"Arachnid":-0.17,"Turtle":-0.68};
+function score(ans){
+  const u=[0,0,0,0,0,0,0];let el_="",tm="",fear="";
+  ans.forEach((k,i)=>{const s=Q[i][1][k][1];
+    for(const m of s.matchAll(/([EDCIOSR])(-?\d)/g))u[AX.indexOf(m[1])]+=+m[2];
+    let m;if(m=s.match(/@(\w)/))el_=m[1];if(m=s.match(/#(\w)/))tm=m[1];if(m=s.match(/!(\w+)/))fear=m[1];});
+  const z=u.map((v,i)=>(v-MU[i])/SD[i]);
+  return CATS.map(c=>{
+    let x=BIAS[c.n]||0;
+    for(let j=0;j<7;j++)x-=(z[j]-c.v[j])**2*0.5;
+    if(c.e===el_)x+=1;
+    if(c.t===tm||(tm==="e"&&c.t==="n")||(tm==="n"&&c.t==="e"))x+=0.5;
+    if(c.n==="Arachnid"&&fear.includes("A"))x-=3;
+    if(c.n==="Serpent"&&fear.includes("S"))x-=3;
+    return{n:c.n,x};
+  }).sort((a,b)=>b.x-a.x);
+}
+function show(r){
+  app.replaceChildren(el("p","meta","Your soul animal is the"),el("div","result",r[0].n),
+    el("p","small","Closest matches: "+r[1].n+", "+r[2].n+"."));
+  const b=el("button","go","Take it again");b.onclick=start;app.append(b);
+}
+function resolve(r,tied,k,g){
+  const T=T2[g]||[];
+  while(k<T.length&&tied.length>1&&new Set(tied.map(t=>T[k][2][t.i])).size<2)k++;
+  if(tied.length<2||k>=T.length){
+    const w=tied[Math.floor(Math.random()*tied.length)];
+    return show([w,...r.filter(t=>t!==w)]);
+  }
+  const q=T[k];
+  run([[q[0],q[1]]],"Tie-breaker",a=>resolve(r,tied.filter(t=>+q[2][t.i]===a[0]),k+1,g));
+}
+function xen(g){
+  const [qs,an]=S2[g];
+  run(qs,g,ans=>{
+    const r=an.map(([n,w],i)=>({n,i,x:w.reduce((a,b,j)=>a+(b===ans[j]?1:0),0)})).sort((a,b)=>b.x-a.x);
+    resolve(r,r.filter(t=>t.x===r[0].x),0,g);
+  });
+}
+function result(r){
+  const top=r[0].n;
+  app.replaceChildren(el("p","meta","Your soul animal group is"),el("div","result",top),
+    el("p","small","Next closest: "+r[1].n+", then "+r[2].n+"."));
+  if(S2[top]){
+    app.append(el("p","","One more short quiz picks your animal."));
+    const b=el("button","go","Find my animal");b.onclick=()=>xen(top);app.append(b);
+  }else{
+    app.append(el("p","","The next step, which narrows your group to a genus and then a species, is still being built for this group."));
+    const b=el("button","go","Take it again");b.onclick=start;
+    const a=el("button","go alt","Preview the Xenarthra stage");a.onclick=()=>xen("Xenarthra");
+    app.append(b,a);
+  }
+}
+function start(){
+  app.replaceChildren(el("p","meta","Internal Ink Softworks"),el("h1","","Soul Animal Quiz"),
+    el("p","","Answer 18 questions to find which animal group your daemon belongs to. Nothing you enter is stored."),
+    el("p","small","Based on the uQuiz “What pinniped form would your daemon take?” by @firstginger. This is an early version: the first stage covers all 43 groups, and the animal stage is ready for every group too."));
+  const b=el("button","go","Start the quiz");
+  b.onclick=()=>run(Q.map(q=>[q[0],q[1].map(o=>o[0])]),"Stage 1",ans=>result(score(ans)));
+  const home=el("p","small");const a=el("a","","Back to Internal Ink Softworks");a.href="index.html";home.append(a);
+  app.append(b,home);
+}
+start();
+</script>
+</body>
+</html>
