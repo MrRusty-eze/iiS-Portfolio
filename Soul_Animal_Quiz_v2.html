@@ -26,7 +26,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .alt{background:none;color:var(--gold);border:1px solid var(--gold)}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .result{font-family:Georgia,serif;font-size:2.4rem;color:var(--gold);margin:.2em 0}
-details{margin:14px 0;max-width:60ch}summary{cursor:pointer;color:var(--gold)}.stat{margin:14px 0}.rows{list-style:none;padding:0;margin:10px 0 0}.rows li{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid var(--line)}.rows .me{color:var(--gold);font-weight:700}
+.bar{display:flex;justify-content:space-between;gap:12px;margin:0 0 14px}.lnk{background:none;border:0;padding:6px 0;color:var(--gold);text-decoration:underline;font-size:.95rem}.txt{display:block;width:100%;margin:10px 0 6px;padding:13px 16px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;font:inherit}details{margin:14px 0;max-width:60ch}summary{cursor:pointer;color:var(--gold)}.stat{margin:14px 0}.rows{list-style:none;padding:0;margin:10px 0 0}.rows li{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid var(--line)}.rows .me{color:var(--gold);font-weight:700}
 </style>
 </head>
 <body>
@@ -419,12 +419,35 @@ const T2={"Xenarthra":[["Climbing or staying on the ground?",["Climbing.","Stayi
 
 const app=document.getElementById("app");
 function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
-function run(qs,label,done){
-  let i=0,ans=[];
+function resumeLink(label,ans){
+  const code=label==="Stage 1"?"1":"a:"+encodeURIComponent(label);
+  return location.href.split("#")[0]+"#resume="+code+"~"+ans.join("");
+}
+function saveScreen(label,ans,backFn){
+  const link=resumeLink(label,ans);
+  app.replaceChildren(el("p","meta","Save for later"),el("h2","","Save your place"),
+    el("p","","This link brings you back to question "+(ans.length+1)+" with your answers filled in. The answers live in the link itself, so nothing is stored on our side."));
+  const inp=el("input","txt");inp.type="email";inp.placeholder="you@example.com";inp.autocomplete="email";inp.setAttribute("aria-label","Your email address");
+  const note=el("p","small","“Email me the link” opens your email app with the message ready to send. We never see your address.");
+  const send=el("button","go","Email me the link");
+  send.onclick=()=>{const to=inp.value.trim();if(!/^\S+@\S+\.\S+$/.test(to)){note.textContent="Please enter a valid email address first.";inp.focus();return}
+    location.href="mailto:"+to+"?subject="+encodeURIComponent("Your Soul Animal Quiz progress")+"&body="+encodeURIComponent("Pick up where you left off:\n\n"+link)};
+  const cp=el("button","go alt","Copy link");
+  cp.onclick=async()=>{try{await navigator.clipboard.writeText(link);cp.textContent="Copied"}catch(e){prompt("Copy this link:",link)}};
+  const bk=el("button","go alt","Back to the quiz");bk.onclick=backFn;
+  app.append(inp,note,send,cp,bk);
+}
+function run(qs,label,done,init){
+  let ans=(init||[]).slice(0,qs.length),i=Math.min(ans.length,qs.length-1);
   const show=()=>{
     app.replaceChildren();
     const q=qs[i];let sel=ans[i]!==undefined?ans[i]:-1;
-    app.append(el("p","meta",label+": question "+(i+1)+" of "+qs.length),el("h2","",q[0]));
+    const bar=el("div","bar");
+    const ex=el("button","lnk","← Main page");
+    ex.onclick=()=>{if(!ans.length||confirm("Leave the quiz? Your answers so far will be lost unless you save them first."))location.href="index.html"};
+    bar.append(ex);
+    if(label!=="Tie-breaker"){const sv=el("button","lnk","Save for later");sv.onclick=()=>{if(sel>=0)ans[i]=sel;saveScreen(label,ans.slice(0,sel>=0?i+1:i),show)};bar.append(sv)}
+    app.append(bar,el("p","meta",label+": question "+(i+1)+" of "+qs.length),el("h2","",q[0]));
     const nx=el("button","go",i+1<qs.length?"Next":"See my result");nx.disabled=sel<0;
     q[1].forEach((o,k)=>{const b=el("button","opt"+(k===sel?" on":""),o);b.onclick=()=>{sel=k;app.querySelectorAll(".opt").forEach((x,j)=>x.classList.toggle("on",j===k));nx.disabled=false};app.append(b)});
     nx.onclick=()=>{ans[i]=sel;i++;i<qs.length?show():done(ans.slice(0,qs.length))};
@@ -500,7 +523,7 @@ async function animalStats(animal){
 function show(r){
   app.replaceChildren(el("p","meta","Your soul animal is the"),el("div","result",r[0].n),
     el("p","small","Closest matches: "+r[1].n+", "+r[2].n+"."));
-  const b=el("button","go","Take it again");b.onclick=start;app.append(b);
+  const b=el("button","go","Take it again");b.onclick=start;app.append(b,homeP());
   animalStats(r[0].n);
 }
 function resolve(r,tied,k,g){
@@ -513,13 +536,13 @@ function resolve(r,tied,k,g){
   const q=T[k];
   run([[q[0],q[1]]],"Tie-breaker",a=>resolve(r,tied.filter(t=>+q[2][t.i]===a[0]),k+1,g));
 }
-function xen(g,pv){
+function xen(g,pv,init){
   CUR=g;NOREC=!!pv;
   const [qs,an]=S2[g];
   run(qs,g,ans=>{
     const r=an.map(([n,w],i)=>({n,i,x:w.reduce((a,b,j)=>a+(b===ans[j]?1:0),0)})).sort((a,b)=>b.x-a.x);
     resolve(r,r.filter(t=>t.x===r[0].x),0,g);
-  });
+  },init);
 }
 function result(r){
   const top=r[0].n;
@@ -535,19 +558,30 @@ function result(r){
     const a=el("button","go alt","Preview the Xenarthra stage");a.onclick=()=>xen("Xenarthra",true);
     app.append(b,a);
   }
+  app.append(homeP());
   groupStats(top);
   if(window.DBG){app.append(el("p","small",window.DBG));window.DBG=null}
 }
+function stage1(init){run(Q.map(q=>[q[0],q[1].map(o=>o[0])]),"Stage 1",ans=>{window.LAST=ans;result(score(ans))},init)}
+function resumeFromHash(){
+  const m=/^#resume=(1|a:[^~]+)~(\d*)$/.exec(location.hash||"");if(!m)return false;
+  const digits=m[2].split("").map(Number);
+  if(m[1]==="1"){const ok=[];for(let k=0;k<digits.length&&k<Q.length&&digits[k]<Q[k][1].length;k++)ok.push(digits[k]);stage1(ok);return true}
+  const g=decodeURIComponent(m[1].slice(2));if(!S2[g])return false;
+  const qs=S2[g][0],ok=[];for(let k=0;k<digits.length&&k<qs.length&&digits[k]<qs[k][1].length;k++)ok.push(digits[k]);
+  xen(g,false,ok);return true;
+}
+const homeP=()=>{const p=el("p","small");const a=el("a","","Back to the main page");a.href="index.html";p.append(a);return p};
 function start(){
   app.replaceChildren(el("p","meta","Internal Ink Softworks"),el("h1","","Soul Animal Quiz"),
-    el("p","","Answer 18 questions to find which animal group your daemon belongs to. Your answers are never stored."+(SB_ON?" When you finish, only the result is counted anonymously, so we can show how common each result is. We don’t ask for your name or email.":"")+""),
+    el("p","","Answer 18 questions to find which animal group your daemon belongs to. You can save your place and finish later. Your answers are never stored."+(SB_ON?" When you finish, only the result is counted anonymously, so we can show how common each result is. We don’t ask for your name or email.":"")+""),
     el("p","small","Based on the uQuiz “What pinniped form would your daemon take?” by @firstginger. This is an early version: the first stage covers all 43 groups, and the animal stage is ready for every group too."));
   const b=el("button","go","Start the quiz");
-  b.onclick=()=>run(Q.map(q=>[q[0],q[1].map(o=>o[0])]),"Stage 1",ans=>{window.LAST=ans;result(score(ans))});
-  const home=el("p","small");const a=el("a","","Back to Internal Ink Softworks");a.href="index.html";home.append(a);
+  b.onclick=()=>stage1();
+  const home=el("p","small");const a=el("a","","Back to questionnaires");a.href="questionnaires.html";const a2=el("a","","Main page");a2.href="index.html";home.append(a," · ",a2);
   app.append(b,home);
 }
-start();
+if(!resumeFromHash())start();
 </script>
 </body>
 </html>
