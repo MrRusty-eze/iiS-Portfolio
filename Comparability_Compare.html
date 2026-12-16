@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Compare Two Codes | Internal Ink Softworks</title>
-<meta name="description" content="Paste two Comparability Quiz result codes to see where you align, where you balance each other, and what to talk about first.">
+<meta name="description" content="Paste two Comparability Quiz result codes, even from different versions of the quiz, to see where you align and what to talk about first.">
 <link rel="icon" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -151,9 +151,21 @@ details{margin:10px 0;border-radius:18px;background:rgba(27,18,32,.5);padding:2p
 summary{cursor:pointer;padding:12px 0;font-weight:700}summary .chip{margin-left:6px}
 .row{padding:10px 0;border-top:1px dashed var(--line);font-size:.93rem}
 .row small{display:block;color:var(--muted)}
-.start .row:first-of-type{border-top:0}
+.start .row:first-of-type,.notes .row:first-of-type{border-top:0}
 .note{padding:10px 14px;border-radius:14px;background:rgba(144,187,179,.15);border:1px solid rgba(144,187,179,.4);font-size:.93rem;margin:14px 0 0}
 .nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px}
+/* answering a gap */
+fieldset.q{border:0;margin:0 0 20px;padding:0 0 16px;border-bottom:1px dashed var(--line)}
+fieldset.q:last-of-type{border-bottom:0}
+.q legend{padding:0;font-weight:600;font-size:1rem;margin-bottom:8px;float:left;width:100%}
+.q .ab{clear:both;margin:0 0 10px;color:var(--muted);font-size:.93rem}.q .ab b{color:var(--honey)}
+.opts{display:flex;flex-wrap:wrap;gap:8px;clear:both}
+.opt{position:relative}.opt input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.opt span{display:block;padding:8px 14px;border-radius:999px;border:2px solid var(--line);font-size:.85rem;font-weight:600;background:rgba(27,18,32,.45);cursor:pointer}
+.opt input:checked+span{background:var(--honey);border-color:var(--honey);color:var(--ink)}
+.opt input:focus-visible+span{outline:3px solid var(--peach);outline-offset:2px}
+.opt:hover span{border-color:var(--honey)}
+.codebox{display:grid;gap:6px;margin:10px 0}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 @media print{body{background:#fff!important;color:#000!important}.site-header,.nav,.report-tab,.noprint,footer{display:none!important}.panel,details{background:#fff!important;box-shadow:none;border:1px solid #999}details{display:block}h1,h2,h3{color:#000!important;text-shadow:none}.row small{color:#333}}
 </style>
@@ -168,101 +180,138 @@ summary{cursor:pointer;padding:12px 0;font-weight:700}summary .chip{margin-left:
 <section class="hero"><div class="wrap"><div>
 <p class="crumbs" style="padding:0"><a href="Comparability_Quiz.html">&larr; Comparability Quiz</a></p>
 <h1>Compare Two Codes</h1>
-<p class="lead">Each of you takes the Comparability Quiz and gets a result code. Paste both here to see where you line up, where you balance each other, and what is worth talking about first.</p>
+<p class="lead">Each of you takes the Comparability Quiz and gets a result code. Paste both here to see where you line up, where you balance each other, and what is worth talking about first. Different versions of the quiz are fine: we compare what you share.</p>
 </div></div></section>
 <section><div class="wrap"><div id="app" aria-live="polite"></div></div></section>
 </main>
 <footer class="site-footer"><div class="wrap">&copy; Internal Ink Softworks</div></footer>
 <a class="report-tab" href="feedback.html"><span class="long">Report an issue / Request a change</span><span class="short">Report / Request</span></a>
+<script src="comparability-core.js"></script>
 <script>
-/* QUESTION BANK. Keep identical to Comparability_Quiz.html (same order, same count) or codes will not line up. */
-var S=[
-{n:"Core values",t:"t",q:[["Honesty, even when it hurts","Kindness, even if it softens the truth"],["Freedom and independence","Security and stability"],["Tradition and roots","Change and reinvention"],["Achievement and ambition","Contentment and ease"],["Community and belonging","Privacy and self-reliance"],["Fairness above all","Loyalty above all"]]},
-{n:"Needs vs. wants",t:"s",q:["Daily time completely alone","A predictable routine","My own private space at home","Frequent affection and touch","A say in big money decisions","Being told out loud that I am appreciated"]},
-{n:"Compromise & sacrifice",t:"t",q:[["I would relocate for someone I love","I would stay put and meet in the middle"],["I would give up a hobby to keep the peace","I would keep my hobbies and negotiate time"],["I would take less pay for more time together","I would protect the career that matters to me"],["I let small fights go","I hold my ground on principle"],["I would change a habit that bothers my {p}","I would rather my {p} accept me as I am"],["Split everything evenly","Give more when the other has less"]]},
-{n:"Lifestyle",t:"s",q:["A tidy, organized home","Early mornings and early nights","Hosting guests at home","Pets in the home","Frequent travel","Strict budgeting and saving"]},
-{n:"Activity & energy",t:"s",q:["Daily exercise or movement","Outdoor adventures like hiking or camping","Lazy days at home with no plans","Busy weekends packed with outings","Sports or active hobbies together","Planned rest days when energy is low"]},
-{n:"Personality",t:"t",q:[["Big social circles","A few close people"],["Talk out conflict right away","Cool off first, talk later"],["Plan everything ahead","Go with the flow"],["Say what I feel directly","Show it through actions"],["Deep, serious talks","Light and playful banter"],["Lead and decide","Follow and support"]]},
-{n:"Quirks",t:"s",q:["Giving pets or objects their own voices","Late-night snacking","Loud singing around the house","Music or TV always on in the background","Keeping every sentimental little thing","Inside jokes and running bits"]},
-{n:"Food",t:"s",q:["Eating together most days","Trying unusual or unfamiliar foods","Cooking at home over eating out","Dietary rules (religious, ethical or medical) followed in a shared kitchen","Spicy food","Set meal times"]},
-{n:"Disability & access",t:"s",o:3,q:["Adapting plans so everyone can take part","Slowing down or pausing for someone's pain or fatigue","Learning about my {p}'s condition or access tools","Quiet, low-sensory spaces (low noise, light or crowds)","Flexible plans, with cancelling never met by guilt","Extra time, reminders or a support person"]},
-{n:"Desires & future",t:"t",q:[["Kids in my future","No kids"],["A settled home base","A life on the move"],["A big business or creative project","A steady, simple life"],["Living near family","Living far from family"],["Spiritual practice woven into daily life","Spirituality kept personal and private"],["Growing old in one place","Growing old exploring"]]}];
-var SC=["Need","Want","Fine either way","Rather not","Dealbreaker"],TC=["Strongly A","Lean A","Either","Lean B","Strongly B"],
-MODES={P:"partner",F:"friend",R:"roommate",M:"family member"},
-KIND={al:"Aligned",co:"Complementary",ne:"Negotiable",fr:"Friction",db:"Dealbreaker clash"},ORDER=["al","co","ne","fr","db"];
-var flat=[];S.forEach(function(s,si){s.q.forEach(function(q,qi){flat.push({si:si,qi:qi,t:s.t,q:q})})});
-var app=document.getElementById("app"),st={a:"",b:"",na:"",nb:"",msg:"",res:null};
+var I=window.IISCMP,S=I.S,flat=I.flat,keys=I.keys,SC=I.SC,TC=I.TC,MODES=I.MODES,KIND=I.KIND,ORDER=I.ORDER;
+var app=document.getElementById("app"),st={a:"",b:"",na:"",nb:"",msg:"",res:null,fill:{a:{},b:{}},last:""};
 
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-/* Accepts a bare code, or any link/text containing one. */
-function parse(s){var m=/IIS1-([PFRM])-([0-4x]{60})/i.exec(s||"");
- return m?{mode:m[1].toUpperCase(),ans:m[2].toLowerCase().split("").map(function(x){return x==="x"?"x":+x})}:null}
-function classify(f,a,b){var x=2-a,y=2-b;if(x===y||x*y>0)return"al";if(!x||!y)return"co";
- if(Math.abs(x-y)===2)return"ne";if(f.t==="s"&&(x===-2||y===-2))return"db";return"fr"}
-function label(f,v){return f.t==="t"?TC[v]:SC[v]}
-function fill(t,mode){return mode?t.replace(/\{p\}/g,MODES[mode]):t.replace(/my \{p\}/g,"the other person").replace(/\{p\}/g,"other person")}
+function fillP(t,mode){return mode?t.replace(/\{p\}/g,MODES[mode]):t.replace(/my \{p\}/g,"the other person").replace(/\{p\}/g,"other person")}
 function nameOf(w){return (w==="a"?st.na:st.nb).trim()||(w==="a"?"Person 1":"Person 2")}
+function plural(n,w){return n+" "+w+(n===1?"":"s")}
+
+/* What one person's code says about one question of this page's bank. */
+function cell(P,i,w){var k=keys[i],it=P.items[k.id],fv;
+ if(it){if(it.v==="x")return{s:"skip"};var c=I.canon(it);return{s:"v",c:c.c,approx:c.approx}}
+ fv=st.fill[w][k.id];
+ if(fv!==undefined)return{s:"v",c:k.o?4-fv:fv,approx:false,filled:true};
+ return{s:flat[i].opt?"skip":"gap"}}
 
 function run(){
- var A=parse(st.a),B=parse(st.b);
+ var A=I.parse(st.a),B=I.parse(st.b);
  if(!A||!B){st.res=null;
-  st.msg=(!A&&!B)?"Neither code looks right. A code starts with IIS1- and has 60 characters after the mode letter.":!A?"Person 1's code does not look right. It should start with IIS1- and have 60 characters after the mode letter.":"Person 2's code does not look right. It should start with IIS1- and have 60 characters after the mode letter.";return}
+  var bad="It should start with IIS1- or IIS2- and be copied in full.";
+  st.msg=(!A&&!B)?"Neither code looks right. "+bad:!A?"Person 1's code does not look right. "+bad:"Person 2's code does not look right. "+bad;return}
  st.msg="";
- var mode=A.mode===B.mode?A.mode:null,T={al:0,co:0,ne:0,fr:0,db:0,sk:0},
- by=S.map(function(){return{al:0,co:0,ne:0,fr:0,db:0,rows:[]}}),start=[];
- flat.forEach(function(f,i){var a=A.ans[i],b=B.ans[i],k;
-  if(typeof a!=="number"||typeof b!=="number"){T.sk++;by[f.si].rows.push({f:f,k:"sk"});return}
-  k=classify(f,a,b);T[k]++;by[f.si][k]++;var r={f:f,k:k,a:a,b:b};by[f.si].rows.push(r);if(k==="db"||k==="fr")start.push(r)});
+ var P={a:A,b:B},mode=A.mode===B.mode?A.mode:null,T={al:0,co:0,ne:0,fr:0,db:0,sk:0},
+ by=S.map(function(){return{al:0,co:0,ne:0,fr:0,db:0,rows:[]}}),start=[],
+ cnt={a:{present:0,gaps:[],filled:0,approx:0,extra:0},b:{present:0,gaps:[],filled:0,approx:0,extra:0}},cells={a:[],b:[]};
+ ["a","b"].forEach(function(w){var ids={};
+  keys.forEach(function(k){ids[k.id]=1});
+  Object.keys(P[w].items).forEach(function(id){if(!ids[id])cnt[w].extra++});
+  flat.forEach(function(f,i){var c=cell(P[w],i,w);cells[w].push(c);
+   if(P[w].items[keys[i].id])cnt[w].present++;
+   if(c.s==="gap")cnt[w].gaps.push(i);if(c.filled)cnt[w].filled++;if(c.approx)cnt[w].approx++})});
+ flat.forEach(function(f,i){var ca=cells.a[i],cb=cells.b[i],r,k;
+  if(ca.s!=="v"||cb.s!=="v"){T.sk++;r={f:f,i:i,k:"sk",ca:ca,cb:cb};by[f.si].rows.push(r);return}
+  k=I.classify(f,ca.c,cb.c);r={f:f,i:i,ca:ca,cb:cb,down:false};
+  if(k==="db"&&(ca.approx||cb.approx)){k="fr";r.down=true}
+  r.k=k;T[k]++;by[f.si][k]++;by[f.si].rows.push(r);if(k==="db"||k==="fr")start.push(r)});
  start.sort(function(x,y){return(y.k==="db")-(x.k==="db")});
- st.res={mode:mode,T:T,by:by,start:start}}
+ st.res={mode:mode,T:T,by:by,start:start,P:P,cnt:cnt,cells:cells}}
+
+function convCode(w){var R=st.res,ans=flat.map(function(f,i){var c=R.cells[w][i];return c.s==="v"?I.toOur(c.c,i):"x"});
+ return I.encode(R.P[w].mode,ans,true)}
 
 function chips(o){return ORDER.map(function(k){return o[k]?'<span class="chip '+k+'">'+o[k]+" "+KIND[k]+'</span>':""}).join("")}
-function rowHtml(r,mode){var f=r.f,t=f.t==="t"?"A: "+esc(fill(f.q[0],mode))+" / B: "+esc(fill(f.q[1],mode)):esc(fill(f.q,mode));
- return'<div class="row">'+t+'<small>'+(r.k==="sk"?"Not compared (skipped or not shared)":esc(nameOf("a"))+": "+label(f,r.a)+" · "+esc(nameOf("b"))+": "+label(f,r.b))+'</small> <span class="tag '+r.k+'">'+(r.k==="sk"?"Skipped":KIND[r.k])+'</span></div>'}
+function who(w){return esc(nameOf(w))}
+function rowHtml(r,mode){var f=r.f,t=f.t==="t"?"A: "+esc(fillP(f.q[0],mode))+" / B: "+esc(fillP(f.q[1],mode)):esc(fillP(f.q,mode)),sm;
+ if(r.k==="sk"){var why=[];
+  [["a",r.ca],["b",r.cb]].forEach(function(x){if(x[1].s==="gap")why.push(who(x[0])+"'s version did not ask this");else if(x[1].s==="skip")why.push(who(x[0])+" skipped it")});
+  sm="Not compared: "+why.join("; ")}
+ else{var va=I.toOur(r.ca.c,r.i),vb=I.toOur(r.cb.c,r.i);
+  sm=who("a")+": "+I.label(f,va)+(r.ca.approx?" ≈":"")+(r.ca.filled?" (answered here)":"")+" · "+who("b")+": "+I.label(f,vb)+(r.cb.approx?" ≈":"")+(r.cb.filled?" (answered here)":"");
+  if(r.ca.approx||r.cb.approx)sm+="<br>≈ converted from a different number of answer options, so treat it as approximate."+(r.down?" A dealbreaker clash is shown as friction for the same reason.":"")}
+ return'<div class="row">'+t+'<small>'+sm+'</small> <span class="tag '+r.k+'">'+(r.k==="sk"?"Skipped":KIND[r.k])+'</span></div>'}
 
 function form(){
  return'<div class="panel"><h2 style="margin-top:0">Paste two codes</h2>'+
- '<p>Codes or share links both work. Names are optional and only appear on this page.</p>'+
+ '<p>Codes or share links both work, from this version of the quiz or another. Names are optional and only appear on this page.</p>'+
  '<div class="pair"><div class="who"><label class="l" for="na">First person\'s name</label><input class="nm" type="text" id="na" maxlength="40" placeholder="Person 1" autocomplete="off" value="'+esc(st.na)+'">'+
- '<label class="l" for="ca">First code</label><input type="text" id="ca" placeholder="IIS1-P-…" autocomplete="off" spellcheck="false" value="'+esc(st.a)+'"></div>'+
+ '<label class="l" for="ca">First code</label><input type="text" id="ca" placeholder="IIS2-P-…" autocomplete="off" spellcheck="false" value="'+esc(st.a)+'"></div>'+
  '<div class="who"><label class="l" for="nb">Second person\'s name</label><input class="nm" type="text" id="nb" maxlength="40" placeholder="Person 2" autocomplete="off" value="'+esc(st.nb)+'">'+
- '<label class="l" for="cb">Second code</label><input type="text" id="cb" placeholder="IIS1-P-…" autocomplete="off" spellcheck="false" value="'+esc(st.b)+'"></div></div>'+
+ '<label class="l" for="cb">Second code</label><input type="text" id="cb" placeholder="IIS2-P-…" autocomplete="off" spellcheck="false" value="'+esc(st.b)+'"></div></div>'+
  '<p class="err" role="alert">'+esc(st.msg)+'</p>'+
  '<div class="btns"><button class="btn" data-compare="1">Compare</button>'+(st.res?'<button class="btn alt" data-clear="1">Clear</button>':'')+'</div>'+
  '<p class="note">Nothing is sent anywhere. The comparison is worked out in this browser from the two codes.</p></div>'}
 
+function notes(){var R=st.res,h='<div class="panel notes"><h2 style="margin-top:0">How the codes were matched</h2>';
+ ["a","b"].forEach(function(w){var c=R.cnt[w],P=R.P[w],bits=[];
+  bits.push(c.present+" of "+flat.length+" questions found");
+  if(c.filled)bits.push(plural(c.filled,"answer")+" added here");
+  if(c.gaps.length)bits.push(c.gaps.length+" not asked in their version");
+  if(c.approx)bits.push(plural(c.approx,"answer")+" converted from a different number of options (approximate)");
+  if(c.extra)bits.push(plural(c.extra,"extra question")+" in their code that this page does not have, left out");
+  h+='<div class="row"><b>'+who(w)+'</b> <span class="stepl">('+P.ver+' code)</span><small>'+esc(bits.join(" · "))+'.</small></div>'});
+ return h+'</div>'}
+
+function gapsPanel(){var R=st.res,any=R.cnt.a.gaps.length||R.cnt.b.gaps.length;if(!any)return"";
+ var h='<div class="panel noprint"><h2 style="margin-top:0">Fill in the gaps</h2><p>Some questions were not in one person\'s version of the quiz. Each person can answer theirs here so they can be compared. Skip any you like.</p>';
+ ["a","b"].forEach(function(w){var g=R.cnt[w].gaps;if(!g.length)return;
+  h+='<h3>'+who(w)+'\'s answers ('+g.length+')</h3>';
+  g.forEach(function(i){var f=flat[i],n=f.t==="t"?TC:SC,opts=n.map(function(l,k){return'<label class="opt"><input type="radio" name="g_'+w+'_'+i+'" value="'+k+'"><span>'+esc(l)+'</span></label>'}).join("");
+   h+='<fieldset class="q"><legend>'+(f.t==="t"?"Which sounds more like "+who(w)+"?":esc(fillP(f.q,R.mode)))+'</legend>'+(f.t==="t"?'<p class="ab"><b>A</b> '+esc(fillP(f.q[0],R.mode))+'<br><b>B</b> '+esc(fillP(f.q[1],R.mode))+'</p>':'')+'<div class="opts">'+opts+'</div></fieldset>'})});
+ return h+'<div class="btns"><button class="btn" data-fill="1">Add these answers</button></div></div>'}
+
 function results(){
  var R=st.res,T=R.T,mode=R.mode,total=T.al+T.co+T.ne+T.fr+T.db,
- msg=T.db?"We found "+T.db+" dealbreaker clash"+(T.db>1?"es":"")+". These are the best things to talk about first, kindly and early.":T.fr?"There are "+T.fr+" friction point"+(T.fr>1?"s":"")+". They are worth a calm conversation, not a verdict.":"Smooth ground. Nothing here needs more than a friendly chat.",
- h='<div class="panel" id="cmp"><h2 style="margin-top:0">'+esc(nameOf("a"))+' &amp; '+esc(nameOf("b"))+'</h2><p>'+esc(msg)+'</p>';
+ msg=!total?"No questions are shared by both codes, so there is nothing to compare yet.":T.db?"We found "+plural(T.db,"dealbreaker clash").replace("clashs","clashes")+". These are the best things to talk about first, kindly and early.":T.fr?"There "+(T.fr===1?"is 1 friction point":"are "+T.fr+" friction points")+". They are worth a calm conversation, not a verdict.":"Smooth ground. Nothing here needs more than a friendly chat.",
+ h='<div class="panel" id="cmp"><h2 style="margin-top:0">'+who("a")+' &amp; '+who("b")+'</h2><p>'+esc(msg)+'</p>';
  if(!mode)h+='<p class="note" style="margin-top:0">These codes were made for different kinds of relationship, so a few wordings are kept neutral.</p>';
  if(total){h+='<div class="stack" role="img" aria-label="'+esc(ORDER.map(function(k){return T[k]+" "+KIND[k]}).join(", "))+'">'+
   ORDER.map(function(k){return T[k]?'<i class="'+k+'" style="width:'+(T[k]/total*100)+'%"></i>':""}).join("")+'</div>'}
  h+='<div class="chips">'+chips(T)+(T.sk?'<span class="chip sk">'+T.sk+' not compared</span>':"")+'</div>'+
  '<p class="stepl">Aligned: you answered alike. Complementary: one of you is flexible where the other has a preference. Negotiable: leanings that can meet in the middle. Friction: a real difference. Dealbreaker clash: one of you needs what the other cannot accept.</p></div>';
+ h+=notes()+gapsPanel();
  if(R.start.length){h+='<div class="panel start"><h2 style="margin-top:0">Talk about these first</h2><p class="stepl">Dealbreaker clashes come first, then friction.</p>'+R.start.map(function(r){return rowHtml(r,mode)}).join("")+'</div>'}
  h+='<h2>By section</h2>';
  S.forEach(function(s,si){var d=R.by[si];h+='<details'+((d.db||d.fr)?" open":"")+'><summary>'+esc(s.n)+chips(d)+'</summary>'+d.rows.map(function(r){return rowHtml(r,mode)}).join("")+'</details>'});
+ var conv=["a","b"].filter(function(w){return R.cnt[w].filled||R.cnt[w].approx});
+ if(conv.length){h+='<div class="panel noprint"><h2 style="margin-top:0">Converted codes</h2><p>These are the same answers rewritten for this version of the quiz, including anything added here.</p>'+
+  conv.map(function(w){return'<div class="codebox"><label class="l" for="cc_'+w+'">'+who(w)+'</label><input type="text" id="cc_'+w+'" readonly value="'+esc(convCode(w))+'" onfocus="this.select()"></div>'}).join("")+'</div>'}
  return h+'<div class="btns noprint"><button class="btn" data-copy="1">Copy link to this comparison</button><button class="btn alt" data-print="1">Print or save as PDF</button></div><p class="err" id="cm" role="status"></p>'}
 
 function draw(){app.innerHTML=form()+(st.res?results():"")}
 function read(){var g=function(id){var e=document.getElementById(id);return e?e.value:""};
  if(document.getElementById("ca")){st.a=g("ca");st.b=g("cb");st.na=g("na");st.nb=g("nb")}}
-function shareLink(){var A=parse(st.a),B=parse(st.b);if(!A||!B)return"";
- var h="#a=IIS1-"+A.mode+"-"+A.ans.join("")+"&b=IIS1-"+B.mode+"-"+B.ans.join("");
+/* Share links carry converted IIS2 codes, so answers added here travel with the link. */
+function shareLink(){if(!st.res)return"";
+ var h="#a="+convCode("a")+"&b="+convCode("b");
  if(st.na.trim())h+="&na="+encodeURIComponent(st.na.trim());if(st.nb.trim())h+="&nb="+encodeURIComponent(st.nb.trim());
  return location.href.split("#")[0]+h}
 function hashIn(){var h=location.hash.slice(1);if(!h)return false;var o={};
  h.split("&").forEach(function(p){var i=p.indexOf("=");if(i>0){try{o[p.slice(0,i)]=decodeURIComponent(p.slice(i+1))}catch(e){}}});
- if(o.a||o.b){st.a=o.a||"";st.b=o.b||"";st.na=(o.na||"").slice(0,40);st.nb=(o.nb||"").slice(0,40);return true}return false}
+ o.a=o.a||o.c;
+ if(o.a||o.b){st.a=o.a||"";st.b=o.b||"";st.na=(o.na||"").slice(0,40);st.nb=(o.nb||"").slice(0,40);st.last=st.a+"|"+st.b;return true}return false}
 
 app.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;read();
- if(b.dataset.compare){run();draw();if(st.res){try{history.replaceState(null,"",shareLink().replace(/^[^#]*/,""))}catch(x){}var c=document.getElementById("cmp");c&&c.scrollIntoView()}}
- else if(b.dataset.clear){st.a=st.b=st.na=st.nb=st.msg="";st.res=null;try{history.replaceState(null,"",location.pathname+location.search)}catch(x){}draw()}
+ if(b.dataset.compare){var k=st.a+"|"+st.b;if(k!==st.last){st.fill={a:{},b:{}};st.last=k}
+  run();draw();if(st.res){try{history.replaceState(null,"",shareLink().replace(/^[^#]*/,""))}catch(x){}var c=document.getElementById("cmp");c&&c.scrollIntoView()}}
+ else if(b.dataset.fill){var y=window.scrollY,n=0;
+  Array.prototype.forEach.call(app.querySelectorAll('input[type=radio]:checked'),function(r){var m=/^g_([ab])_(\d+)$/.exec(r.name);if(m){st.fill[m[1]][keys[+m[2]].id]=+r.value;n++}});
+  run();draw();window.scrollTo(0,y);
+  try{history.replaceState(null,"",shareLink().replace(/^[^#]*/,""))}catch(x){}}
+ else if(b.dataset.clear){st.a=st.b=st.na=st.nb=st.msg="";st.res=null;st.fill={a:{},b:{}};st.last="";try{history.replaceState(null,"",location.pathname+location.search)}catch(x){}draw()}
  else if(b.dataset.print)window.print();
  else if(b.dataset.copy){var cm=document.getElementById("cm"),v=shareLink();
   try{navigator.clipboard.writeText(v).then(function(){cm.textContent="Link copied."},function(){cm.textContent="Copy the address from your browser bar."})}catch(x){cm.textContent="Copy the address from your browser bar."}}});
-app.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.tagName==="INPUT"){e.preventDefault();var b=app.querySelector("[data-compare]");b&&b.click()}});
+app.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.tagName==="INPUT"&&e.target.type==="text"&&!e.target.readOnly){e.preventDefault();var b=app.querySelector("[data-compare]");b&&b.click()}});
 if(hashIn())run();draw();
 </script>
 </body>

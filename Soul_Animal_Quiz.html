@@ -661,7 +661,7 @@ function renderQuiz() {
 
 function renderQuizView() { renderQuiz(); }
 
-/* Name + email gate: emails the studio, then reveals the result. */
+/* Name + email gate: tries to email the studio, and reveals the result either way. */
 document.addEventListener('submit', e => {
   if (e.target.id !== 'gate-form') return;
   e.preventDefault();
@@ -690,8 +690,9 @@ document.addEventListener('submit', e => {
     page: location.href.split('#')[0]
   }).then(r => {
     qz.sending = false;
-    if (r.ok) { qz.sent = true; qz.phase = 'done'; renderQuiz(); return; }
-    fail(r.setup ? 'Sending is not switched on yet. Please try again later.' : 'That did not send. Check your connection and try again.', 'g-send');
+    /* The result is never held back: sending the details to the studio is best-effort. */
+    qz.sent = !!r.ok; qz.gateError = '';
+    qz.phase = 'done'; renderQuiz();
   });
 });
 document.addEventListener('click', e => {

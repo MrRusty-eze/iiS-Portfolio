@@ -181,22 +181,9 @@ summary{cursor:pointer;padding:12px 0;font-weight:700}summary .chip{margin-left:
 </main>
 <footer class="site-footer"><div class="wrap">&copy; Internal Ink Softworks</div></footer>
 <a class="report-tab" href="feedback.html"><span class="long">Report an issue / Request a change</span><span class="short">Report / Request</span></a>
+<script src="comparability-core.js"></script>
 <script>
-/* QUESTION BANK. Edit freely. "s" sections use the Need/Want/Either/Rather not/Dealbreaker scale; "t" sections show two sides, A and B. Keep 6 per section. {p} becomes partner/friend/roommate/family member. "o" = index where optional private items start. */
-var S=[
-{n:"Core values",t:"t",d:"Which side feels more like you?",q:[["Honesty, even when it hurts","Kindness, even if it softens the truth"],["Freedom and independence","Security and stability"],["Tradition and roots","Change and reinvention"],["Achievement and ambition","Contentment and ease"],["Community and belonging","Privacy and self-reliance"],["Fairness above all","Loyalty above all"]]},
-{n:"Needs vs. wants",d:"How do you feel about having each of these in your life with a {p}?",t:"s",q:["Daily time completely alone","A predictable routine","My own private space at home","Frequent affection and touch","A say in big money decisions","Being told out loud that I am appreciated"]},
-{n:"Compromise & sacrifice",t:"t",d:"What would you give, and how much?",q:[["I would relocate for someone I love","I would stay put and meet in the middle"],["I would give up a hobby to keep the peace","I would keep my hobbies and negotiate time"],["I would take less pay for more time together","I would protect the career that matters to me"],["I let small fights go","I hold my ground on principle"],["I would change a habit that bothers my {p}","I would rather my {p} accept me as I am"],["Split everything evenly","Give more when the other has less"]]},
-{n:"Lifestyle",t:"s",d:"Everyday living.",q:["A tidy, organized home","Early mornings and early nights","Hosting guests at home","Pets in the home","Frequent travel","Strict budgeting and saving"]},
-{n:"Activity & energy",t:"s",d:"How you move and recharge.",q:["Daily exercise or movement","Outdoor adventures like hiking or camping","Lazy days at home with no plans","Busy weekends packed with outings","Sports or active hobbies together","Planned rest days when energy is low"]},
-{n:"Personality",t:"t",d:"How you show up.",q:[["Big social circles","A few close people"],["Talk out conflict right away","Cool off first, talk later"],["Plan everything ahead","Go with the flow"],["Say what I feel directly","Show it through actions"],["Deep, serious talks","Light and playful banter"],["Lead and decide","Follow and support"]]},
-{n:"Quirks",t:"s",d:"Low stakes, high personality. How do you feel about these around you?",q:["Giving pets or objects their own voices","Late-night snacking","Loud singing around the house","Music or TV always on in the background","Keeping every sentimental little thing","Inside jokes and running bits"]},
-{n:"Food",t:"s",d:"If a food limit is a medical need or allergy, choose Need.",q:["Eating together most days","Trying unusual or unfamiliar foods","Cooking at home over eating out","Dietary rules (religious, ethical or medical) followed in a shared kitchen","Spicy food","Set meal times"]},
-{n:"Disability & access",t:"s",o:3,d:"The first three are about attitudes. The last three are about your own access needs: private by default, and always skippable.",q:["Adapting plans so everyone can take part","Slowing down or pausing for someone's pain or fatigue","Learning about my {p}'s condition or access tools","Quiet, low-sensory spaces (low noise, light or crowds)","Flexible plans, with cancelling never met by guilt","Extra time, reminders or a support person"]},
-{n:"Desires & future",t:"t",d:"What you are building toward.",q:[["Kids in my future","No kids"],["A settled home base","A life on the move"],["A big business or creative project","A steady, simple life"],["Living near family","Living far from family"],["Spiritual practice woven into daily life","Spirituality kept personal and private"],["Growing old in one place","Growing old exploring"]]}];
-var SC=["Need","Want","Fine either way","Rather not","Dealbreaker"],TC=["Strongly A","Lean A","Either","Lean B","Strongly B"],
-MODES={P:"partner",F:"friend",R:"roommate",M:"family member"},KEY="iis-compare-v1",
-KIND={al:"Aligned",co:"Complementary",ne:"Negotiable",fr:"Friction",db:"Dealbreaker clash"};
+var IC=window.IISCMP,S=IC.S,SC=IC.SC,TC=IC.TC,MODES=IC.MODES,KIND=IC.KIND,KEY="iis-compare-v1";
 var flat=[];S.forEach(function(s,si){s.q.forEach(function(q,qi){flat.push({si:si,qi:qi,t:s.t,q:q,opt:s.o!==undefined&&qi>=s.o})})});
 var N=flat.length,app=document.getElementById("app"),
 st={mode:"P",ans:[],step:-1,inc:false,fc:null,msg:""};
@@ -234,10 +221,10 @@ function results(){
  var c=code(),h='<div class="panel"><h2 style="margin-top:0">Your result code</h2><p>This code holds your answers. Share it, and the other person can compare it with theirs. It looks like a code, but nothing is stored on a server.</p>'+
  '<input type="text" id="code" readonly value="'+esc(c)+'" aria-label="Your result code" onfocus="this.select()">'+
  '<label class="check"><input type="checkbox" id="inc"'+(st.inc?" checked":"")+'><span>Include my access needs (section 9, last three) in my shared code. Off by default.</span></label>'+
- '<div class="btns noprint"><button class="btn" data-copy="code">Copy code</button><button class="btn alt" data-copy="link">Copy link</button><button class="btn alt" data-print="1">Print or save as PDF</button></div><p class="err" id="cm" role="status"></p></div>'+
+ '<div class="btns noprint"><button class="btn" data-copy="code">Copy code</button><button class="btn alt" data-copy="link">Copy link</button><button class="btn alt" data-print="1">Print or save as PDF</button></div>'+(function(){var pc=IC.encode(st.mode,st.ans,st.inc);return'<details class="noprint"><summary>Portable code, for other versions of the quiz</summary><p>This longer code works even when the other person took a different version of the quiz. It is what the compare page reads.</p><input type="text" id="pcode" readonly value="'+esc(pc)+'" aria-label="Your portable code" onfocus="this.select()"><div class="btns"><button class="btn" data-copy="portable">Copy portable code</button><a class="btn alt" href="Comparability_Compare.html#a='+encodeURIComponent(pc)+'">Open the compare page</a></div></details>'})()+'<p class="err" id="cm" role="status"></p></div>'+
  '<div class="panel noprint"><h2 style="margin-top:0">Compare with someone</h2><label for="fc">Paste their code or link</label><input type="text" id="fc" value="'+esc(st.fc||"")+'" placeholder="IIS1-P-…"><p class="err" role="alert">'+esc(st.msg)+'</p><div class="btns"><button class="btn" data-compare="1">Compare</button></div></div>';
  var fr=st.fc&&parse(st.fc.replace(/^.*c=/,""));if(fr)h+=compare(fr);
- return h+'<p class="noprint">Have two codes already? <a href="Comparability_Compare.html">Compare two codes side by side</a>.</p><div class="nav noprint"><button class="btn alt" data-go="'+(S.length-1)+'">Edit my answers</button><button class="btn alt" data-reset="1">Start over</button></div>'}
+ return h+'<div class="nav noprint"><button class="btn alt" data-go="'+(S.length-1)+'">Edit my answers</button><button class="btn alt" data-reset="1">Start over</button></div>'}
 function compare(fr){
  var T={al:0,co:0,ne:0,fr:0,db:0,sk:0},by=S.map(function(){return{al:0,co:0,ne:0,fr:0,db:0,rows:[]}});
  flat.forEach(function(f,i){var a=st.ans[i],b=fr[i],k;
@@ -263,10 +250,10 @@ app.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)
   flat.forEach(function(f,i){if(f.si===st.step&&f.opt&&typeof st.ans[i]!=="number")st.ans[i]="x"});st.step++;st.msg="";st.scroll=1;save();draw()}
  else if(b.dataset.reset){if(confirm_()){st.ans=[];st.step=-1;st.inc=false;st.msg="";save();draw()}}
  else if(b.dataset.print)window.print();
- else if(b.dataset.copy){var v=b.dataset.copy==="code"?code():link(),cm=document.getElementById("cm");
+ else if(b.dataset.copy){var v=b.dataset.copy==="code"?code():b.dataset.copy==="portable"?IC.encode(st.mode,st.ans,st.inc):link(),cm=document.getElementById("cm");
   try{navigator.clipboard.writeText(v).then(function(){cm.textContent="Copied."},function(){cm.textContent="Select the code above and copy it."})}catch(x){cm.textContent="Select the code above and copy it."}}
  else if(b.dataset.compare){var raw=document.getElementById("fc").value,c=raw.replace(/^.*c=/,"").trim();
-  if(parse(c)){st.fc=c;st.msg="";draw();document.getElementById("cmp").scrollIntoView()}else{st.fc=raw;st.msg="That does not look like a valid code. It should start with IIS1- and have 60 characters after the mode letter.";draw()}}});
+  if(parse(c)){st.fc=c;st.msg="";draw();document.getElementById("cmp").scrollIntoView()}else{st.fc=raw;st.msg="That does not look like a valid code. It should start with IIS1- and have 60 characters after the mode letter. Codes from a different version of the quiz can be read on the compare page.";draw()}}});
 function confirm_(){return window.confirm("Start over? Your saved answers will be cleared.")}
 load();hashIn();if(st.fc&&st.ans.length&&st.step<0)st.step=-1;draw();
 </script>

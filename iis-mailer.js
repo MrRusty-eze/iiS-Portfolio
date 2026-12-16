@@ -1,29 +1,51 @@
-/* Internal Ink Softworks: sends website forms to the studio inbox (Web3Forms).
-   ONE-TIME SETUP: get a free access key at https://web3forms.com (enter your email, the key is sent to you),
-   then paste it between the quotes below. The key is safe to leave in a public file: it can only send
-   mail to the address it was created for. */
+/* Internal Ink Softworks: sends website forms to the studio inbox.
+
+   ONE-TIME SETUP: pick ONE of these and fill in the matching line below.
+
+   A) Web3Forms (recommended). Go to https://web3forms.com, enter the studio email, and the access key is sent to
+      that inbox. Paste it into accessKey. The key is safe to leave in a public file: it can only send mail
+      to the address it was created for.
+
+   B) FormSubmit (no key). Put the studio email in formsubmitEmail. The very first message sent makes FormSubmit
+      email that inbox a one-time "Activate" link. Click it once and every message after that arrives normally.
+      The address is visible in this public file, so expect some spam.
+
+   If both are filled in, Web3Forms is used. */
 window.IIS_MAIL = {
   accessKey: "PASTE-YOUR-WEB3FORMS-ACCESS-KEY-HERE",
-  endpoint: "https://api.web3forms.com/submit"
+  endpoint: "https://api.web3forms.com/submit",
+  formsubmitEmail: "",
+  timeoutMs: 12000
 };
 
 /* iisSend({ subject, name, email, ...anything else }) -> Promise<{ ok, setup, message }>
    The visitor's email is set as Reply-To, so pressing Reply in your inbox writes back to them. */
 window.iisSend = function (fields) {
-  var cfg = window.IIS_MAIL;
-  if (!cfg.accessKey || /^PASTE/i.test(cfg.accessKey)) {
-    return Promise.resolve({ ok: false, setup: true, message: "Email sending is not set up yet." });
-  }
-  var body = { access_key: cfg.accessKey, from_name: "Internal Ink Softworks website" };
+  var cfg = window.IIS_MAIL, useW3 = cfg.accessKey && !/^PASTE/i.test(cfg.accessKey), useFS = !useW3 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cfg.formsubmitEmail || "");
+  if (!useW3 && !useFS) return Promise.resolve({ ok: false, setup: true, message: "Email sending is not set up yet." });
+
+  var body = {}, url, ctl = (window.AbortController ? new AbortController() : null), timer;
   Object.keys(fields).forEach(function (k) { body[k] = fields[k]; });
-  if (fields.email && !body.replyto) body.replyto = fields.email;
-  return fetch(cfg.endpoint, {
+  if (useW3) {
+    body.access_key = cfg.accessKey; body.from_name = "Internal Ink Softworks website";
+    if (fields.email && !body.replyto) body.replyto = fields.email;
+    url = cfg.endpoint;
+  } else {
+    body._subject = fields.subject || "Internal Ink Softworks website"; delete body.subject;
+    body._replyto = fields.email; body._captcha = "false"; body._template = "table";
+    url = "https://formsubmit.co/ajax/" + encodeURIComponent(cfg.formsubmitEmail);
+  }
+  if (ctl) timer = setTimeout(function () { ctl.abort(); }, cfg.timeoutMs || 12000);
+  return fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json", "Accept": "application/json" },
-    body: JSON.stringify(body)
+    body: JSON.stringify(body),
+    signal: ctl ? ctl.signal : undefined
   }).then(function (r) {
-    return r.json().then(function (j) { return { ok: !!j.success, message: j.message || "" }; });
+    return r.json().then(function (j) {
+      return { ok: j.success === true || j.success === "true", message: j.message || "" };
+    }, function () { return { ok: r.ok, message: "" }; });
   }).catch(function () {
     return { ok: false, message: "Network error." };
-  });
+  }).then(function (res) { if (timer) clearTimeout(timer); return res; });
 };
