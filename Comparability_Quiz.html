@@ -181,8 +181,9 @@ summary{cursor:pointer;padding:12px 0;font-weight:700}summary .chip{margin-left:
 </main>
 <footer class="site-footer"><div class="wrap">&copy; Internal Ink Softworks</div></footer>
 <a class="report-tab" href="feedback.html"><span class="long">Report an issue / Request a change</span><span class="short">Report / Request</span></a>
-<script src="iis-save.js"></script>
-<script src="comparability-core.js"></script>
+<script>window.addEventListener("error",function(e){var a=document.getElementById("app");if(a&&!a.innerHTML)a.innerHTML='<div class="panel"><h2 style="margin-top:0">The quiz could not load</h2><p>Part of this page is out of date or cached. Refresh the page. If it still shows this, all of these files need to be uploaded together: Comparability_Quiz.html, comparability-core.js and iis-save.js.</p><p class="stepl">Technical detail: '+String(e.message).replace(/[<>&]/g,"")+"</p></div>"}});</script>
+<script src="iis-save.js?v=3"></script>
+<script src="comparability-core.js?v=3"></script>
 <script>
 var IC=window.IISCMP,S=IC.S,MODES=IC.MODES,KEY="iis-compare-v1",KEY2="iis-compare-v2",flat=IC.flat,N=flat.length,
 app=document.getElementById("app"),st={mode:"P",ans:[],view:"intro",cur:0,inc:{acc:false,int:false},fc:"",msg:""};
@@ -206,7 +207,7 @@ function load(){var d=null;
   if(d&&d.ans){st.mode=MODES[d.mode]?d.mode:"P";st.ans=d.ans.slice(0,60);st.inc={acc:!!d.inc,int:false};save()}}catch(e){}}
 function code(){return IC.encode(st.mode,st.ans,st.inc)}
 /* "Restore my progress" accepts a result code: it rebuilds the answers it holds. Answers already on this device that the code does not hold are kept. */
-IISSave.onCode(function(text){var p=IC.parse(text);if(!p)return 0;var n=0;
+if(IISSave.onCode)IISSave.onCode(function(text){var p=IC.parse(text);if(!p)return 0;var n=0;
  flat.forEach(function(f,i){var it=p.items[IC.keys[i].id];if(!it||it.v==="x")return;st.ans[i]=IC.toOur(IC.canon(it).c,i);n++});
  if(!n)return 0;st.mode=p.mode;
  ["acc","int"].forEach(function(g){if(flat.some(function(f,i){return f.g===g&&p.items[IC.keys[i].id]&&p.items[IC.keys[i].id].v!=="x"}))st.inc[g]=true});
