@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Comparability Quiz | Internal Ink Softworks</title>
-<meta name="description" content="Answer 60 short questions about your values, needs, lifestyle, food, quirks and access needs, then compare with a partner, friend, roommate or family member.">
+<title>Compatibility Quiz | Internal Ink Softworks</title>
+<meta name="description" content="Answer questions about your values, needs, money, living habits, compromises and non-negotiables, plus optional partner side quizzes, then compare with a partner, friend, roommate or family member.">
 <link rel="icon" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -131,7 +131,7 @@ h3{font-family:var(--sub);font-weight:700}
 .lb-btn small{font-family:var(--body);font-size:.78rem}
 @media(max-width:380px){.lb-btn{font-size:.66rem;padding:6px 10px}}
 
-/* Comparability Quiz */
+/* Compatibility Quiz */
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
 .panel{background:var(--indigo);border-radius:var(--radius);padding:24px;box-shadow:0 8px 0 rgba(0,0,0,.28);margin:18px 0}
 .bar{height:10px;border-radius:99px;background:rgba(0,0,0,.3);overflow:hidden;margin:6px 0 4px}.bar i{display:block;height:100%;background:var(--honey);border-radius:99px;transition:width .3s}
@@ -146,7 +146,7 @@ fieldset.q:last-of-type{border-bottom:0}
 .opt input:checked+span{background:var(--honey);border-color:var(--honey);color:var(--ink)}
 .opt input:focus-visible+span{outline:3px solid var(--peach);outline-offset:2px}
 .opt:hover span{border-color:var(--honey)}
-.opt.skip span{border-style:dashed;color:var(--muted)}
+.hub{display:grid;gap:12px;margin:14px 0}.hubrow{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:14px 18px;border-radius:18px;background:rgba(27,18,32,.5)}.hubrow b{font-family:var(--sub)}.hubrow small{display:block;color:var(--muted)}.opt.skip span{border-style:dashed;color:var(--muted)}
 .note{padding:10px 14px;border-radius:14px;background:rgba(144,187,179,.15);border:1px solid rgba(144,187,179,.4);font-size:.93rem;margin:0 0 18px}
 .err{color:var(--peach);font-weight:700;min-height:1.6em;margin:.6em 0 0}
 .nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px}
@@ -174,8 +174,8 @@ summary{cursor:pointer;padding:12px 0;font-weight:700}summary .chip{margin-left:
 <main>
 <section class="hero"><div class="wrap"><div>
 <p class="crumbs" style="padding:0"><a href="questionnaires.html">&larr; Questionnaires</a></p>
-<h1>Comparability Quiz</h1>
-<p class="lead">Sixty short questions about what you need, what you want, and what you would give up. Then compare your results with someone else's, kindly.</p>
+<h1>Compatibility Quiz</h1>
+<p class="lead">Short questions about what you need, what you want, what you will compromise on, and what you will not. Partners get optional side quizzes. Then compare your results with someone else's, kindly.</p>
 </div></div></section>
 <section><div class="wrap"><div id="app" aria-live="polite"></div></div></section>
 </main>
@@ -184,91 +184,97 @@ summary{cursor:pointer;padding:12px 0;font-weight:700}summary .chip{margin-left:
 <script src="iis-save.js"></script>
 <script src="comparability-core.js"></script>
 <script>
-var IC=window.IISCMP,S=IC.S,SC=IC.SC,TC=IC.TC,MODES=IC.MODES,KIND=IC.KIND,KEY="iis-compare-v1";
-var flat=[];S.forEach(function(s,si){s.q.forEach(function(q,qi){flat.push({si:si,qi:qi,t:s.t,q:q,opt:s.o!==undefined&&qi>=s.o})})});
-var N=flat.length,app=document.getElementById("app"),
-st={mode:"P",ans:[],step:-1,inc:false,fc:null,msg:""};
+var IC=window.IISCMP,S=IC.S,MODES=IC.MODES,KEY="iis-compare-v1",KEY2="iis-compare-v2",flat=IC.flat,N=flat.length,
+app=document.getElementById("app"),st={mode:"P",ans:[],view:"intro",cur:0,inc:{acc:false,int:false},fc:"",msg:""};
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function P(t){return esc(t.replace(/\{p\}/g,MODES[st.mode]))}
+/* Which sections apply to this kind of relationship. Core sections first, then side quizzes. */
+function core(){var r=[];S.forEach(function(s,si){if(IC.on(s,st.mode)&&!s.side)r.push(si)});return r}
+function sides(){var r=[],seen={};S.forEach(function(s,si){if(IC.on(s,st.mode)&&s.side){if(!seen[s.side]){seen[s.side]={name:s.side,secs:[]};r.push(seen[s.side])}seen[s.side].secs.push(si)}});return r}
+function secItems(si){var r=[];flat.forEach(function(f,i){if(f.si===si)r.push(i)});return r}
+function secDone(si){return secItems(si).every(function(i){return flat[i].opt||typeof st.ans[i]==="number"})}
+function firstOpen(){var c=core();for(var k=0;k<c.length;k++)if(!secDone(c[k]))return c[k];return -1}
+function sideCount(g){var n=0,t=0;g.secs.forEach(function(si){secItems(si).forEach(function(i){t++;if(typeof st.ans[i]==="number")n++})});return[n,t]}
 /* Saved by question fingerprint, not position, so editing or reordering the question bank never scrambles saved answers. */
-var KEY2="iis-compare-v2";
 function save(){var by={};flat.forEach(function(f,i){var a=st.ans[i];if(a!==undefined&&a!==null)by[IC.keys[i].id]=a});
- IISSave.set(KEY2,JSON.stringify({v:2,saved:Date.now(),mode:st.mode,inc:st.inc,step:st.step,ans:by}))}
+ IISSave.set(KEY2,JSON.stringify({v:2,saved:Date.now(),mode:st.mode,inc:st.inc,ans:by}))}
 function load(){var d=null;
  try{d=JSON.parse(IISSave.get(KEY2)||"null")}catch(e){}
- if(d&&d.v===2&&d.ans){st.mode=MODES[d.mode]?d.mode:"P";flat.forEach(function(f,i){var a=d.ans[IC.keys[i].id];if(a!==undefined)st.ans[i]=a});st.inc=!!d.inc;st.step=-1;return}
- try{d=JSON.parse(IISSave.get(KEY)||"null");/* older save, by position: read it once, then keep it in the new format */
-  if(d&&d.ans){st.mode=MODES[d.mode]?d.mode:"P";st.ans=d.ans.slice(0,N);st.inc=!!d.inc;st.step=-1;save()}}catch(e){}}
-function firstOpen(){for(var si=0;si<S.length;si++)if(!secDone(si))return si;return -1}
-function introBtns(started){if(!started)return'<button class="btn" data-go="0">Start the quiz</button>';
- var fo=firstOpen();
- if(fo<0)return'<button class="btn" data-go="'+S.length+'">View my results</button><button class="btn alt" data-go="0">Review or change my answers</button><button class="btn alt" data-reset="1">Start over</button>';
- return'<button class="btn" data-go="'+fo+'">Continue (section '+(fo+1)+' of '+S.length+')</button><button class="btn alt" data-reset="1">Start over</button>'}
-function parse(c){var m=/^IIS1-([PFRM])-([0-4x]{60})$/i.exec((c||"").trim());return m?m[2].toLowerCase().split("").map(function(x){return x==="x"?"x":+x}):null}
-function code(){return"IIS1-"+st.mode+"-"+flat.map(function(f,i){var a=st.ans[i];return(a===undefined||a===null||a==="x"||(f.opt&&!st.inc))?"x":a}).join("")}
+ if(d&&d.v===2&&d.ans){st.mode=MODES[d.mode]?d.mode:"P";flat.forEach(function(f,i){var a=d.ans[IC.keys[i].id];if(a!==undefined)st.ans[i]=a});
+  st.inc=(d.inc&&typeof d.inc==="object")?{acc:!!d.inc.acc,int:!!d.inc.int}:{acc:!!d.inc,int:false};return}
+ try{d=JSON.parse(IISSave.get(KEY)||"null");/* oldest save, by position: read it once, then keep it in the new format */
+  if(d&&d.ans){st.mode=MODES[d.mode]?d.mode:"P";st.ans=d.ans.slice(0,60);st.inc={acc:!!d.inc,int:false};save()}}catch(e){}}
+function code(){return IC.encode(st.mode,st.ans,st.inc)}
 function link(){return location.href.split("#")[0]+"#c="+code()}
-function hashIn(){var m=/[#&]c=([^&]+)/.exec(location.hash);if(m&&parse(m[1]))st.fc=m[1]}
-function secDone(si){return flat.every(function(f,i){return f.si!==si||f.opt||typeof st.ans[i]==="number"})}
-function label(f,v){return f.t==="t"?TC[v]:SC[v]}
-function classify(f,a,b){var x=2-a,y=2-b;if(x===y||x*y>0)return"al";if(!x||!y)return"co";
- if(Math.abs(x-y)===2)return"ne";if(f.t==="s"&&(x===-2||y===-2))return"db";return"fr"}
-function view(){
- if(st.step<0)return intro();if(st.step>=S.length)return results();return section(st.step)}
+function hashIn(){var m=/[#&]c=([^&]+)/.exec(location.hash);if(m&&IC.parse(decodeURIComponent(m[1])))st.fc=decodeURIComponent(m[1])}
+function go(view,cur){st.view=view;if(cur!==undefined)st.cur=cur;st.msg="";st.scroll=1;draw()}
+function after(si){var c=core(),k=c.indexOf(si);
+ if(k>=0)return k<c.length-1?["sec",c[k+1]]:(sides().length?["hub"]:["res"]);
+ var g=sides().filter(function(g){return g.secs.indexOf(si)>=0})[0];if(!g)return["hub"];
+ var j=g.secs.indexOf(si);return j<g.secs.length-1?["sec",g.secs[j+1]]:["hub"]}
+function before(si){var c=core(),k=c.indexOf(si);
+ if(k>0)return["sec",c[k-1]];if(k===0)return["intro"];
+ var g=sides().filter(function(g){return g.secs.indexOf(si)>=0})[0],j=g?g.secs.indexOf(si):0;
+ return j>0?["sec",g.secs[j-1]]:["hub"]}
+function view(){if(st.view==="intro")return intro();if(st.view==="hub")return hub();if(st.view==="res")return results();return section(st.cur)}
+function introBtns(started){if(!started)return'<button class="btn" data-go="sec" data-cur="'+core()[0]+'">Start the quiz</button>';
+ var fo=firstOpen(),hb=sides().length?'<button class="btn alt" data-go="hub">Side quizzes</button>':"";
+ if(fo<0)return'<button class="btn" data-go="res">View my results</button>'+hb+'<button class="btn alt" data-go="sec" data-cur="'+core()[0]+'">Review or change my answers</button><button class="btn alt" data-reset="1">Start over</button>';
+ return'<button class="btn" data-go="sec" data-cur="'+fo+'">Continue (section '+(core().indexOf(fo)+1)+' of '+core().length+')</button><button class="btn alt" data-reset="1">Start over</button>'}
 function intro(){
  var started=st.ans.some(function(a){return a!==undefined&&a!==null});
  var modes=Object.keys(MODES).map(function(k){return'<label class="opt"><input type="radio" name="mode" value="'+k+'"'+(st.mode===k?" checked":"")+'><span>'+esc(MODES[k][0].toUpperCase()+MODES[k].slice(1))+'</span></label>'}).join("");
- return'<div class="panel"><h2 style="margin-top:0">Who is this for?</h2><p>Pick the kind of relationship you want to compare. It only changes a few words.</p><div class="modes" role="radiogroup" aria-label="Relationship type">'+modes+'</div>'+
- (st.fc?'<p class="note">A friend shared a code with you. Take the quiz, and the comparison will open at the end.</p>':'')+
- '<p>About 10 minutes. There are no right answers, and nothing leaves your device unless you share your code. Five choices per question: <b>Need, Want, Fine either way, Rather not, Dealbreaker</b>. Pairs use <b>Strongly A to Strongly B</b>.</p>'+
+ var nm=core().length;
+ return'<div class="panel"><h2 style="margin-top:0">Who is this for?</h2><p>Pick the kind of relationship you want to check. It changes some wording, and which sections you get. Living together sections come with <b>Roommate</b> and <b>Partner</b>. Intent, timeline and the optional side quizzes come with <b>Partner</b>.</p><div class="modes" role="radiogroup" aria-label="Relationship type">'+modes+'</div>'+
+ (st.fc?'<p class="note">Someone shared a code with you. Take the quiz, and you can open the comparison at the end.</p>':'')+
+ '<p>About '+(st.mode==="P"?"20 minutes for the main sections, plus any side quizzes you choose":nm>10?"15 minutes":"10 minutes")+'. There are no right answers, and nothing leaves your device unless you share your code. Most questions have five choices: <b>Need, Want, Fine either way, Rather not, Dealbreaker</b>. Pairs use <b>Strongly A to Strongly B</b>. The willingness section asks what you will do and what you won\'t.</p>'+
  '<div class="btns">'+introBtns(started)+'</div>'+(started?'<p class="stepl" style="margin-top:12px">Your answers are saved on this device as you go.</p>':'')+IISSave.panelHtml({btn:"btn alt"})+'</div>'}
 function section(si){
- var s=S[si],pct=Math.round(si/S.length*100),h="";
- flat.forEach(function(f,i){if(f.si!==si)return;var v=st.ans[i],opts="",n=f.t==="t"?TC:SC;
-  n.forEach(function(l,k){opts+='<label class="opt"><input type="radio" name="q'+i+'" value="'+k+'"'+(v===k?" checked":"")+'><span>'+esc(l)+'</span></label>'});
+ var s=S[si],c=core(),k=c.indexOf(si),isSide=!!s.side,h="",sc=IC.scale({t:s.t,si:si}),
+ pct=isSide?0:Math.round(k/c.length*100);
+ secItems(si).forEach(function(i){var f=flat[i],v=st.ans[i],opts="";
+  sc.forEach(function(l,j){opts+='<label class="opt"><input type="radio" name="q'+i+'" value="'+j+'"'+(v===j?" checked":"")+'><span>'+esc(l)+'</span></label>'});
   if(f.opt)opts+='<label class="opt skip"><input type="radio" name="q'+i+'" value="x"'+(v==="x"?" checked":"")+'><span>Skip</span></label>';
   h+='<fieldset class="q"><legend>'+(f.t==="t"?"Which sounds more like you?":P(f.q))+'</legend>'+(f.t==="t"?'<p class="ab"><b>A</b> '+P(f.q[0])+'<br><b>B</b> '+P(f.q[1])+'</p>':'')+'<div class="opts">'+opts+'</div></fieldset>'});
- return'<div class="panel"><p class="stepl">Section '+(si+1)+' of '+S.length+'</p><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pct+'"><i style="width:'+pct+'%"></i></div>'+
- '<h2>'+esc(s.n)+'</h2><p class="lead" style="font-size:1rem">'+P(s.d)+'</p>'+(s.o!==undefined?'<p class="note">Your access needs are never included in a shared code unless you choose that at the end.</p>':'')+h+
- '<p class="err" role="alert">'+esc(st.msg)+'</p><div class="nav"><button class="btn alt" data-go="'+(si-1)+'">Back</button><button class="btn" data-next="1">'+(si===S.length-1?"See my results":"Next")+'</button></div></div>'}
+ var top=isSide?'<p class="stepl">Partner side quiz: '+esc(s.side)+'</p>':'<p class="stepl">Section '+(k+1)+' of '+c.length+'</p><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pct+'"><i style="width:'+pct+'%"></i></div>',
+ nx=after(si),lastLbl=isSide?(nx[0]==="hub"?"Finish this quiz":"Next"):(nx[0]==="res"?"See my results":nx[0]==="hub"?"On to side quizzes":"Next");
+ return'<div class="panel">'+top+'<h2>'+esc(s.n)+'</h2><p class="lead" style="font-size:1rem">'+P(s.d)+'</p>'+
+ (s.g==="acc"?'<p class="note">Your access needs are never included in a shared code unless you choose that at the end.</p>':'')+
+ (s.g==="int"?'<p class="note">Private by default. These answers are never included in a shared code unless you tick the box on the results page. Skip anything you like.</p>':'')+h+
+ '<p class="err" role="alert">'+esc(st.msg)+'</p><div class="nav"><button class="btn alt" data-back="1">'+(isSide?"Back":"Back")+'</button>'+(isSide?'<button class="btn alt" data-go="hub">Save and return to side quizzes</button>':'')+'<button class="btn" data-next="1">'+lastLbl+'</button></div></div>'}
+function hub(){
+ var rows=sides().map(function(g){var c=sideCount(g),st0=c[0]===0?"Not started":c[0]>=c[1]?"Done":c[0]+" of "+c[1]+" answered",priv=S[g.secs[0]].g==="int";
+  return'<div class="hubrow"><div><b>'+esc(g.name)+'</b><small>'+st0+(priv?" · adults 18+, private by default, skippable":"")+'</small></div><button class="btn alt" data-go="sec" data-cur="'+g.secs[0]+'">'+(c[0]?"Continue":"Open")+'</button></div>'}).join("");
+ return'<div class="panel"><h2 style="margin-top:0">Partner side quizzes</h2><p>These go deeper on the things that matter once a relationship gets serious. Take any, skip any. Only the questions both of you answered are compared.</p><div class="hub">'+rows+'</div>'+
+ '<div class="nav"><button class="btn alt" data-go="sec" data-cur="'+core().slice(-1)[0]+'">Back</button><button class="btn" data-go="res">See my results</button></div></div>'}
+function incBox(g,txt){var any=flat.some(function(f,i){return f.g===g&&typeof st.ans[i]==="number"});if(!any)return"";
+ return'<label class="check"><input type="checkbox" data-inc="'+g+'"'+(st.inc[g]?" checked":"")+'><span>'+txt+' Off by default.</span></label>'}
 function results(){
- var c=code(),h='<div class="panel"><h2 style="margin-top:0">Your result code</h2><p>This code holds your answers. Share it, and the other person can compare it with theirs. It looks like a code, but nothing is stored on a server.</p>'+
+ var c=code(),pc=encodeURIComponent(c),h='<div class="panel"><h2 style="margin-top:0">Your result code</h2><p>This code holds your answers. Share it, and the other person can compare it with theirs. Nothing is stored on a server. It is long because it carries every question you answered.</p>'+
  '<input type="text" id="code" readonly value="'+esc(c)+'" aria-label="Your result code" onfocus="this.select()">'+
- '<label class="check"><input type="checkbox" id="inc"'+(st.inc?" checked":"")+'><span>Include my access needs (section 9, last three) in my shared code. Off by default.</span></label>'+
- '<div class="btns noprint"><button class="btn" data-copy="code">Copy code</button><button class="btn alt" data-copy="link">Copy link</button><button class="btn alt" data-print="1">Print or save as PDF</button></div>'+(function(){var pc=IC.encode(st.mode,st.ans,st.inc);return'<details class="noprint"><summary>Portable code, for other versions of the quiz</summary><p>This longer code works even when the other person took a different version of the quiz. It is what the compare page reads.</p><input type="text" id="pcode" readonly value="'+esc(pc)+'" aria-label="Your portable code" onfocus="this.select()"><div class="btns"><button class="btn" data-copy="portable">Copy portable code</button><a class="btn alt" href="Comparability_Compare.html#a='+encodeURIComponent(pc)+'">Open the compare page</a></div></details>'})()+IISSave.panelHtml({btn:"btn alt"})+'<p class="err" id="cm" role="status"></p></div>'+
- '<div class="panel noprint"><h2 style="margin-top:0">Compare with someone</h2><label for="fc">Paste their code or link</label><input type="text" id="fc" value="'+esc(st.fc||"")+'" placeholder="IIS1-P-…"><p class="err" role="alert">'+esc(st.msg)+'</p><div class="btns"><button class="btn" data-compare="1">Compare</button></div></div>';
- var fr=st.fc&&parse(st.fc.replace(/^.*c=/,""));if(fr)h+=compare(fr);
- return h+'<div class="nav noprint"><button class="btn alt" data-go="'+(S.length-1)+'">Edit my answers</button><button class="btn alt" data-reset="1">Start over</button></div>'}
-function compare(fr){
- var T={al:0,co:0,ne:0,fr:0,db:0,sk:0},by=S.map(function(){return{al:0,co:0,ne:0,fr:0,db:0,rows:[]}});
- flat.forEach(function(f,i){var a=st.ans[i],b=fr[i],k;
-  if(typeof a!=="number"||typeof b!=="number"){T.sk++;by[f.si].rows.push({f:f,k:"sk"});return}
-  k=classify(f,a,b);T[k]++;by[f.si][k]++;by[f.si].rows.push({f:f,k:k,a:a,b:b})});
- var msg=T.db?"We found "+T.db+" dealbreaker clash"+(T.db>1?"es":"")+". These are the best things to talk about first, kindly and early.":T.fr?"There are "+T.fr+" friction point"+(T.fr>1?"s":"")+". They are worth a calm conversation, not a verdict.":"Smooth ground. Nothing here needs more than a friendly chat.";
- var chips=function(o){return["al","co","ne","fr","db"].map(function(k){return o[k]?'<span class="chip '+k+'">'+o[k]+" "+KIND[k]+'</span>':""}).join("")};
- var h='<div class="panel" id="cmp"><h2 style="margin-top:0">Your comparison</h2><p>'+esc(msg)+'</p><div class="chips">'+chips(T)+(T.sk?'<span class="chip sk">'+T.sk+' not compared</span>':"")+'</div>'+
- '<p class="stepl">Aligned: you answered alike. Complementary: one of you is flexible where the other has a preference. Negotiable: leanings that can meet in the middle. Friction: a real difference. Dealbreaker clash: one of you needs what the other cannot accept.</p></div>';
- S.forEach(function(s,si){var d=by[si];h+='<details'+((d.db||d.fr)?" open":"")+'><summary>'+esc(s.n)+chips(d)+'</summary>';
-  d.rows.forEach(function(r){var f=r.f,t=f.t==="t"?"A: "+P(f.q[0])+" / B: "+P(f.q[1]):P(f.q);
-   h+='<div class="row">'+t+'<small>'+(r.k==="sk"?"Not compared (skipped or not shared)":"You: "+label(f,r.a)+" · Them: "+label(f,r.b))+'</small> <span class="tag '+r.k+'">'+(r.k==="sk"?"Skipped":KIND[r.k])+'</span></div>'});
-  h+='</details>'});
- return h}
-function draw(){app.innerHTML=view();window.scrollTo&&st.scroll&&(st.scroll=0,document.getElementById("app").scrollIntoView())}
+ incBox("acc","Include my access needs (the last three of the Disability &amp; access section) in my shared code.")+
+ incBox("int","Include my intimacy answers (partner side quiz) in my shared code.")+
+ '<div class="btns noprint"><button class="btn" data-copy="code">Copy code</button><button class="btn alt" data-copy="link">Copy link</button><button class="btn alt" data-print="1">Print or save as PDF</button></div>'+IISSave.panelHtml({btn:"btn alt"})+'<p class="err" id="cm" role="status"></p></div>'+
+ '<div class="panel noprint"><h2 style="margin-top:0">Compare with someone</h2><p>Paste their code or link. The comparison opens on the compare page with your code already filled in.</p><label for="fc">Their code or link</label><input type="text" id="fc" value="'+esc(st.fc||"")+'" placeholder="IIS2-P-…"><p class="err" role="alert">'+esc(st.msg)+'</p><div class="btns"><button class="btn" data-compare="1">Compare</button><a class="btn alt" href="Comparability_Compare.html#a='+pc+'">Open the compare page</a></div></div>';
+ return h+'<div class="nav noprint">'+(sides().length?'<button class="btn alt" data-go="hub">Side quizzes</button>':'')+'<button class="btn alt" data-go="sec" data-cur="'+core()[0]+'">Edit my answers</button><button class="btn alt" data-reset="1">Start over</button></div>'}
+function draw(){app.innerHTML=view();if(st.scroll){st.scroll=0;try{app.scrollIntoView()}catch(e){}}}
 app.addEventListener("change",function(e){var t=e.target;
  if(t.name==="mode"){st.mode=t.value;save();return}
- if(t.id==="inc"){st.inc=t.checked;save();draw();return}
+ if(t.dataset&&t.dataset.inc){st.inc[t.dataset.inc]=t.checked;save();var v=document.getElementById("code");if(v)v.value=code();return}
  var m=/^q(\d+)$/.exec(t.name||"");if(m){st.ans[+m[1]]=t.value==="x"?"x":+t.value;st.msg="";save()}});
 app.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
- if(b.dataset.go!==undefined){st.step=+b.dataset.go;st.msg="";st.scroll=1;save();draw()}
- else if(b.dataset.next){if(!secDone(st.step)){st.msg="Please answer every question in this section to continue.";draw();return}
-  flat.forEach(function(f,i){if(f.si===st.step&&f.opt&&typeof st.ans[i]!=="number")st.ans[i]="x"});st.step++;st.msg="";st.scroll=1;save();draw()}
- else if(b.dataset.reset){if(confirm_()){st.ans=[];st.step=-1;st.inc=false;st.msg="";save();draw()}}
+ if(b.dataset.go){go(b.dataset.go,b.dataset.cur!==undefined?+b.dataset.cur:undefined);save()}
+ else if(b.dataset.back){var p=before(st.cur);go(p[0],p[1])}
+ else if(b.dataset.next){if(!secDone(st.cur)){st.msg="Please answer every question in this section to continue.";draw();return}
+  secItems(st.cur).forEach(function(i){if(flat[i].opt&&typeof st.ans[i]!=="number")st.ans[i]="x"});save();var n=after(st.cur);go(n[0],n[1])}
+ else if(b.dataset.reset){if(window.confirm("Start over? Your saved answers will be cleared.")){st.ans=[];st.inc={acc:false,int:false};st.fc="";save();go("intro")}}
  else if(b.dataset.print)window.print();
- else if(b.dataset.copy){var v=b.dataset.copy==="code"?code():b.dataset.copy==="portable"?IC.encode(st.mode,st.ans,st.inc):link(),cm=document.getElementById("cm");
+ else if(b.dataset.copy){var v=b.dataset.copy==="code"?code():link(),cm=document.getElementById("cm");
   try{navigator.clipboard.writeText(v).then(function(){cm.textContent="Copied."},function(){cm.textContent="Select the code above and copy it."})}catch(x){cm.textContent="Select the code above and copy it."}}
- else if(b.dataset.compare){var raw=document.getElementById("fc").value,c=raw.replace(/^.*c=/,"").trim();
-  if(parse(c)){st.fc=c;st.msg="";draw();document.getElementById("cmp").scrollIntoView()}else{st.fc=raw;st.msg="That does not look like a valid code. It should start with IIS1- and have 60 characters after the mode letter. Codes from a different version of the quiz can be read on the compare page.";draw()}}});
-function confirm_(){return window.confirm("Start over? Your saved answers will be cleared.")}
-load();hashIn();if(st.fc&&st.ans.length&&st.step<0)st.step=-1;draw();
+ else if(b.dataset.compare){var raw=document.getElementById("fc").value.trim(),m=/IIS[12]-[PFRM]-[0-9a-fx]+/i.exec(raw.replace(/^.*[#&]c=/,""));
+  if(m&&IC.parse(m[0])){location.href="Comparability_Compare.html#a="+encodeURIComponent(code())+"&b="+encodeURIComponent(m[0])}
+  else{st.fc=raw;st.msg="That does not look like a valid code. It should start with IIS2- (or IIS1-) followed by a mode letter.";draw()}}});
+load();hashIn();draw();
 </script>
 </body>
 </html>

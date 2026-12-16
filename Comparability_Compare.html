@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Compare Two Codes | Internal Ink Softworks</title>
-<meta name="description" content="Paste two Comparability Quiz result codes, even from different versions of the quiz, to see where you align and what to talk about first.">
+<meta name="description" content="Paste two Compatibility Quiz result codes, even from different versions of the quiz, to see where you align and what to talk about first.">
 <link rel="icon" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -178,9 +178,9 @@ fieldset.q:last-of-type{border-bottom:0}
 </div></header>
 <main>
 <section class="hero"><div class="wrap"><div>
-<p class="crumbs" style="padding:0"><a href="Comparability_Quiz.html">&larr; Comparability Quiz</a></p>
+<p class="crumbs" style="padding:0"><a href="Comparability_Quiz.html">&larr; Compatibility Quiz</a></p>
 <h1>Compare Two Codes</h1>
-<p class="lead">Each of you takes the Comparability Quiz and gets a result code. Paste both here to see where you line up, where you balance each other, and what is worth talking about first. Different versions of the quiz are fine: we compare what you share.</p>
+<p class="lead">Each of you takes the Compatibility Quiz and gets a result code. Paste both here to see where you line up, where you balance each other, and what is worth talking about first. Different versions of the quiz are fine: we compare what you share.</p>
 </div></div></section>
 <section><div class="wrap"><div id="app" aria-live="polite"></div></div></section>
 </main>
@@ -202,7 +202,7 @@ function cell(P,i,w){var k=keys[i],it=P.items[k.id],fv;
  if(it){if(it.v==="x")return{s:"skip"};var c=I.canon(it);return{s:"v",c:c.c,approx:c.approx}}
  fv=st.fill[w][k.id];
  if(fv!==undefined)return{s:"v",c:k.o?4-fv:fv,approx:false,filled:true};
- return{s:flat[i].opt?"skip":"gap"}}
+ return{s:(flat[i].opt||flat[i].side)?"skip":"gap"}}
 
 function run(){
  var A=I.parse(st.a),B=I.parse(st.b);
@@ -210,22 +210,23 @@ function run(){
   var bad="It should start with IIS1- or IIS2- and be copied in full.";
   st.msg=(!A&&!B)?"Neither code looks right. "+bad:!A?"Person 1's code does not look right. "+bad:"Person 2's code does not look right. "+bad;return}
  st.msg="";
- var P={a:A,b:B},mode=A.mode===B.mode?A.mode:null,T={al:0,co:0,ne:0,fr:0,db:0,sk:0},
+ var P={a:A,b:B},mode=A.mode===B.mode?A.mode:null,
+ live=function(f){var s=S[f.si];return I.on(s,A.mode)||I.on(s,B.mode)},total=0,T={al:0,co:0,ne:0,fr:0,db:0,sk:0},
  by=S.map(function(){return{al:0,co:0,ne:0,fr:0,db:0,rows:[]}}),start=[],
  cnt={a:{present:0,gaps:[],filled:0,approx:0,extra:0},b:{present:0,gaps:[],filled:0,approx:0,extra:0}},cells={a:[],b:[]};
  ["a","b"].forEach(function(w){var ids={};
   keys.forEach(function(k){ids[k.id]=1});
   Object.keys(P[w].items).forEach(function(id){if(!ids[id])cnt[w].extra++});
-  flat.forEach(function(f,i){var c=cell(P[w],i,w);cells[w].push(c);
+  flat.forEach(function(f,i){var c=cell(P[w],i,w);cells[w].push(c);if(!live(f))return;
    if(P[w].items[keys[i].id])cnt[w].present++;
    if(c.s==="gap")cnt[w].gaps.push(i);if(c.filled)cnt[w].filled++;if(c.approx)cnt[w].approx++})});
- flat.forEach(function(f,i){var ca=cells.a[i],cb=cells.b[i],r,k;
+ flat.forEach(function(f,i){var ca=cells.a[i],cb=cells.b[i],r,k;if(!live(f))return;total++;
   if(ca.s!=="v"||cb.s!=="v"){T.sk++;r={f:f,i:i,k:"sk",ca:ca,cb:cb};by[f.si].rows.push(r);return}
   k=I.classify(f,ca.c,cb.c);r={f:f,i:i,ca:ca,cb:cb,down:false};
   if(k==="db"&&(ca.approx||cb.approx)){k="fr";r.down=true}
   r.k=k;T[k]++;by[f.si][k]++;by[f.si].rows.push(r);if(k==="db"||k==="fr")start.push(r)});
  start.sort(function(x,y){return(y.k==="db")-(x.k==="db")});
- st.res={mode:mode,T:T,by:by,start:start,P:P,cnt:cnt,cells:cells}}
+ st.res={total:total,mode:mode,T:T,by:by,start:start,P:P,cnt:cnt,cells:cells}}
 
 function convCode(w){var R=st.res,ans=flat.map(function(f,i){var c=R.cells[w][i];return c.s==="v"?I.toOur(c.c,i):"x"});
  return I.encode(R.P[w].mode,ans,true)}
@@ -254,7 +255,7 @@ function form(){
 
 function notes(){var R=st.res,h='<div class="panel notes"><h2 style="margin-top:0">How the codes were matched</h2>';
  ["a","b"].forEach(function(w){var c=R.cnt[w],P=R.P[w],bits=[];
-  bits.push(c.present+" of "+flat.length+" questions found");
+  bits.push(c.present+" of "+R.total+" questions found");
   if(c.filled)bits.push(plural(c.filled,"answer")+" added here");
   if(c.gaps.length)bits.push(c.gaps.length+" not asked in their version");
   if(c.approx)bits.push(plural(c.approx,"answer")+" converted from a different number of options (approximate)");
@@ -266,7 +267,7 @@ function gapsPanel(){var R=st.res,any=R.cnt.a.gaps.length||R.cnt.b.gaps.length;i
  var h='<div class="panel noprint"><h2 style="margin-top:0">Fill in the gaps</h2><p>Some questions were not in one person\'s version of the quiz. Each person can answer theirs here so they can be compared. Skip any you like.</p>';
  ["a","b"].forEach(function(w){var g=R.cnt[w].gaps;if(!g.length)return;
   h+='<h3>'+who(w)+'\'s answers ('+g.length+')</h3>';
-  g.forEach(function(i){var f=flat[i],n=f.t==="t"?TC:SC,opts=n.map(function(l,k){return'<label class="opt"><input type="radio" name="g_'+w+'_'+i+'" value="'+k+'"><span>'+esc(l)+'</span></label>'}).join("");
+  g.forEach(function(i){var f=flat[i],n=I.scale(f),opts=n.map(function(l,k){return'<label class="opt"><input type="radio" name="g_'+w+'_'+i+'" value="'+k+'"><span>'+esc(l)+'</span></label>'}).join("");
    h+='<fieldset class="q"><legend>'+(f.t==="t"?"Which sounds more like "+who(w)+"?":esc(fillP(f.q,R.mode)))+'</legend>'+(f.t==="t"?'<p class="ab"><b>A</b> '+esc(fillP(f.q[0],R.mode))+'<br><b>B</b> '+esc(fillP(f.q[1],R.mode))+'</p>':'')+'<div class="opts">'+opts+'</div></fieldset>'})});
  return h+'<div class="btns"><button class="btn" data-fill="1">Add these answers</button></div></div>'}
 
@@ -282,7 +283,7 @@ function results(){
  h+=notes()+gapsPanel();
  if(R.start.length){h+='<div class="panel start"><h2 style="margin-top:0">Talk about these first</h2><p class="stepl">Dealbreaker clashes come first, then friction.</p>'+R.start.map(function(r){return rowHtml(r,mode)}).join("")+'</div>'}
  h+='<h2>By section</h2>';
- S.forEach(function(s,si){var d=R.by[si];h+='<details'+((d.db||d.fr)?" open":"")+'><summary>'+esc(s.n)+chips(d)+'</summary>'+d.rows.map(function(r){return rowHtml(r,mode)}).join("")+'</details>'});
+ S.forEach(function(s,si){var d=R.by[si];if(!d.rows.length)return;h+='<details'+((d.db||d.fr)?" open":"")+'><summary>'+esc(s.n)+chips(d)+'</summary>'+d.rows.map(function(r){return rowHtml(r,mode)}).join("")+'</details>'});
  var conv=["a","b"].filter(function(w){return R.cnt[w].filled||R.cnt[w].approx});
  if(conv.length){h+='<div class="panel noprint"><h2 style="margin-top:0">Converted codes</h2><p>These are the same answers rewritten for this version of the quiz, including anything added here.</p>'+
   conv.map(function(w){return'<div class="codebox"><label class="l" for="cc_'+w+'">'+who(w)+'</label><input type="text" id="cc_'+w+'" readonly value="'+esc(convCode(w))+'" onfocus="this.select()"></div>'}).join("")+'</div>'}
