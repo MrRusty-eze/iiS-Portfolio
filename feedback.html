@@ -150,6 +150,7 @@ h3{font-family:var(--sub);font-weight:700}
 .fld input,.fld select,.fld textarea{font:inherit;font-size:1rem;color:var(--cream);background:var(--deep);border:2px solid var(--line);border-radius:14px;padding:11px 14px;width:100%;min-width:0}
 .fld textarea{min-height:160px;resize:vertical;line-height:1.5}
 .fld input:focus,.fld select:focus,.fld textarea:focus{outline:3px solid var(--honey);outline-offset:1px;border-color:transparent}
+[hidden]{display:none!important}
 .fld .hint{font-size:.85rem;color:var(--muted)}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .form button.btn{border:0;cursor:pointer;justify-self:start}
@@ -182,26 +183,24 @@ h3{font-family:var(--sub);font-weight:700}
         <option value="Request for a change">A request for a change</option>
         <option value="Other">Something else</option>
       </select></div>
-    <div class="fld"><label for="f-page">Which mod or page?</label>
+    <div class="fld"><label for="f-page">Which page?</label>
       <select id="f-page" required>
-        <option value="Website in general">The website in general</option>
-        <option value="Backpack" data-file="001-backpack.html">Backpack</option>
-        <option value="Auto-Builder Tool" data-file="002-auto-builder.html">Auto-Builder Tool</option>
-        <option value="Enchantment Overhaul" data-file="003-enchantment-overhaul.html">Enchantment Overhaul</option>
-        <option value="Achievement Rewards" data-file="004-achievement-rewards.html">Achievement Rewards</option>
-        <option value="Crouched Miner" data-file="005-crouched-miner.html">Crouched Miner</option>
-        <option value="Food Insight" data-file="006-food-insight.html">Food Insight</option>
-        <option value="Potions &amp; Fletching Expansion" data-file="007-potions-fletching.html">Potions &amp; Fletching Expansion</option>
-        <option value="Ent Expansion" data-file="008-ent-expansion.html">Ent Expansion</option>
-        <option value="Soul Animal Quiz" data-file="Soul_Animal_Quiz.html">Soul Animal Quiz</option>
-        <option value="Something else">Something else</option>
+        <option value="site">The website in general</option>
+        <option value="mods">Minecraft mods</option>
+        <option value="quiz">Questionnaires</option>
+        <option value="work">Other projects</option>
+        <option value="else">Something else</option>
       </select></div>
+  </div>
+  <div class="row2" id="item-row">
+    <div class="fld"><label for="f-item">Which one?</label>
+      <select id="f-item"></select></div>
   </div>
   <div class="row2">
     <div class="fld"><label for="f-name">Your name</label><input id="f-name" type="text" autocomplete="name" maxlength="80" required></div>
     <div class="fld"><label for="f-email">Your email</label><input id="f-email" type="email" autocomplete="email" maxlength="120" required><span class="hint">So we can reply to you.</span></div>
   </div>
-  <div class="row2">
+  <div class="row2" id="mc-row">
     <div class="fld"><label for="f-ver">Minecraft version <span class="opt">(optional)</span></label><input id="f-ver" type="text" maxlength="60" placeholder="e.g. 1.26.30"></div>
     <div class="fld"><label for="f-others">Other add-ons installed <span class="opt">(optional)</span></label><input id="f-others" type="text" maxlength="200" placeholder="Helps with compatibility problems"></div>
   </div>
@@ -222,12 +221,48 @@ h3{font-family:var(--sub);font-weight:700}
   var $ = function (id) { return document.getElementById(id); };
   var form = $('report-form'), status = $('f-status'), send = $('f-send');
 
-  // Preselect the page the visitor came from, when it is one of ours.
+  // Pages and the items inside each one: [label, file]. The first item of a page is that page in general.
+  var PAGES = {
+    site: { label: 'The website in general', file: 'index.html', items: [] },
+    mods: { label: 'Minecraft mods', file: 'minecraft.html', items: [
+      ['The mods page in general', 'minecraft.html'], ['Backpack', '001-backpack.html'], ['Auto-Builder Tool', '002-auto-builder.html'],
+      ['Enchantment Overhaul', '003-enchantment-overhaul.html'], ['Achievement Rewards', '004-achievement-rewards.html'],
+      ['Crouched Miner', '005-crouched-miner.html'], ['Food Insight', '006-food-insight.html'],
+      ['Potions & Fletching Expansion', '007-potions-fletching.html'], ['Ent Expansion', '008-ent-expansion.html'] ] },
+    quiz: { label: 'Questionnaires', file: 'questionnaires.html', items: [
+      ['The questionnaires page in general', 'questionnaires.html'], ['Soul Animal Quiz', 'Soul_Animal_Quiz.html'],
+      ['Comparability Quiz', 'Comparability_Quiz.html'], ['Story Journals: Mom & Dad', 'hear-your-story.html'] ] },
+    work: { label: 'Other projects', file: '', items: [
+      ['Cold Crossings Universe', 'cold-crossings.html'], ['Unordinary Genes', 'unordinary-genes.html'],
+      ['The Unorthodox Game Projects', 'unorthodox-games.html'] ] },
+    'else': { label: 'Something else', file: '', items: [] }
+  };
+  var pageSel = $('f-page'), itemSel = $('f-item');
+
+  function fillItems(key, wantFile) {
+    var items = PAGES[key].items;
+    itemSel.innerHTML = '';
+    items.forEach(function (it, i) {
+      var o = document.createElement('option');
+      o.value = it[0]; o.textContent = it[0]; o.setAttribute('data-file', it[1]);
+      if (wantFile && it[1] === wantFile) itemSel.selectedIndex = i;
+      itemSel.appendChild(o);
+    });
+    if (wantFile) { for (var i = 0; i < items.length; i++) if (items[i][1] === wantFile) itemSel.selectedIndex = i; }
+    $('item-row').hidden = !items.length;
+    $('mc-row').hidden = key !== 'mods';
+  }
+  pageSel.addEventListener('change', function () { fillItems(pageSel.value); });
+  fillItems(pageSel.value);
+
+  // Preselect the page and item the visitor came from, when it is one of ours.
   try {
     var ref = (document.referrer || '').split('?')[0].split('#')[0].split('/').pop();
     if (ref) {
-      var opts = $('f-page').options;
-      for (var i = 0; i < opts.length; i++) if (opts[i].getAttribute('data-file') === ref) { $('f-page').selectedIndex = i; break; }
+      Object.keys(PAGES).some(function (k) {
+        var hit = PAGES[k].file === ref || PAGES[k].items.some(function (it) { return it[1] === ref; });
+        if (hit) { pageSel.value = k; fillItems(k, ref); return true; }
+      });
     }
   } catch (e) {}
 
@@ -245,7 +280,7 @@ h3{font-family:var(--sub);font-weight:700}
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { show('err', 'Please enter a valid email so we can reply.'); $('f-email').focus(); return; }
     if (!msg) { show('err', 'Please tell us what happened or what you would like changed.'); $('f-msg').focus(); return; }
 
-    var type = $('f-type').value, page = $('f-page').value;
+    var type = $('f-type').value, pg = PAGES[pageSel.value], item = $('item-row').hidden ? '' : itemSel.value, page = item ? pg.label + ' > ' + item : pg.label;
     send.disabled = true; send.textContent = 'Sending…';
     window.iisSend({
       subject: '[iiS] ' + type + ': ' + page,
@@ -253,14 +288,16 @@ h3{font-family:var(--sub);font-weight:700}
       email: email,
       report_type: type,
       mod_or_page: page,
-      minecraft_version: $('f-ver').value.trim() || 'Not given',
-      other_addons: $('f-others').value.trim() || 'Not given',
+      page: pg.label,
+      item: item || 'Not applicable',
+      minecraft_version: $('mc-row').hidden ? 'Not applicable' : ($('f-ver').value.trim() || 'Not given'),
+      other_addons: $('mc-row').hidden ? 'Not applicable' : ($('f-others').value.trim() || 'Not given'),
       message: msg,
       sent_from_page: document.referrer || 'Opened directly'
     }).then(function (r) {
       send.disabled = false; send.textContent = 'Send to Internal Ink Softworks';
       if (r.ok) {
-        form.reset();
+        form.reset(); fillItems(pageSel.value);
         show('ok', 'Thank you, your message was sent. We will reply to the email you gave.');
       } else if (r.setup) {
         show('err', 'Sending is not switched on yet. Please try again later.');
