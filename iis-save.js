@@ -4,6 +4,7 @@
    - Saves through one place (IISSave.set), so every page behaves the same and never throws if saving is blocked.
    - Keeps a copy in memory too, so a private window still works until the tab is closed.
    - Asks the browser to treat this site's saved data as "persistent", which protects it from automatic clean-up.
+   - A page can also register IISSave.onCode(fn) so the same box accepts a pasted result code.
    - Adds a "Back up or restore my progress" box (IISSave.panelHtml). It writes ONE small file with everything the
      person has saved on this site, and reads it back on any device. That file is the real safety net: browsers can
      clear a site's saved data (Safari does after about 7 days without a visit, and anyone can clear site data).
@@ -13,7 +14,7 @@
      the visitor's browser, not in the site files. Pages must read old save formats and migrate them, not drop them.
    - Only keys starting with "iis-" or "story:" are ever backed up or restored. */
 (function () {
-  var PREFIXES = ["iis-", "story:"], mem = {}, store = null, ok = false, asked = false;
+  var PREFIXES = ["iis-", "story:"], mem = {}, store = null, ok = false, asked = false, codeHandler = null;
   try { store = window.localStorage; store.setItem("__iis_t", "1"); store.removeItem("__iis_t"); ok = true; } catch (e) { store = null; }
 
   function mine(k) { return PREFIXES.some(function (p) { return String(k).indexOf(p) === 0; }); }
@@ -68,6 +69,18 @@
     var n = exportAll();
     say(b, n ? "Saved " + n + " item" + (n === 1 ? "" : "s") + " to a file. Keep it somewhere safe, like your cloud storage or email." : "There is nothing saved on this device yet.");
   });
+  /* Pages that can rebuild their progress from a pasted code register a handler with IISSave.onCode(fn).
+     fn(text) returns how many answers it restored (0 or less = not a valid code). */
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest('[data-iis="coderestore"]');
+    if (!b || !codeHandler) return;
+    var box = b.closest(".iis-backup"), inp = box && box.querySelector('input[data-iis="codein"]'), n = 0;
+    if (!inp || !inp.value.trim()) { say(b, "Paste your result code first."); return; }
+    try { n = codeHandler(inp.value); } catch (x) { n = 0; }
+    if (!(n > 0)) { say(b, "That does not look like a result code, or it holds no answers, so nothing was changed."); return; }
+    say(b, "Restored " + n + " answer" + (n === 1 ? "" : "s") + " from your code. Reloading…");
+    setTimeout(function () { location.reload(); }, 900);
+  });
   document.addEventListener("change", function (e) {
     var t = e.target;
     if (!t || !t.matches || !t.matches('input[data-iis="import"]')) return;
@@ -95,6 +108,9 @@
       (ok ? "" : '<p class="iis-warn"><b>Heads up:</b> this browser is not letting the site save here (a private window can do this). Progress is kept only until you close the page, so save a backup file before you leave.</p>') +
       '<div class="iis-row"><button type="button" class="' + cls + '" data-iis="export">Save a backup file</button>' +
       '<label class="' + cls + '" style="cursor:pointer">Restore from a file<input type="file" accept="application/json,.json" data-iis="import" hidden></label></div>' +
+      (codeHandler ? '<p style="margin:10px 0 4px"><b>Or restore from a result code.</b> Paste the code you got at the end of the quiz. Answers you chose not to share in it (such as private ones) are not in the code.</p>' +
+        '<div class="iis-row"><input type="text" data-iis="codein" placeholder="IIS2-P-…" aria-label="Result code to restore from" autocomplete="off" spellcheck="false" style="flex:1 1 220px;min-width:0;padding:9px 12px;border-radius:10px;border:2px solid currentColor;background:transparent;color:inherit;font:inherit;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem">' +
+        '<button type="button" class="' + cls + '" data-iis="coderestore">Restore from code</button></div>' : "") +
       '<p class="iis-msg" role="status" data-iis="msg"></p></details>';
   }
 
@@ -109,5 +125,5 @@
     "@media print{.iis-backup{display:none}}";
   (document.head || document.documentElement).appendChild(css);
 
-  window.IISSave = { get: get, set: set, del: del, all: all, ok: ok, exportAll: exportAll, importText: importText, panelHtml: panelHtml };
+  window.IISSave = { get: get, set: set, del: del, all: all, ok: ok, exportAll: exportAll, importText: importText, panelHtml: panelHtml, onCode: function (fn) { codeHandler = fn; } };
 })();

@@ -205,6 +205,12 @@ function load(){var d=null;
  try{d=JSON.parse(IISSave.get(KEY)||"null");/* oldest save, by position: read it once, then keep it in the new format */
   if(d&&d.ans){st.mode=MODES[d.mode]?d.mode:"P";st.ans=d.ans.slice(0,60);st.inc={acc:!!d.inc,int:false};save()}}catch(e){}}
 function code(){return IC.encode(st.mode,st.ans,st.inc)}
+/* "Restore my progress" accepts a result code: it rebuilds the answers it holds. Answers already on this device that the code does not hold are kept. */
+IISSave.onCode(function(text){var p=IC.parse(text);if(!p)return 0;var n=0;
+ flat.forEach(function(f,i){var it=p.items[IC.keys[i].id];if(!it||it.v==="x")return;st.ans[i]=IC.toOur(IC.canon(it).c,i);n++});
+ if(!n)return 0;st.mode=p.mode;
+ ["acc","int"].forEach(function(g){if(flat.some(function(f,i){return f.g===g&&p.items[IC.keys[i].id]&&p.items[IC.keys[i].id].v!=="x"}))st.inc[g]=true});
+ save();return n});
 function link(){return location.href.split("#")[0]+"#c="+code()}
 function hashIn(){var m=/[#&]c=([^&]+)/.exec(location.hash);if(m&&IC.parse(decodeURIComponent(m[1])))st.fc=decodeURIComponent(m[1])}
 function go(view,cur){st.view=view;if(cur!==undefined)st.cur=cur;st.msg="";st.scroll=1;draw()}
@@ -250,7 +256,7 @@ function hub(){
 function incBox(g,txt){var any=flat.some(function(f,i){return f.g===g&&typeof st.ans[i]==="number"});if(!any)return"";
  return'<label class="check"><input type="checkbox" data-inc="'+g+'"'+(st.inc[g]?" checked":"")+'><span>'+txt+' Off by default.</span></label>'}
 function results(){
- var c=code(),pc=encodeURIComponent(c),h='<div class="panel"><h2 style="margin-top:0">Your result code</h2><p>This code holds your answers. Share it, and the other person can compare it with theirs. Nothing is stored on a server. It is long because it carries every question you answered.</p>'+
+ var c=code(),pc=encodeURIComponent(c),h='<div class="panel"><h2 style="margin-top:0">Your result code</h2><p>This code holds your answers. Share it, and the other person can compare it with theirs. Nothing is stored on a server. It is long because it carries every question you answered. It also works as a bookmark: paste it into <b>Back up or restore my progress</b> on this page, on any device, and your answers come back.</p>'+
  '<input type="text" id="code" readonly value="'+esc(c)+'" aria-label="Your result code" onfocus="this.select()">'+
  incBox("acc","Include my access needs (the last three of the Disability &amp; access section) in my shared code.")+
  incBox("int","Include my intimacy answers (partner side quiz) in my shared code.")+
