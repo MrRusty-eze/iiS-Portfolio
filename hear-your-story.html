@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I Want to Hear Your Story – Guided Journal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Caveat:wght@500&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night:#2D1036; --opal:#6850AD; --fae:#D97352; --blood:#6B0733;
+  --paper:#FBF6EF; --ink:#2A1A30; --line:#E3D6D0; --muted:#6d5a73;
+  --display:'Fraunces',Georgia,serif; --body:'Source Sans 3',system-ui,sans-serif; --hand:'Caveat','Segoe Script',cursive;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--night);color:var(--paper);font:17px/1.55 var(--body)}
+a{color:inherit}
+.wrap{max-width:760px;margin:0 auto;padding:0 18px}
+header{padding:28px 0 8px}
+.back{font-size:.95rem;opacity:.8;text-decoration:none}
+.back:hover{opacity:1;text-decoration:underline}
+h1{font:700 clamp(2rem,6vw,3.2rem)/1.05 var(--display);margin:18px 0 10px}
+.lede{max-width:52ch;opacity:.88;margin:0 0 22px}
+.who{display:flex;gap:8px;margin:0 0 16px}
+.who button{flex:1;padding:14px 10px;border:2px solid var(--opal);background:transparent;color:var(--paper);font:600 1rem var(--body);border-radius:10px;cursor:pointer}
+.who button[aria-pressed="true"]{background:var(--fae);border-color:var(--fae);color:#fff}
+.who button:focus-visible,.tools button:focus-visible,textarea:focus-visible,input:focus-visible,.chapnav a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.namebar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.namebar label{font-weight:600}
+.namebar input{flex:1;min-width:180px;padding:10px 12px;border-radius:8px;border:2px solid var(--opal);background:var(--paper);color:var(--ink);font:1rem var(--body)}
+.progress{display:flex;align-items:center;gap:12px;font-size:.95rem;margin-bottom:6px}
+.bar{flex:1;height:8px;background:rgba(255,255,255,.15);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--fae);transition:width .3s}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px}
+.tools button{padding:10px 14px;border-radius:8px;border:2px solid var(--opal);background:transparent;color:var(--paper);font:600 .95rem var(--body);cursor:pointer}
+.tools button:hover{background:var(--opal)}
+.tools .danger:hover{background:var(--blood);border-color:var(--blood)}
+.note{font-size:.88rem;opacity:.7;margin:6px 0 0}
+.chapnav{position:sticky;top:0;z-index:5;background:var(--night);border-bottom:1px solid rgba(255,255,255,.12);padding:10px 0;margin-top:18px}
+.chapnav .wrap{display:flex;gap:8px;overflow-x:auto;scrollbar-width:thin}
+.chapnav a{white-space:nowrap;padding:6px 12px;border-radius:99px;background:rgba(104,80,173,.35);text-decoration:none;font-size:.9rem}
+.chapnav a:hover{background:var(--opal)}
+main{padding:12px 0 60px}
+section.chapter{margin:36px 0}
+section.chapter h2{font:700 1.7rem/1.15 var(--display);margin:0 0 4px;color:var(--fae)}
+section.chapter .intro{margin:0 0 14px;opacity:.8}
+.q{background:var(--paper);color:var(--ink);border-radius:12px;padding:16px 18px 14px;margin:0 0 14px;border-left:6px solid var(--opal)}
+.q label{display:block;font:500 1.12rem/1.35 var(--display);margin-bottom:8px}
+.q textarea{display:block;width:100%;min-height:112px;resize:vertical;border:0;background:
+  repeating-linear-gradient(transparent 0 33px,var(--line) 33px 34px);
+  font:500 1.5rem/34px var(--hand);color:#2b2358;padding:0;overflow:hidden}
+.q.done{border-left-color:var(--fae)}
+footer{padding:0 0 50px;opacity:.7;font-size:.88rem}
+@media print{
+  body{background:#fff;color:#000;font-size:12pt}
+  header .back,.who,.tools,.note,.chapnav,.progress,footer,.namebar label{display:none}
+  .namebar input{border:0;background:none;font:700 20pt var(--display);color:#000;padding:0}
+  h1{color:#000}.lede{display:none}
+  section.chapter h2{color:#6B0733}
+  .q{background:none;border-left:0;border-bottom:1px solid #ccc;border-radius:0;padding:6px 0;break-inside:avoid}
+  .q.empty{display:none}
+  .q textarea{background:none;min-height:0}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="back" href="index.html">← Back to the main page</a>
+    <h1>I want to hear your story</h1>
+    <p class="lede">A free guided journal. Pick Mom or Dad, answer whatever you like in any order, and skip anything you don't want to answer. Everything saves on your own device as you type.</p>
+    <div class="who" role="group" aria-label="Whose story is this?">
+      <button id="btnMom" aria-pressed="true">Mom's story</button>
+      <button id="btnDad" aria-pressed="false">Dad's story</button>
+    </div>
+    <div class="namebar">
+      <label for="who-name" id="nameLabel">Whose story is this?</label>
+      <input id="who-name" type="text" placeholder="Name (optional)" autocomplete="off">
+    </div>
+    <div class="progress"><span id="count">0 of 0 answered</span><div class="bar"><i id="fill"></i></div></div>
+    <div class="tools">
+      <button id="dlTxt">Download as text</button>
+      <button id="print">Print or save as PDF</button>
+      <button id="clear" class="danger">Clear this journal</button>
+    </div>
+    <p class="note">Your answers stay in this browser only. Download a copy if you want to keep it safe or share it.</p>
+  </div>
+</header>
+<nav class="chapnav" aria-label="Chapters"><div class="wrap" id="chapnav"></div></nav>
+<main><div class="wrap" id="journal"></div></main>
+<footer><div class="wrap">Original prompts inspired by the idea of guided story journals. Not affiliated with any published book.</div></footer>
+
+<script>
+(function(){
+  // {p} = "you" prompts are written to the parent. Items can be a string, or {m:..., d:...} for a Mom/Dad-specific version.
+  var CHAPTERS=[
+    {t:"Where you began",i:"The earliest chapters, before you remember choosing anything.",q:[
+      "Where and when were you born, and what have you been told about that day?",
+      "How did you get your name? Did you ever have a nickname?",
+      "What do you know about the home you lived in as a very small child?",
+      "What is your earliest memory?",
+      {m:"What did your own mother tell you about what you were like as a baby?",d:"What did your parents tell you about what you were like as a baby?"}
+    ]},
+    {t:"Growing up",i:"Everyday life as a kid.",q:[
+      "Describe the house or apartment you remember best. What did it smell and sound like?",
+      "Who was in your family growing up, and what was each person like?",
+      "What did a normal weekday look like? What about a Sunday or a holiday?",
+      "What did you eat that you still think about?",
+      "What chores did you have, and did you ever try to get out of them?",
+      "Who were your best friends, and what did you get up to together?",
+      "What toys, games, shows or songs defined your childhood?"
+    ]},
+    {t:"School years",i:"Classrooms, crushes and close calls.",q:[
+      "What was school like for you? Did you love it, dread it, or something in between?",
+      "Which teacher do you remember most, and why?",
+      "What were you good at? What were you terrible at?",
+      "Tell me about a time you got in trouble.",
+      "What did you dream of becoming when you were a teenager?",
+      "What was your first job, and what did it teach you?"
+    ]},
+    {t:"Love and family",i:"The people who became your people.",q:[
+      "Tell me about your first crush or first date.",
+      {m:"How did you and Dad meet? What did you first think of him?",d:"How did you and Mom meet? What did you first think of her?"},
+      "When did you know it was serious?",
+      "What do you remember about the day you got married or committed to each other?",
+      "What was it like when you found out you were going to be a parent?",
+      "What do you remember about the day I was born?",
+      "What was I like as a little kid? What did I do that made you laugh?"
+    ]},
+    {t:"Work and purpose",i:"What you did with your days.",q:[
+      "What jobs have you had, and which one did you like most?",
+      "What are you proudest of from your working life?",
+      "What was the hardest thing you had to figure out on your own?",
+      "If you could have tried a completely different career, what would it have been?",
+      "What did you learn about money, good or bad?"
+    ]},
+    {t:"Hard times and brave choices",i:"Only answer what you are comfortable sharing.",q:[
+      "What was one of the toughest stretches of your life, and what got you through it?",
+      "Tell me about a risk you took that worked out.",
+      "Tell me about a decision you would make differently now.",
+      "Who showed up for you when you really needed someone?",
+      "What are you still working on forgiving, in yourself or someone else?"
+    ]},
+    {t:"Who you are",i:"The little things that make you you.",q:[
+      "What are your favourite foods, songs, movies and places?",
+      "What makes you laugh until you cry?",
+      "What do you do to relax or recharge?",
+      "What is something most people don't know about you?",
+      "What is a hobby or skill you wish you had more time for?",
+      "Where is the best place you have ever travelled, and where do you still want to go?"
+    ]},
+    {t:"What you have learned",i:"Words of wisdom, big and small.",q:[
+      "What do you believe matters most in life?",
+      "What advice would you give to your younger self?",
+      "What is the best advice you ever received, and who gave it?",
+      "How do you want to be remembered?",
+      "What are you most grateful for right now?",
+      "What would you say to me about the life ahead of me?",
+      "Is there anything you have always wanted to tell me but haven't yet?"
+    ]}
+  ];
+
+  var role="mom", store=null;
+  try{store=window.localStorage}catch(e){}
+  function get(k){try{return store?store.getItem(k):null}catch(e){return null}}
+  function set(k,v){try{if(store)store.setItem(k,v)}catch(e){}}
+  function del(k){try{if(store)store.removeItem(k)}catch(e){}}
+  function key(id){return"story:"+role+":"+id}
+  var journal=document.getElementById("journal"), nav=document.getElementById("chapnav");
+  var nameIn=document.getElementById("who-name"), nameLabel=document.getElementById("nameLabel");
+  var allTAs=[];
+
+  function qText(q){return typeof q==="string"?q:(role==="mom"?q.m:q.d)}
+  function grow(t){t.style.height="auto";t.style.height=Math.max(112,t.scrollHeight)+"px"}
+
+  function build(){
+    journal.innerHTML="";nav.innerHTML="";allTAs=[];
+    CHAPTERS.forEach(function(c,ci){
+      var s=document.createElement("section");s.className="chapter";s.id="ch"+ci;
+      var h=document.createElement("h2");h.textContent=c.t;s.appendChild(h);
+      var p=document.createElement("p");p.className="intro";p.textContent=c.i;s.appendChild(p);
+      c.q.forEach(function(q,qi){
+        var id=ci+"-"+qi, d=document.createElement("div");d.className="q";
+        var l=document.createElement("label");l.setAttribute("for","t"+id);l.textContent=qText(q);
+        var t=document.createElement("textarea");t.id="t"+id;t.rows=3;
+        t.value=get(key(id))||"";
+        t.addEventListener("input",function(){set(key(id),t.value);grow(t);refresh()});
+        d.appendChild(l);d.appendChild(t);s.appendChild(d);
+        allTAs.push({el:t,box:d,label:l,chapter:c.t});
+      });
+      journal.appendChild(s);
+      var a=document.createElement("a");a.href="#ch"+ci;a.textContent=c.t;nav.appendChild(a);
+    });
+    nameIn.value=get("story:"+role+":name")||"";
+    nameLabel.textContent=role==="mom"?"Mom's name":"Dad's name";
+    allTAs.forEach(function(x){grow(x.el)});
+    refresh();
+  }
+
+  function refresh(){
+    var n=0;
+    allTAs.forEach(function(x){
+      var has=x.el.value.trim().length>0;
+      if(has)n++;
+      x.box.classList.toggle("done",has);
+      x.box.classList.toggle("empty",!has);
+    });
+    document.getElementById("count").textContent=n+" of "+allTAs.length+" answered";
+    document.getElementById("fill").style.width=(allTAs.length?n/allTAs.length*100:0)+"%";
+  }
+
+  function setRole(r){
+    role=r;
+    document.getElementById("btnMom").setAttribute("aria-pressed",r==="mom");
+    document.getElementById("btnDad").setAttribute("aria-pressed",r==="dad");
+    build();
+  }
+  document.getElementById("btnMom").onclick=function(){setRole("mom")};
+  document.getElementById("btnDad").onclick=function(){setRole("dad")};
+  nameIn.addEventListener("input",function(){set("story:"+role+":name",nameIn.value)});
+
+  document.getElementById("dlTxt").onclick=function(){
+    var who=nameIn.value.trim()||(role==="mom"?"Mom":"Dad");
+    var out="The story of "+who+"\n"+new Array(("The story of "+who).length+1).join("=")+"\n\n";
+    var last="";
+    allTAs.forEach(function(x){
+      var v=x.el.value.trim();if(!v)return;
+      if(x.chapter!==last){out+="\n## "+x.chapter+"\n\n";last=x.chapter}
+      out+=x.label.textContent+"\n"+v+"\n\n";
+    });
+    var blob=new Blob([out],{type:"text/plain;charset=utf-8"});
+    var a=document.createElement("a");a.href=URL.createObjectURL(blob);
+    a.download=who.replace(/[^\w\- ]+/g,"").trim().replace(/\s+/g,"-")+"-story.txt";
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(a.href)},1000);
+  };
+  document.getElementById("print").onclick=function(){
+    // Page-level print dialog; published pages may block this, so the browser's own Print (Ctrl/Cmd+P) also works.
+    window.print();
+  };
+  document.getElementById("clear").onclick=function(){
+    var b=this;
+    if(b.dataset.armed!=="1"){
+      b.dataset.armed="1";b.textContent="Tap again to erase all answers";
+      setTimeout(function(){b.dataset.armed="";b.textContent="Clear this journal"},4000);
+      return;
+    }
+    allTAs.forEach(function(x,i){});
+    CHAPTERS.forEach(function(c,ci){c.q.forEach(function(q,qi){del(key(ci+"-"+qi))})});
+    del("story:"+role+":name");
+    b.dataset.armed="";b.textContent="Clear this journal";
+    build();
+  };
+  setRole("mom");
+})();
+</script>
+</body>
+</html>
