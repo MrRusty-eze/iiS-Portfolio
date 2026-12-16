@@ -237,7 +237,7 @@ function results(){
  '<div class="btns noprint"><button class="btn" data-copy="code">Copy code</button><button class="btn alt" data-copy="link">Copy link</button><button class="btn alt" data-print="1">Print or save as PDF</button></div><p class="err" id="cm" role="status"></p></div>'+
  '<div class="panel noprint"><h2 style="margin-top:0">Compare with someone</h2><label for="fc">Paste their code or link</label><input type="text" id="fc" value="'+esc(st.fc||"")+'" placeholder="IIS1-P-…"><p class="err" role="alert">'+esc(st.msg)+'</p><div class="btns"><button class="btn" data-compare="1">Compare</button></div></div>';
  var fr=st.fc&&parse(st.fc.replace(/^.*c=/,""));if(fr)h+=compare(fr);
- return h+'<div class="nav noprint"><button class="btn alt" data-go="'+(S.length-1)+'">Edit my answers</button><button class="btn alt" data-reset="1">Start over</button></div>'}
+ return h+'<p class="noprint">Have two codes already? <a href="Comparability_Compare.html">Compare two codes side by side</a>.</p><div class="nav noprint"><button class="btn alt" data-go="'+(S.length-1)+'">Edit my answers</button><button class="btn alt" data-reset="1">Start over</button></div>'}
 function compare(fr){
  var T={al:0,co:0,ne:0,fr:0,db:0,sk:0},by=S.map(function(){return{al:0,co:0,ne:0,fr:0,db:0,rows:[]}});
  flat.forEach(function(f,i){var a=st.ans[i],b=fr[i],k;
