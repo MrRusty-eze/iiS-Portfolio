@@ -87,13 +87,15 @@ footer{padding:0 0 50px;opacity:.7;font-size:.88rem}
       <button id="print">Print or save as PDF</button>
       <button id="clear" class="danger">Clear this journal</button>
     </div>
-    <p class="note">Your answers stay in this browser only. Download a copy if you want to keep it safe or share it.</p>
+    <p class="note">Your answers stay on this device and save as you type. Download a copy if you want to keep it safe or share it.</p>
+    <div id="iis-backup"></div>
   </div>
 </header>
 <nav class="chapnav" aria-label="Chapters"><div class="wrap" id="chapnav"></div></nav>
 <main><div class="wrap" id="journal"></div></main>
 <footer><div class="wrap">Original prompts inspired by the idea of guided story journals. Not affiliated with any published book.</div></footer>
 
+<script src="iis-save.js"></script>
 <script>
 (function(){
   // {p} = "you" prompts are written to the parent. Items can be a string, or {m:..., d:...} for a Mom/Dad-specific version.
@@ -164,11 +166,10 @@ footer{padding:0 0 50px;opacity:.7;font-size:.88rem}
     ]}
   ];
 
-  var role="mom", store=null;
-  try{store=window.localStorage}catch(e){}
-  function get(k){try{return store?store.getItem(k):null}catch(e){return null}}
-  function set(k,v){try{if(store)store.setItem(k,v)}catch(e){}}
-  function del(k){try{if(store)store.removeItem(k)}catch(e){}}
+  var role="mom";
+  function get(k){return IISSave.get(k)}
+  function set(k,v){IISSave.set(k,v)}
+  function del(k){IISSave.del(k)}
   function key(id){return"story:"+role+":"+id}
   var journal=document.getElementById("journal"), nav=document.getElementById("chapnav");
   var nameIn=document.getElementById("who-name"), nameLabel=document.getElementById("nameLabel");
@@ -214,7 +215,7 @@ footer{padding:0 0 50px;opacity:.7;font-size:.88rem}
   }
 
   function setRole(r){
-    role=r;
+    role=r;set("story:lastrole",r);
     document.getElementById("btnMom").setAttribute("aria-pressed",r==="mom");
     document.getElementById("btnDad").setAttribute("aria-pressed",r==="dad");
     build();
@@ -255,7 +256,8 @@ footer{padding:0 0 50px;opacity:.7;font-size:.88rem}
     b.dataset.armed="";b.textContent="Clear this journal";
     build();
   };
-  setRole("mom");
+  document.getElementById("iis-backup").innerHTML=IISSave.panelHtml({});
+  setRole(get("story:lastrole")==="dad"?"dad":"mom");
 })();
 </script>
 <a class="report-tab" href="feedback.html"><span class="long">Report an issue / Request a change</span><span class="short">Report / Request</span></a>

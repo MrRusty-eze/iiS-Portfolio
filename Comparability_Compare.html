@@ -186,6 +186,7 @@ fieldset.q:last-of-type{border-bottom:0}
 </main>
 <footer class="site-footer"><div class="wrap">&copy; Internal Ink Softworks</div></footer>
 <a class="report-tab" href="feedback.html"><span class="long">Report an issue / Request a change</span><span class="short">Report / Request</span></a>
+<script src="iis-save.js"></script>
 <script src="comparability-core.js"></script>
 <script>
 var I=window.IISCMP,S=I.S,flat=I.flat,keys=I.keys,SC=I.SC,TC=I.TC,MODES=I.MODES,KIND=I.KIND,ORDER=I.ORDER;
@@ -249,7 +250,7 @@ function form(){
  '<label class="l" for="cb">Second code</label><input type="text" id="cb" placeholder="IIS2-P-…" autocomplete="off" spellcheck="false" value="'+esc(st.b)+'"></div></div>'+
  '<p class="err" role="alert">'+esc(st.msg)+'</p>'+
  '<div class="btns"><button class="btn" data-compare="1">Compare</button>'+(st.res?'<button class="btn alt" data-clear="1">Clear</button>':'')+'</div>'+
- '<p class="note">Nothing is sent anywhere. The comparison is worked out in this browser from the two codes.</p></div>'}
+ '<p class="note">Nothing is sent anywhere. The comparison is worked out in this browser from the two codes. What you type is saved on this device as you go.</p>'+IISSave.panelHtml({btn:"btn alt"})+'</div>'}
 
 function notes(){var R=st.res,h='<div class="panel notes"><h2 style="margin-top:0">How the codes were matched</h2>';
  ["a","b"].forEach(function(w){var c=R.cnt[w],P=R.P[w],bits=[];
@@ -287,6 +288,10 @@ function results(){
   conv.map(function(w){return'<div class="codebox"><label class="l" for="cc_'+w+'">'+who(w)+'</label><input type="text" id="cc_'+w+'" readonly value="'+esc(convCode(w))+'" onfocus="this.select()"></div>'}).join("")+'</div>'}
  return h+'<div class="btns noprint"><button class="btn" data-copy="1">Copy link to this comparison</button><button class="btn alt" data-print="1">Print or save as PDF</button></div><p class="err" id="cm" role="status"></p>'}
 
+var DK="iis-compare-draft";
+function saveDraft(){IISSave.set(DK,JSON.stringify({v:1,saved:Date.now(),a:st.a,b:st.b,na:st.na,nb:st.nb,fill:st.fill}))}
+function loadDraft(){try{var d=JSON.parse(IISSave.get(DK)||"null");
+ if(d&&d.v===1){st.a=d.a||"";st.b=d.b||"";st.na=d.na||"";st.nb=d.nb||"";st.fill=d.fill||{a:{},b:{}};st.last=st.a+"|"+st.b;return true}}catch(e){}return false}
 function draw(){app.innerHTML=form()+(st.res?results():"")}
 function read(){var g=function(id){var e=document.getElementById(id);return e?e.value:""};
  if(document.getElementById("ca")){st.a=g("ca");st.b=g("cb");st.na=g("na");st.nb=g("nb")}}
@@ -302,17 +307,18 @@ function hashIn(){var h=location.hash.slice(1);if(!h)return false;var o={};
 
 app.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;read();
  if(b.dataset.compare){var k=st.a+"|"+st.b;if(k!==st.last){st.fill={a:{},b:{}};st.last=k}
-  run();draw();if(st.res){try{history.replaceState(null,"",shareLink().replace(/^[^#]*/,""))}catch(x){}var c=document.getElementById("cmp");c&&c.scrollIntoView()}}
+  run();saveDraft();draw();if(st.res){try{history.replaceState(null,"",shareLink().replace(/^[^#]*/,""))}catch(x){}var c=document.getElementById("cmp");c&&c.scrollIntoView()}}
  else if(b.dataset.fill){var y=window.scrollY,n=0;
   Array.prototype.forEach.call(app.querySelectorAll('input[type=radio]:checked'),function(r){var m=/^g_([ab])_(\d+)$/.exec(r.name);if(m){st.fill[m[1]][keys[+m[2]].id]=+r.value;n++}});
-  run();draw();window.scrollTo(0,y);
+  run();saveDraft();draw();window.scrollTo(0,y);
   try{history.replaceState(null,"",shareLink().replace(/^[^#]*/,""))}catch(x){}}
- else if(b.dataset.clear){st.a=st.b=st.na=st.nb=st.msg="";st.res=null;st.fill={a:{},b:{}};st.last="";try{history.replaceState(null,"",location.pathname+location.search)}catch(x){}draw()}
+ else if(b.dataset.clear){st.a=st.b=st.na=st.nb=st.msg="";st.res=null;st.fill={a:{},b:{}};st.last="";IISSave.del(DK);try{history.replaceState(null,"",location.pathname+location.search)}catch(x){}draw()}
  else if(b.dataset.print)window.print();
  else if(b.dataset.copy){var cm=document.getElementById("cm"),v=shareLink();
   try{navigator.clipboard.writeText(v).then(function(){cm.textContent="Link copied."},function(){cm.textContent="Copy the address from your browser bar."})}catch(x){cm.textContent="Copy the address from your browser bar."}}});
+app.addEventListener("input",function(e){if(e.target.tagName==="INPUT"&&e.target.type==="text"&&!e.target.readOnly){read();saveDraft()}});
 app.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.tagName==="INPUT"&&e.target.type==="text"&&!e.target.readOnly){e.preventDefault();var b=app.querySelector("[data-compare]");b&&b.click()}});
-if(hashIn())run();draw();
+if(hashIn())run();else if(loadDraft()&&I.parse(st.a)&&I.parse(st.b))run();draw();
 </script>
 </body>
 </html>

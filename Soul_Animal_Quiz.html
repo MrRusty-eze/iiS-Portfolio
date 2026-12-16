@@ -225,6 +225,7 @@ input[type="search"], select {
 </div>
 
 <script src="iis-mailer.js"></script>
+<script src="iis-save.js"></script>
 <script>
 const TYPE_LIST = ['ISTJ','ISFJ','INFJ','INTJ','ISTP','ISFP','INFP','INTP','ESTP','ESFP','ENFP','ENTP','ESTJ','ESFJ','ENFJ','ENTJ'];
 const AXIS = ['E/I','S/N','T/F','J/P'];
@@ -449,6 +450,28 @@ function qzReset() {
 }
 qzReset();
 
+/* ---------- saved progress, kept on this device ---------- */
+const SOUL_PROG = 'iis-soul-progress', SOUL_LAST = 'iis-soul-last';
+const qzSnap = () => JSON.stringify({ v: 1, saved: Date.now(), phase: qz.phase, q1k: qz.q1.map(qkey), q2k: qz.q2.map(qkey), i: qz.i, ans: qz.ans, a3: qz.a3, flip: qz.flip, code: qz.code, leans: qz.leans, pick: qz.pick, sent: qz.sent });
+function qzRestore(raw) {
+  try {
+    const s = JSON.parse(raw), find = k => QUESTIONS.find(q => qkey(q) === k);
+    if (!s || s.v !== 1 || !['s1', 's2', 'bridge', 'type', 's3', 'gate', 'done'].includes(s.phase)) return false;
+    const q1 = (s.q1k || []).map(find), q2 = (s.q2k || []).map(find);
+    if (q1.includes(undefined) || q2.includes(undefined)) return false;
+    qzReset();
+    Object.assign(qz, { phase: s.phase, q1, q2, i: s.i | 0, ans: s.ans || {}, a3: s.a3 || {}, flip: s.flip || {}, code: s.code || '', leans: s.leans || {}, pick: s.pick || null, sent: !!s.sent });
+    const list = qz.phase === 's1' ? qz.q1 : qz.phase === 's2' ? qz.q2 : null;
+    if (list && (qz.i < 0 || qz.i >= list.length)) { qzReset(); return false; }
+    return true;
+  } catch (e) { qzReset(); return false; }
+}
+function qzPersist() {
+  if (qz.phase === 'intro') return;
+  if (qz.phase === 'done') { IISSave.set(SOUL_LAST, qzSnap()); IISSave.del(SOUL_PROG); }
+  else IISSave.set(SOUL_PROG, qzSnap());
+}
+
 const nQ3 = () => Math.min(7, 3 + evens(qz.code).length);
 const tallyFirst = (l, stage) => QUESTIONS.filter(q => q.l === l && (!stage || q.stage === stage) && qz.ans[qkey(q)] !== undefined && qz.ans[qkey(q)] === 0).length;
 const closeLetters = () => [0, 1, 2, 3].filter(l => { const f = tallyFirst(l, 1); return f === 2 || f === 3; });
@@ -494,7 +517,11 @@ function qzAct(act, v) {
     qzReset();
     QUESTIONS.forEach(q => { qz.flip[qkey(q)] = Math.random() < 0.5; });
     qz.q1 = shuffle(QUESTIONS.filter(q => q.stage === 1)); qz.phase = 's1'; qz.i = 0;
+  } else if (act === 'resume' || act === 'viewlast') {
+    const raw = IISSave.get(act === 'resume' ? SOUL_PROG : SOUL_LAST);
+    if (!(raw && qzRestore(raw))) qzReset();
   } else if (act === 'restart') {
+    IISSave.del(SOUL_PROG);
     qzReset();
   } else if (act === 'pick') {
     const v1 = Number(v);
@@ -552,6 +579,7 @@ const progress = (n, total) => `<div class="bar" role="progressbar" aria-valuemi
 
 function renderQuiz() {
   const v = $('#view');
+  qzPersist();
   let html = '';
   const ph = qz.phase;
   if (ph === 'intro') {
@@ -561,7 +589,11 @@ function renderQuiz() {
       <p>Twenty short questions find your personality type. If any of the four letters comes out close, a few more look at it again. The last few questions pick your animal.</p>
       <p class="meta"><strong>How to answer:</strong> pick the answer that sounds like you most of the time. There are no better or worse answers.</p>
       <p class="meta">At the end, you will enter your name and email to see your result.</p>
-      <div><button type="button" class="btn solid big-btn" data-quiz="start">Start the quiz</button></div>
+      ${(() => {
+        const hasProg = !!IISSave.get(SOUL_PROG); let last = '';
+        try { const l = IISSave.get(SOUL_LAST); if (l) last = JSON.parse(l).pick || 'your animal'; } catch (e) { last = ''; }
+        return `<div class="nav-row">${hasProg ? '<button type="button" class="btn solid big-btn" data-quiz="resume">Continue where I left off</button>' : ''}${last ? `<button type="button" class="btn ${hasProg ? '' : 'solid '}big-btn" data-quiz="viewlast">View my last result (${esc(last)})</button>` : ''}<button type="button" class="btn ${hasProg || last ? '' : 'solid '}big-btn" data-quiz="start">${hasProg ? 'Start over' : last ? 'Take it again' : 'Start the quiz'}</button></div>${hasProg ? '<p class="meta">Your answers are saved on this device as you go.</p>' : ''}${IISSave.panelHtml({ btn: 'btn' })}`;
+      })()}
     </section>`;
   } else if (ph === 's1' || ph === 's2') {
     const list = ph === 's1' ? qz.q1 : qz.q2, q = list[qz.i], k = qkey(q);
@@ -650,6 +682,7 @@ function renderQuiz() {
           <div><span class="tag type">${r.a.type}</span></div>
           <p class="desc">${esc(r.a.desc)}</p></article>`).join('')}</div>
       </div>
+      ${IISSave.panelHtml({ btn: 'btn' })}
       ${backRow()}
     </section>`;
   }
@@ -700,6 +733,7 @@ document.addEventListener('click', e => {
   if (!b || state.view !== 'quiz') return;
   const act = b.dataset.quiz;
   if (act === 'browse') { go('stage-3', qz.code); window.scrollTo(0, 0); return; }
+  if (act === 'start' && IISSave.get(SOUL_PROG) && !confirm('Start over? Your saved answers will be replaced.')) return;
   if (act === 'restart' && qz.phase !== 'done' && qz.phase !== 'intro' && !confirm('Start over? Your answers so far will be lost.')) return;
   qzAct(act, b.dataset.v);
 });

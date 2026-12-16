@@ -181,6 +181,7 @@ summary{cursor:pointer;padding:12px 0;font-weight:700}summary .chip{margin-left:
 </main>
 <footer class="site-footer"><div class="wrap">&copy; Internal Ink Softworks</div></footer>
 <a class="report-tab" href="feedback.html"><span class="long">Report an issue / Request a change</span><span class="short">Report / Request</span></a>
+<script src="iis-save.js"></script>
 <script src="comparability-core.js"></script>
 <script>
 var IC=window.IISCMP,S=IC.S,SC=IC.SC,TC=IC.TC,MODES=IC.MODES,KIND=IC.KIND,KEY="iis-compare-v1";
@@ -189,8 +190,20 @@ var N=flat.length,app=document.getElementById("app"),
 st={mode:"P",ans:[],step:-1,inc:false,fc:null,msg:""};
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function P(t){return esc(t.replace(/\{p\}/g,MODES[st.mode]))}
-function save(){try{localStorage.setItem(KEY,JSON.stringify({mode:st.mode,ans:st.ans,step:st.step,inc:st.inc}))}catch(e){}}
-function load(){try{var d=JSON.parse(localStorage.getItem(KEY)||"null");if(d&&d.ans){st.mode=MODES[d.mode]?d.mode:"P";st.ans=d.ans.slice(0,N);st.step=d.step;st.inc=!!d.inc}}catch(e){}}
+/* Saved by question fingerprint, not position, so editing or reordering the question bank never scrambles saved answers. */
+var KEY2="iis-compare-v2";
+function save(){var by={};flat.forEach(function(f,i){var a=st.ans[i];if(a!==undefined&&a!==null)by[IC.keys[i].id]=a});
+ IISSave.set(KEY2,JSON.stringify({v:2,saved:Date.now(),mode:st.mode,inc:st.inc,step:st.step,ans:by}))}
+function load(){var d=null;
+ try{d=JSON.parse(IISSave.get(KEY2)||"null")}catch(e){}
+ if(d&&d.v===2&&d.ans){st.mode=MODES[d.mode]?d.mode:"P";flat.forEach(function(f,i){var a=d.ans[IC.keys[i].id];if(a!==undefined)st.ans[i]=a});st.inc=!!d.inc;st.step=-1;return}
+ try{d=JSON.parse(IISSave.get(KEY)||"null");/* older save, by position: read it once, then keep it in the new format */
+  if(d&&d.ans){st.mode=MODES[d.mode]?d.mode:"P";st.ans=d.ans.slice(0,N);st.inc=!!d.inc;st.step=-1;save()}}catch(e){}}
+function firstOpen(){for(var si=0;si<S.length;si++)if(!secDone(si))return si;return -1}
+function introBtns(started){if(!started)return'<button class="btn" data-go="0">Start the quiz</button>';
+ var fo=firstOpen();
+ if(fo<0)return'<button class="btn" data-go="'+S.length+'">View my results</button><button class="btn alt" data-go="0">Review or change my answers</button><button class="btn alt" data-reset="1">Start over</button>';
+ return'<button class="btn" data-go="'+fo+'">Continue (section '+(fo+1)+' of '+S.length+')</button><button class="btn alt" data-reset="1">Start over</button>'}
 function parse(c){var m=/^IIS1-([PFRM])-([0-4x]{60})$/i.exec((c||"").trim());return m?m[2].toLowerCase().split("").map(function(x){return x==="x"?"x":+x}):null}
 function code(){return"IIS1-"+st.mode+"-"+flat.map(function(f,i){var a=st.ans[i];return(a===undefined||a===null||a==="x"||(f.opt&&!st.inc))?"x":a}).join("")}
 function link(){return location.href.split("#")[0]+"#c="+code()}
@@ -207,7 +220,7 @@ function intro(){
  return'<div class="panel"><h2 style="margin-top:0">Who is this for?</h2><p>Pick the kind of relationship you want to compare. It only changes a few words.</p><div class="modes" role="radiogroup" aria-label="Relationship type">'+modes+'</div>'+
  (st.fc?'<p class="note">A friend shared a code with you. Take the quiz, and the comparison will open at the end.</p>':'')+
  '<p>About 10 minutes. There are no right answers, and nothing leaves your device unless you share your code. Five choices per question: <b>Need, Want, Fine either way, Rather not, Dealbreaker</b>. Pairs use <b>Strongly A to Strongly B</b>.</p>'+
- '<div class="btns"><button class="btn" data-go="'+(started?st.step<0?0:st.step:0)+'">'+(started?"Continue":"Start the quiz")+'</button>'+(started?'<button class="btn alt" data-reset="1">Start over</button>':'')+'</div></div>'}
+ '<div class="btns">'+introBtns(started)+'</div>'+(started?'<p class="stepl" style="margin-top:12px">Your answers are saved on this device as you go.</p>':'')+IISSave.panelHtml({btn:"btn alt"})+'</div>'}
 function section(si){
  var s=S[si],pct=Math.round(si/S.length*100),h="";
  flat.forEach(function(f,i){if(f.si!==si)return;var v=st.ans[i],opts="",n=f.t==="t"?TC:SC;
@@ -221,7 +234,7 @@ function results(){
  var c=code(),h='<div class="panel"><h2 style="margin-top:0">Your result code</h2><p>This code holds your answers. Share it, and the other person can compare it with theirs. It looks like a code, but nothing is stored on a server.</p>'+
  '<input type="text" id="code" readonly value="'+esc(c)+'" aria-label="Your result code" onfocus="this.select()">'+
  '<label class="check"><input type="checkbox" id="inc"'+(st.inc?" checked":"")+'><span>Include my access needs (section 9, last three) in my shared code. Off by default.</span></label>'+
- '<div class="btns noprint"><button class="btn" data-copy="code">Copy code</button><button class="btn alt" data-copy="link">Copy link</button><button class="btn alt" data-print="1">Print or save as PDF</button></div>'+(function(){var pc=IC.encode(st.mode,st.ans,st.inc);return'<details class="noprint"><summary>Portable code, for other versions of the quiz</summary><p>This longer code works even when the other person took a different version of the quiz. It is what the compare page reads.</p><input type="text" id="pcode" readonly value="'+esc(pc)+'" aria-label="Your portable code" onfocus="this.select()"><div class="btns"><button class="btn" data-copy="portable">Copy portable code</button><a class="btn alt" href="Comparability_Compare.html#a='+encodeURIComponent(pc)+'">Open the compare page</a></div></details>'})()+'<p class="err" id="cm" role="status"></p></div>'+
+ '<div class="btns noprint"><button class="btn" data-copy="code">Copy code</button><button class="btn alt" data-copy="link">Copy link</button><button class="btn alt" data-print="1">Print or save as PDF</button></div>'+(function(){var pc=IC.encode(st.mode,st.ans,st.inc);return'<details class="noprint"><summary>Portable code, for other versions of the quiz</summary><p>This longer code works even when the other person took a different version of the quiz. It is what the compare page reads.</p><input type="text" id="pcode" readonly value="'+esc(pc)+'" aria-label="Your portable code" onfocus="this.select()"><div class="btns"><button class="btn" data-copy="portable">Copy portable code</button><a class="btn alt" href="Comparability_Compare.html#a='+encodeURIComponent(pc)+'">Open the compare page</a></div></details>'})()+IISSave.panelHtml({btn:"btn alt"})+'<p class="err" id="cm" role="status"></p></div>'+
  '<div class="panel noprint"><h2 style="margin-top:0">Compare with someone</h2><label for="fc">Paste their code or link</label><input type="text" id="fc" value="'+esc(st.fc||"")+'" placeholder="IIS1-P-…"><p class="err" role="alert">'+esc(st.msg)+'</p><div class="btns"><button class="btn" data-compare="1">Compare</button></div></div>';
  var fr=st.fc&&parse(st.fc.replace(/^.*c=/,""));if(fr)h+=compare(fr);
  return h+'<div class="nav noprint"><button class="btn alt" data-go="'+(S.length-1)+'">Edit my answers</button><button class="btn alt" data-reset="1">Start over</button></div>'}

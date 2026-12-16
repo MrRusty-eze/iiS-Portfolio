@@ -208,13 +208,14 @@ h3{font-family:var(--sub);font-weight:700}
   <div class="hp" aria-hidden="true"><label>Leave this empty <input id="f-bot" type="text" tabindex="-1" autocomplete="off"></label></div>
   <div id="f-status" class="status" role="status" aria-live="polite" tabindex="-1"></div>
   <button class="btn" type="submit" id="f-send">Send to Internal Ink Softworks</button>
-  <p class="fine">Your name and email are used only so we can reply to this message.</p>
+  <p class="fine">Your name and email are used only so we can reply to this message. What you type is saved on this device as you go, so a refresh or a dead battery will not lose it.</p>
 </form>
 <a class="back" href="index.html">← Back to the main page</a>
 </div></section>
 </main>
 <footer class="site-footer"><div class="wrap">&copy; Internal Ink Softworks</div></footer>
 <a class="report-tab" href="#report"><span class="long">Report an issue / Request a change</span><span class="short">Report / Request</span></a>
+<script src="iis-save.js"></script>
 <script src="iis-mailer.js"></script>
 <script>
 (function () {
@@ -256,15 +257,28 @@ h3{font-family:var(--sub);font-weight:700}
   fillItems(pageSel.value);
 
   // Preselect the page and item the visitor came from, when it is one of ours.
+  var refHit = false;
   try {
     var ref = (document.referrer || '').split('?')[0].split('#')[0].split('/').pop();
     if (ref) {
       Object.keys(PAGES).some(function (k) {
         var hit = PAGES[k].file === ref || PAGES[k].items.some(function (it) { return it[1] === ref; });
-        if (hit) { pageSel.value = k; fillItems(k, ref); return true; }
+        if (hit) { pageSel.value = k; fillItems(k, ref); refHit = true; return true; }
       });
     }
   } catch (e) {}
+
+  // Draft saving: what has been typed survives a refresh, a crash or a failed send.
+  var DK = 'iis-feedback-draft', FIELDS = ['f-type', 'f-page', 'f-item', 'f-name', 'f-email', 'f-ver', 'f-others', 'f-msg'];
+  function saveDraft() { var d = { v: 1, saved: Date.now() }; FIELDS.forEach(function (id) { d[id] = $(id).value; }); IISSave.set(DK, JSON.stringify(d)); }
+  try {
+    var dr = JSON.parse(IISSave.get(DK) || 'null');
+    if (dr && dr.v === 1) {
+      if (!refHit && dr['f-page'] && PAGES[dr['f-page']]) { pageSel.value = dr['f-page']; fillItems(dr['f-page']); if (dr['f-item']) itemSel.value = dr['f-item']; }
+      ['f-type', 'f-name', 'f-email', 'f-ver', 'f-others', 'f-msg'].forEach(function (id) { if (dr[id]) $(id).value = dr[id]; });
+    }
+  } catch (e) {}
+  form.addEventListener('input', saveDraft); form.addEventListener('change', saveDraft);
 
   function show(kind, text) {
     status.className = 'status on ' + kind;
@@ -297,7 +311,7 @@ h3{font-family:var(--sub);font-weight:700}
     }).then(function (r) {
       send.disabled = false; send.textContent = 'Send to Internal Ink Softworks';
       if (r.ok) {
-        form.reset(); fillItems(pageSel.value);
+        form.reset(); fillItems(pageSel.value); IISSave.del(DK);
         show('ok', 'Thank you, your message was sent. We will reply to the email you gave.');
       } else if (r.setup) {
         show('err', 'Sending is not switched on yet. Please try again later.');
