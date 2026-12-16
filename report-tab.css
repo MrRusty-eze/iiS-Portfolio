@@ -1,0 +1,16 @@
+/* Always-visible tab at the bottom of every page: links to the Errors, Issues & Requests page. */
+.report-tab{
+  position:fixed;left:50%;bottom:0;transform:translateX(-50%);z-index:40;
+  display:inline-flex;align-items:center;gap:8px;white-space:nowrap;
+  padding:10px 22px calc(10px + env(safe-area-inset-bottom,0px));
+  border-radius:18px 18px 0 0;background:#DD9B51;color:#1F1226;text-decoration:none;
+  font:700 .8rem/1.2 "Unbounded","Montserrat","Segoe UI",system-ui,sans-serif;
+  box-shadow:0 -4px 0 rgba(0,0,0,.28),0 0 0 2px rgba(31,18,38,.35);
+  transition:background-color .12s,padding .12s;
+}
+.report-tab:hover{background:#E8A964;color:#1F1226;padding-top:13px}
+.report-tab:focus-visible{outline:3px solid #F1E2C6;outline-offset:2px}
+.report-tab .short{display:none}
+@media(max-width:420px){.report-tab .long{display:none}.report-tab .short{display:inline}}
+/* keep the last lines of every page clear of the tab */
+body::after{content:"";display:block;height:calc(58px + env(safe-area-inset-bottom,0px))}

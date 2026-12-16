@@ -190,11 +190,23 @@ input[type="search"], select {
 .hero .nav-row { justify-content: flex-start; }
 .linkbtn { background: none; border: 0; padding: 4px 0; color: var(--muted); font: inherit; text-decoration: underline; cursor: pointer; }
 .linkbtn:hover { color: var(--accent); }
+/* ---- Name / email gate before the result ---- */
+.gate-form { display: grid; gap: 14px; max-width: 460px; }
+.gate-form input[type="text"], .gate-form input[type="email"], .gate-form input[type="number"] {
+  font: 400 16px var(--font-body); color: var(--fg); background: var(--bg);
+  border: 1px solid var(--line); border-radius: 6px; padding: 11px 12px; width: 100%; min-width: 0;
+}
+.gate-form .optional { text-transform: none; letter-spacing: 0; color: var(--muted); }
+.gate-form .fine { font-size: 13px; color: var(--muted); }
+.gate-form .gate-err { font-size: 14px; color: var(--even); min-height: 1.2em; }
+.gate-form .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.gate-form button[disabled] { opacity: 0.6; cursor: wait; }
 @media (max-width: 720px) {
   .stages { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hero { padding: 18px; }
 }
 </style>
+<link rel="stylesheet" href="report-tab.css">
 </head>
 <body><div class="wrap">
   <header class="top">
@@ -212,6 +224,7 @@ input[type="search"], select {
   <main id="view"></main>
 </div>
 
+<script src="iis-mailer.js"></script>
 <script>
 const TYPE_LIST = ['ISTJ','ISFJ','INFJ','INTJ','ISTP','ISFP','INFP','INTP','ESTP','ESFP','ENFP','ENTP','ESTJ','ESFJ','ENFJ','ENTJ'];
 const AXIS = ['E/I','S/N','T/F','J/P'];
@@ -429,9 +442,10 @@ const FIRST_LETTERS = ['E', 'S', 'T', 'J'];
 const qkey = q => q.l + '-' + q.n;
 const shuffle = a => { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
 const qz = {};
+const qzContact = { name: '', email: '', age: '' }; /* kept in memory only, so a second run is prefilled */
 function qzReset() {
   Object.keys(qz).forEach(k => delete qz[k]);
-  Object.assign(qz, { phase: 'intro', q1: [], q2: [], i: 0, ans: {}, a3: {}, flip: {}, code: '', leans: {}, pick: null, copied: false });
+  Object.assign(qz, { phase: 'intro', q1: [], q2: [], i: 0, ans: {}, a3: {}, flip: {}, code: '', leans: {}, pick: null, copied: false, sent: false, sending: false, gateError: '' });
 }
 qzReset();
 
@@ -466,6 +480,15 @@ function scoreAll() {
   return { list, ts };
 }
 
+/* The animal shown on screen and sent in the email come from the same pick. */
+function qzWinner() {
+  const { list, ts } = scoreAll();
+  const top = list[0].s, leaders = list.filter(r => r.s === top);
+  if (!qz.pick || !leaders.find(r => r.a.name === qz.pick)) qz.pick = leaders[Math.floor(Math.random() * leaders.length)].a.name;
+  const w = leaders.find(r => r.a.name === qz.pick);
+  return { list, ts, top, leaders, w, a: w.a };
+}
+
 function qzAct(act, v) {
   if (act === 'start') {
     qzReset();
@@ -477,6 +500,7 @@ function qzAct(act, v) {
     const v1 = Number(v);
     if (qz.phase === 's1' || qz.phase === 's2') {
       const list = qz.phase === 's1' ? qz.q1 : qz.q2;
+      if (qz.ans[qkey(list[qz.i])] !== v1) qz.sent = false;
       qz.ans[qkey(list[qz.i])] = v1;
       if (qz.i < list.length - 1) qz.i++;
       else if (qz.phase === 's1') {
@@ -493,8 +517,9 @@ function qzAct(act, v) {
       } else { settle(); qz.phase = 'type'; }
     } else if (qz.phase === 's3') {
       const t = TRAITS[qz.i];
+      if (qz.a3[t.key] !== t.opts[v1]) qz.sent = false;
       qz.a3[t.key] = t.opts[v1];
-      if (qz.i < nQ3() - 1) qz.i++; else { qz.pick = null; qz.phase = 'done'; }
+      if (qz.i < nQ3() - 1) qz.i++; else { if (!qz.sent) qz.pick = null; qz.gateError = ''; qz.phase = qz.sent ? 'done' : 'gate'; }
     }
   } else if (act === 'bridge') {
     qz.phase = 's2'; qz.i = 0;
@@ -509,7 +534,7 @@ function qzAct(act, v) {
       else { qz.phase = 's1'; qz.i = qz.q1.length - 1; }
     }
     else if (qz.phase === 's3') { if (qz.i > 0) qz.i--; else qz.phase = 'type'; }
-    else if (qz.phase === 'done') { qz.phase = 's3'; qz.i = nQ3() - 1; }
+    else if (qz.phase === 'done' || qz.phase === 'gate') { qz.phase = 's3'; qz.i = nQ3() - 1; }
   } else if (act === 'copy') {
     const { list } = scoreAll();
     const top = list[0].s, w = list.find(r => r.a.name === qz.pick) || list[0];
@@ -535,6 +560,7 @@ function renderQuiz() {
       <h2 id="qh" class="big">Find your soul animal</h2>
       <p>Twenty short questions find your personality type. If any of the four letters comes out close, a few more look at it again. The last few questions pick your animal.</p>
       <p class="meta"><strong>How to answer:</strong> pick the answer that sounds like you most of the time. There are no better or worse answers.</p>
+      <p class="meta">At the end, you will enter your name and email to see your result.</p>
       <div><button type="button" class="btn solid big-btn" data-quiz="start">Start the quiz</button></div>
     </section>`;
   } else if (ph === 's1' || ph === 's2') {
@@ -578,11 +604,25 @@ function renderQuiz() {
       ${optButtons(opts, qz.a3[t.key] === undefined ? undefined : t.opts.indexOf(qz.a3[t.key]))}
       ${backRow()}
     </section>`;
+  } else if (ph === 'gate') {
+    const c = qzContact;
+    html = `<section class="qz hero">
+      <p class="eyebrow">One last step</p>
+      <h2 id="qh" class="big">Your soul animal is ready</h2>
+      <p>Enter your name and email to see it. Your age is optional.</p>
+      <form id="gate-form" class="gate-form" novalidate>
+        <div class="field"><label for="g-name">Name</label><input id="g-name" type="text" autocomplete="name" maxlength="80" required value="${esc(c.name)}"></div>
+        <div class="field"><label for="g-email">Email</label><input id="g-email" type="email" autocomplete="email" maxlength="120" required value="${esc(c.email)}"></div>
+        <div class="field"><label for="g-age">Age <span class="optional">(optional)</span></label><input id="g-age" type="number" inputmode="numeric" min="1" max="120" value="${esc(c.age)}"></div>
+        <div class="hp" aria-hidden="true"><label>Leave this empty <input id="g-bot" type="text" tabindex="-1" autocomplete="off"></label></div>
+        <p class="fine">Your name, email and age (if you add it) are sent to Internal Ink Softworks along with your result.</p>
+        <p id="g-err" class="gate-err" role="alert">${esc(qz.gateError)}</p>
+        <div class="nav-row"><button type="submit" id="g-send" class="btn solid big-btn">Show my soul animal</button></div>
+      </form>
+      ${backRow()}
+    </section>`;
   } else if (ph === 'done') {
-    const { list, ts } = scoreAll();
-    const top = list[0].s, leaders = list.filter(r => r.s === top);
-    if (!qz.pick || !leaders.find(r => r.a.name === qz.pick)) qz.pick = leaders[Math.floor(Math.random() * leaders.length)].a.name;
-    const w = leaders.find(r => r.a.name === qz.pick), a = w.a;
+    const { list, ts, top, leaders, w, a } = qzWinner();
     const chips = TRAITS.map((t, k) => {
       const asked = k < ts.length, hit = asked && qz.a3[t.key] === a[t.key];
       return `<span class="chip ${hit ? 'hit' : ''} ${asked ? '' : 'dim'}" title="${t.label}">${esc(a[t.key])}</span>`;
@@ -620,6 +660,40 @@ function renderQuiz() {
 }
 
 function renderQuizView() { renderQuiz(); }
+
+/* Name + email gate: emails the studio, then reveals the result. */
+document.addEventListener('submit', e => {
+  if (e.target.id !== 'gate-form') return;
+  e.preventDefault();
+  if (qz.sending || qz.phase !== 'gate') return;
+  const name = $('#g-name').value.trim(), email = $('#g-email').value.trim(), ageRaw = $('#g-age').value.trim();
+  Object.assign(qzContact, { name, email, age: ageRaw });
+  const fail = (msg, id) => { qz.gateError = msg; renderQuiz(); const el = document.getElementById(id); if (el) el.focus(); };
+  if ($('#g-bot').value) { qz.sent = true; qz.phase = 'done'; renderQuiz(); return; }
+  if (!name) return fail('Please enter your name.', 'g-name');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail('Please enter a valid email address.', 'g-email');
+  if (ageRaw !== '' && !(/^\d{1,3}$/.test(ageRaw) && Number(ageRaw) >= 1 && Number(ageRaw) <= 120)) return fail('Age should be a number from 1 to 120, or leave it empty.', 'g-age');
+  const { w, a, top, leaders } = qzWinner();
+  qz.sending = true; qz.gateError = '';
+  const btn = $('#g-send'); btn.disabled = true; btn.textContent = 'Sending…';
+  window.iisSend({
+    subject: 'Soul Animal Quiz completed: ' + name,
+    name, email,
+    age: ageRaw || 'Not given',
+    quiz: 'Soul Animal Quiz',
+    result_code: qz.code,
+    soul_animal: a.name,
+    animal_type: a.type,
+    points: String(top),
+    animals_tied: String(leaders.length),
+    completed_at: new Date().toISOString(),
+    page: location.href.split('#')[0]
+  }).then(r => {
+    qz.sending = false;
+    if (r.ok) { qz.sent = true; qz.phase = 'done'; renderQuiz(); return; }
+    fail(r.setup ? 'Sending is not switched on yet. Please try again later.' : 'That did not send. Check your connection and try again.', 'g-send');
+  });
+});
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-quiz]');
   if (!b || state.view !== 'quiz') return;
@@ -661,5 +735,6 @@ window.addEventListener('hashchange', () => setView((location.hash || '#quiz').s
 
 setView((location.hash || '#quiz').slice(1));
 </script>
+<a class="report-tab" href="feedback.html"><span class="long">Report an issue / Request a change</span><span class="short">Report / Request</span></a>
 </body>
 </html>
