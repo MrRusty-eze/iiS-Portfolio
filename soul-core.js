@@ -1,12 +1,6 @@
-/* Soul Animal core. Shared by Soul_Animal_Quiz.html and Compatibility_Compare.html.
-
-   DATA: the 16 types, the 7 animal traits and all 480 animals live here, once. Edit them here.
-
-   PORTABLE CODE (IISA1): IISA1-<type>-<animal>, for example IISA1-INxJ-3fa9c1.
-   - type = the four result letters. An x means that letter came out even.
-   - animal = a 6-character fingerprint of the animal's name, so reordering or adding animals never breaks old codes.
-     x's in its place means no animal was chosen yet (the person only finished the type part).
-   A code holds no name, email or age. */
+/* soul-core.js: animal data + code helpers for the Soul Animal quiz and the compare page.
+   Code looks like IISA1-INxJ-90ee17 (4 type letters, x = even, then a short hash of the animal name).
+   No name/email in it. */
 (function () {
 const TYPE_LIST = ['ISTJ','ISFJ','INFJ','INTJ','ISTP','ISFP','INFP','INTP','ESTP','ESFP','ENFP','ENTP','ESTJ','ESFJ','ENFJ','ENTJ'];
 const AXIS = ['E/I','S/N','T/F','J/P'];
@@ -60,12 +54,12 @@ ANIMALS.forEach(function (a) {
   BY[a.id] = a;
 });
 
-/* name = the animal's name (or empty when none is chosen). */
+/* name can be empty if no animal picked yet */
 function encode(type, name) {
   var a = name ? ANIMALS.filter(function (x) { return x.name === name; })[0] : null;
   return 'IISA1-' + type + '-' + (a ? a.id : 'xxxxxx');
 }
-/* Finds a code in any text (a pasted link works too). Returns { type, letters, animal, id } or null. */
+/* pulls a code out of any text, links too */
 function parse(s) {
   var m = /IISA1-([EIx])([SNx])([TFx])([JPx])-([0-9a-f]{6}|x{6})(?![0-9a-z])/i.exec(String(s || ''));
   if (!m) return null;
@@ -74,7 +68,7 @@ function parse(s) {
   return { type: letters.join(''), letters: letters, id: id, code: 'IISA1-' + letters.join('') + '-' + id, animal: BY[id] || null, unknown: id !== 'xxxxxx' && !BY[id] };
 }
 
-/* The four letters, in plain words. */
+/* plain-words labels for the 4 letters */
 var AXES = [
   { name: 'Social energy', sides: { E: 'Outgoing', I: 'Inward' }, mid: 'Equally at home in a crowd and alone' },
   { name: 'Facts or ideas', sides: { S: 'Facts first', N: 'Ideas first' }, mid: 'Moves easily between facts and ideas' },
@@ -83,7 +77,7 @@ var AXES = [
 ];
 function sideName(i, c) { return c === 'x' ? AXES[i].mid : AXES[i].sides[c] + ' (' + c + ')'; }
 
-/* How two people line up. Not a score or a verdict: just where they match, where they differ and where one is flexible. */
+/* same / different / flexible per letter, plus shared animal traits. no score on purpose */
 function compare(A, B) {
   var axes = AXES.map(function (ax, i) {
     var a = A.letters[i], b = B.letters[i];

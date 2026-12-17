@@ -247,7 +247,7 @@ if(IISSave.onCode)IISSave.onCode(function(text){var p=IC.parse(text);if(!p)retur
  if(!n)return 0;st.mode=p.mode;
  ["acc","int"].forEach(function(g){if(flat.some(function(f,i){return f.g===g&&p.items[IC.keys[i].id]&&p.items[IC.keys[i].id].v!=="x"}))st.inc[g]=true});
  save();return n});
-/* A Soul Animal code saved on this device rides along to the compare page, so the two results meet there. */
+/* tack the saved soul code onto the compare link */
 function soulHash(){var s=IISSave.get("iis-soul-code");return(s&&/^IISA1-[EIx][SNx][TFx][JPx]-(?:[0-9a-f]{6}|x{6})$/i.test(s))?"&sa="+s:""}
 function link(){return location.href.split("#")[0]+"#c="+code()}
 function hashIn(){var m=/[#&]c=([^&]+)/.exec(location.hash);if(m&&IC.parse(decodeURIComponent(m[1])))st.fc=decodeURIComponent(m[1])}

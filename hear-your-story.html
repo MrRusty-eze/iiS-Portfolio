@@ -191,7 +191,7 @@ footer{padding:0 0 50px;opacity:.7;font-size:.88rem}
       "What would you say to me about the life ahead of me?",
       "Is there anything you have always wanted to tell me but haven't yet?"
     ]},
-    {t:"Being a grandparent",g:true,i:"For Grandma and Grandpa only. This chapter comes last so earlier answers keep their place.",q:[
+    {t:"Being a grandparent",g:true,i:"For Grandma and Grandpa.",q:[
       "What was it like when you found out you were going to be a grandparent?",
       "What do you remember about the first time you held me?",
       "What do you most love doing with your grandchildren?",
@@ -201,7 +201,7 @@ footer{padding:0 0 50px;opacity:.7;font-size:.88rem}
     ]}
   ];
   var LABEL={mom:"Mom",dad:"Dad",grandma:"Grandma",grandpa:"Grandpa"};
-  // Questions that mention the child who first asked them ("the day I was born"). In a copy they get a gentle reminder to check.
+  // questions that mention the first child, flagged in copies
   var ME={"3-5":1,"3-6":1,"7-5":1,"7-6":1,"8-1":1};
 
   var role="mom",slot="mom";
@@ -276,7 +276,7 @@ footer{padding:0 0 50px;opacity:.7;font-size:.88rem}
   document.getElementById("slotSel").onchange=function(){setRole(role,this.value)};
   nameIn.addEventListener("input",function(){set("story:"+slot+":name",nameIn.value)});
 
-  // Use every answer so far as the starting point for another child or grandchild.
+  // copy for another child/grandchild
   document.getElementById("copyBtn").onclick=function(){
     var f=document.getElementById("copyForm");f.hidden=false;document.getElementById("copyName").focus();
   };

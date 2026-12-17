@@ -359,7 +359,7 @@ function results(){
   conv.map(function(w){return'<div class="codebox"><label class="l" for="cc_'+w+'">'+who(w)+'</label><input type="text" id="cc_'+w+'" readonly value="'+esc(convCode(w))+'" onfocus="this.select()"></div>'}).join("")+'</div>'}
  return h+'<div class="btns noprint"><button class="btn" data-copy="1">Copy link to this comparison</button><button class="btn alt" data-sheet="1">View full data</button><button class="btn alt" data-print="1">Save data sheet as PDF</button></div><p class="err" id="cm" role="status"></p>'}
 
-/* Soul animals: where two animals line up. Not a score, just matches, differences and flexible spots. */
+/* soul animal section */
 var SK={same:["al","Alike"],flex:["co","Flexible"],diff:["ne","Different"]};
 function soulHtml(){var Z=st.soul,c=Z.cmp,A=Z.A,B=Z.B,na=who("a"),nb=who("b"),
  card=function(w,P){var a=P.animal;return'<div class="acard"><p class="stepl" style="margin:0">'+who(w)+'</p><h3>'+(a?esc(a.name):(P.unknown?"An animal this page does not know":"No animal chosen yet"))+'</h3><p style="margin:.2em 0"><span class="chip ne">'+esc(P.type)+'</span></p>'+(a?'<p style="margin:.4em 0 0">'+esc(a.desc)+'</p>':'')+'</div>'},
