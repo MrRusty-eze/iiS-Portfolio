@@ -166,6 +166,7 @@ fieldset.q:last-of-type{border-bottom:0}
 .opt input:focus-visible+span{outline:3px solid var(--peach);outline-offset:2px}
 .opt:hover span{border-color:var(--honey)}
 .codebox{display:grid;gap:6px;margin:10px 0}
+.acard{padding:16px 18px;border-radius:20px;background:rgba(27,18,32,.5)}.acard h3{margin:.1em 0 .3em}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 @media print{body{background:#fff!important;color:#000!important}.site-header,.nav,.report-tab,.noprint,footer{display:none!important}.panel,details{background:#fff!important;box-shadow:none;border:1px solid #999}details{display:block}h1,h2,h3{color:#000!important;text-shadow:none}.row small{color:#333}}
 
@@ -212,7 +213,7 @@ body{font-size:10pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 <section class="hero"><div class="wrap"><div>
 <p class="crumbs" style="padding:0"><a href="Compatibility_Quiz.html">&larr; Compatibility Quiz</a></p>
 <h1>Compare Two Codes</h1>
-<p class="lead">Each of you takes the Compatibility Quiz and gets a result code. Paste both here to see where you line up, where you balance each other, and what is worth talking about first. Different versions of the quiz are fine: we compare what you share.</p>
+<p class="lead">Each of you takes the Compatibility Quiz and gets a result code. Paste both here to see where you line up, where you balance each other, and what is worth talking about first. Different versions of the quiz are fine: we compare what you share. If you each took the <a href="Soul_Animal_Quiz.html">Soul Animal Quiz</a>, add those codes too and your animals are compared as well.</p>
 </div></div></section>
 <section><div class="wrap"><div id="app" aria-live="polite"></div></div></section>
 </main>
@@ -220,9 +221,10 @@ body{font-size:10pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 <a class="report-tab" href="feedback.html"><span class="long">Report an issue / Request a change</span><span class="short">Report / Request</span></a>
 <script src="iis-save.js?v=4"></script>
 <script src="compatibility-core.js?v=4"></script>
+<script src="soul-core.js?v=1"></script>
 <script>
-var I=window.IISCMP,S=I.S,flat=I.flat,keys=I.keys,SC=I.SC,TC=I.TC,MODES=I.MODES,KIND=I.KIND,ORDER=I.ORDER;
-var app=document.getElementById("app"),st={a:"",b:"",na:"",nb:"",msg:"",res:null,fill:{a:{},b:{}},last:""};
+var SO=window.IISSOUL,I=window.IISCMP,S=I.S,flat=I.flat,keys=I.keys,SC=I.SC,TC=I.TC,MODES=I.MODES,KIND=I.KIND,ORDER=I.ORDER;
+var app=document.getElementById("app"),st={a:"",b:"",sa:"",sb:"",na:"",nb:"",msg:"",res:null,soul:null,fill:{a:{},b:{}},last:""};
 
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function fillP(t,mode){return mode?t.replace(/\{p\}/g,MODES[mode]):t.replace(/my \{p\}/g,"the other person").replace(/\{p\}/g,"other person")}
@@ -236,12 +238,24 @@ function cell(P,i,w){var k=keys[i],it=P.items[k.id],fv;
  if(fv!==undefined)return{s:"v",c:k.o?4-fv:fv,approx:false,filled:true};
  return{s:(flat[i].opt||flat[i].side)?"skip":"gap"}}
 
+function ready(){return !!((I.parse(st.a)&&I.parse(st.b))||(SO.parse(st.sa)&&SO.parse(st.sb)))}
 function run(){
- var A=I.parse(st.a),B=I.parse(st.b);
- if(!A||!B){st.res=null;
-  var bad="It should start with IIS1- or IIS2- and be copied in full.";
-  st.msg=(!A&&!B)?"Neither code looks right. "+bad:!A?"Person 1's code does not look right. "+bad:"Person 2's code does not look right. "+bad;return}
- st.msg="";
+ var A=I.parse(st.a),B=I.parse(st.b),SA=SO.parse(st.sa),SB=SO.parse(st.sb),
+  anyC=!!(st.a.trim()||st.b.trim()),anyS=!!(st.sa.trim()||st.sb.trim()),msgs=[],
+  bad="It should start with IIS1- or IIS2- and be copied in full.",sbad="It should start with IISA1- and be copied in full.";
+ st.res=null;st.soul=null;st.msg="";
+ if(!anyC&&!anyS){st.msg="Paste a pair of codes to compare.";return}
+ if(anyS){
+  if(SA&&SB)st.soul={A:SA,B:SB,cmp:SO.compare(SA,SB)};
+  else if(!SA&&!SB&&st.sa.trim()&&st.sb.trim())msgs.push("Neither Soul Animal code looks right. "+sbad);
+  else if(st.sa.trim()&&!SA)msgs.push("Person 1's Soul Animal code does not look right. "+sbad);
+  else if(st.sb.trim()&&!SB)msgs.push("Person 2's Soul Animal code does not look right. "+sbad);
+  else msgs.push("Add both Soul Animal codes to compare animals.")}
+ if(anyC){
+  if(A&&B)runCompat(A,B);
+  else msgs.push((!A&&!B)?"Neither code looks right. "+bad:!A?"Person 1's code does not look right. "+bad:"Person 2's code does not look right. "+bad)}
+ st.msg=msgs.join(" ")}
+function runCompat(A,B){
  var P={a:A,b:B},mode=A.mode===B.mode?A.mode:null,
  live=function(f){var s=S[f.si];return I.on(s,A.mode)||I.on(s,B.mode)},total=0,T={al:0,co:0,ne:0,fr:0,db:0,sk:0},
  by=S.map(function(){return{al:0,co:0,ne:0,fr:0,db:0,rows:[]}}),start=[],
@@ -274,15 +288,16 @@ function rowHtml(r,mode){var f=r.f,t=f.t==="t"?"A: "+esc(fillP(f.q[0],mode))+" /
   if(r.ca.approx||r.cb.approx)sm+="<br>≈ converted from a different number of answer options, so treat it as approximate."+(r.down?" A dealbreaker clash is shown as friction for the same reason.":"")}
  return'<div class="row">'+t+'<small>'+sm+'</small> <span class="tag '+r.k+'">'+(r.k==="sk"?"Skipped":KIND[r.k])+'</span></div>'}
 
+function soulIn(id,who,v){return'<label class="l" for="'+id+'">'+who+' Soul Animal code <span class="stepl">(optional)</span></label><input type="text" id="'+id+'" placeholder="IISA1-…" autocomplete="off" spellcheck="false" value="'+esc(v)+'">'}
 function form(){
  return'<div class="panel"><h2 style="margin-top:0">Paste two codes</h2>'+
- '<p>Codes or share links both work, from this version of the quiz or another. Names are optional and only appear on this page.</p>'+
+ '<p>Codes or share links both work, from this version of the quiz or another. Compatibility codes and Soul Animal codes are each optional, so you can compare one, the other, or both. Names are optional and only appear on this page.</p>'+
  '<div class="pair"><div class="who"><label class="l" for="na">First person\'s name</label><input class="nm" type="text" id="na" maxlength="40" placeholder="Person 1" autocomplete="off" value="'+esc(st.na)+'">'+
- '<label class="l" for="ca">First code</label><input type="text" id="ca" placeholder="IIS2-P-…" autocomplete="off" spellcheck="false" value="'+esc(st.a)+'"></div>'+
+ '<label class="l" for="ca">First code</label><input type="text" id="ca" placeholder="IIS2-P-…" autocomplete="off" spellcheck="false" value="'+esc(st.a)+'">'+soulIn("sa","First",st.sa)+'</div>'+
  '<div class="who"><label class="l" for="nb">Second person\'s name</label><input class="nm" type="text" id="nb" maxlength="40" placeholder="Person 2" autocomplete="off" value="'+esc(st.nb)+'">'+
- '<label class="l" for="cb">Second code</label><input type="text" id="cb" placeholder="IIS2-P-…" autocomplete="off" spellcheck="false" value="'+esc(st.b)+'"></div></div>'+
+ '<label class="l" for="cb">Second code</label><input type="text" id="cb" placeholder="IIS2-P-…" autocomplete="off" spellcheck="false" value="'+esc(st.b)+'">'+soulIn("sb","Second",st.sb)+'</div></div>'+
  '<p class="err" role="alert">'+esc(st.msg)+'</p>'+
- '<div class="btns"><button class="btn" data-compare="1">Compare</button>'+(st.res?'<button class="btn alt" data-clear="1">Clear</button>':'')+'</div>'+
+ '<div class="btns"><button class="btn" data-compare="1">Compare</button><button class="btn alt" data-mine="1">Use my saved results</button>'+((st.res||st.soul)?'<button class="btn alt" data-clear="1">Clear</button>':'')+'</div>'+
  '<p class="note">Nothing is sent anywhere. The comparison is worked out in this browser from the two codes. What you type is saved on this device as you go.</p>'+IISSave.panelHtml({btn:"btn alt"})+'</div>'}
 
 function notes(){var R=st.res,h='<div class="panel notes"><h2 style="margin-top:0">How the codes were matched</h2>';
@@ -344,38 +359,55 @@ function results(){
   conv.map(function(w){return'<div class="codebox"><label class="l" for="cc_'+w+'">'+who(w)+'</label><input type="text" id="cc_'+w+'" readonly value="'+esc(convCode(w))+'" onfocus="this.select()"></div>'}).join("")+'</div>'}
  return h+'<div class="btns noprint"><button class="btn" data-copy="1">Copy link to this comparison</button><button class="btn alt" data-sheet="1">View full data</button><button class="btn alt" data-print="1">Save data sheet as PDF</button></div><p class="err" id="cm" role="status"></p>'}
 
+/* Soul animals: where two animals line up. Not a score, just matches, differences and flexible spots. */
+var SK={same:["al","Alike"],flex:["co","Flexible"],diff:["ne","Different"]};
+function soulHtml(){var Z=st.soul,c=Z.cmp,A=Z.A,B=Z.B,na=who("a"),nb=who("b"),
+ card=function(w,P){var a=P.animal;return'<div class="acard"><p class="stepl" style="margin:0">'+who(w)+'</p><h3>'+(a?esc(a.name):(P.unknown?"An animal this page does not know":"No animal chosen yet"))+'</h3><p style="margin:.2em 0"><span class="chip ne">'+esc(P.type)+'</span></p>'+(a?'<p style="margin:.4em 0 0">'+esc(a.desc)+'</p>':'')+'</div>'},
+ msg=c.sameAnimal?na+" and "+nb+" share the same soul animal.":c.firm?c.alike+" of "+c.firm+" letters alike"+(c.traits?", and the two animals share "+c.shared+" of "+SO.TRAITS.length+" traits":"")+".":"Both results are even on every letter, so there is nothing firm to line up yet.",
+ h='<div class="panel" id="soul"><h2 style="margin-top:0">Soul animals</h2><div class="pair">'+card("a",A)+card("b",B)+'</div><p>'+esc(msg)+'</p>'+
+ '<details open><summary>The four letters</summary>'+c.axes.map(function(x){var k=SK[x.kind];return'<div class="row"><b>'+esc(x.name)+'</b><small>'+na+": "+esc(SO.sideName(x.i,x.a))+" · "+nb+": "+esc(SO.sideName(x.i,x.b))+'</small> <span class="tag '+k[0]+'">'+k[1]+'</span></div>'}).join("")+'</details>';
+ if(c.traits)h+='<details><summary>The seven animal traits</summary>'+c.traits.map(function(t){var k=SK[t.same?"same":"diff"];return'<div class="row"><b>'+esc(t.label)+'</b><small>'+na+"'s animal: "+esc(t.a)+" · "+nb+"'s animal: "+esc(t.b)+'</small> <span class="tag '+k[0]+'">'+k[1]+'</span></div>'}).join("")+'</details>';
+ else h+='<p class="note">Animal traits are compared once both people have an animal this page knows.</p>';
+ return h+'<p class="note">Soul animals are for fun and conversation. A difference is not a problem, and a match is not a promise.</p></div>'}
+
 var DK="iis-compare-draft";
-function saveDraft(){IISSave.set(DK,JSON.stringify({v:1,saved:Date.now(),a:st.a,b:st.b,na:st.na,nb:st.nb,fill:st.fill}))}
+function saveDraft(){IISSave.set(DK,JSON.stringify({v:1,saved:Date.now(),a:st.a,b:st.b,sa:st.sa,sb:st.sb,na:st.na,nb:st.nb,fill:st.fill}))}
 function loadDraft(){try{var d=JSON.parse(IISSave.get(DK)||"null");
- if(d&&d.v===1){st.a=d.a||"";st.b=d.b||"";st.na=d.na||"";st.nb=d.nb||"";st.fill=d.fill||{a:{},b:{}};st.last=st.a+"|"+st.b;return true}}catch(e){}return false}
-function draw(){app.innerHTML=form()+(st.res?results():"")}
+ if(d&&d.v===1){st.a=d.a||"";st.b=d.b||"";st.sa=d.sa||"";st.sb=d.sb||"";st.na=d.na||"";st.nb=d.nb||"";st.fill=d.fill||{a:{},b:{}};st.last=st.a+"|"+st.b;return true}}catch(e){}return false}
+function draw(){app.innerHTML=form()+(st.soul?soulHtml():"")+(st.res?results():"")}
 function read(){var g=function(id){var e=document.getElementById(id);return e?e.value:""};
- if(document.getElementById("ca")){st.a=g("ca");st.b=g("cb");st.na=g("na");st.nb=g("nb")}}
+ if(document.getElementById("ca")){st.a=g("ca");st.b=g("cb");st.sa=g("sa");st.sb=g("sb");st.na=g("na");st.nb=g("nb")}}
 /* Share links carry converted IIS2 codes, so answers added here travel with the link. */
-function shareLink(){if(!st.res)return"";
- var h="#a="+convCode("a")+"&b="+convCode("b");
+function shareLink(){if(!st.res&&!st.soul)return"";
+ var p=[];if(st.res){p.push("a="+convCode("a"));p.push("b="+convCode("b"))}
+ if(st.soul){p.push("sa="+st.soul.A.code);p.push("sb="+st.soul.B.code)}
+ var h="#"+p.join("&");
  if(st.na.trim())h+="&na="+encodeURIComponent(st.na.trim());if(st.nb.trim())h+="&nb="+encodeURIComponent(st.nb.trim());
  return location.href.split("#")[0]+h}
 function hashIn(){var h=location.hash.slice(1);if(!h)return false;var o={};
  h.split("&").forEach(function(p){var i=p.indexOf("=");if(i>0){try{o[p.slice(0,i)]=decodeURIComponent(p.slice(i+1))}catch(e){}}});
  o.a=o.a||o.c;
- if(o.a||o.b){st.a=o.a||"";st.b=o.b||"";st.na=(o.na||"").slice(0,40);st.nb=(o.nb||"").slice(0,40);st.last=st.a+"|"+st.b;return true}return false}
+ if(o.a||o.b||o.sa||o.sb){st.a=o.a||"";st.b=o.b||"";st.sa=o.sa||"";st.sb=o.sb||"";st.na=(o.na||"").slice(0,40);st.nb=(o.nb||"").slice(0,40);st.last=st.a+"|"+st.b;return true}return false}
 
 app.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;read();
  if(b.dataset.compare){var k=st.a+"|"+st.b;if(k!==st.last){st.fill={a:{},b:{}};st.last=k}
-  run();saveDraft();draw();if(st.res){try{history.replaceState(null,"",shareLink().replace(/^[^#]*/,""))}catch(x){}var c=document.getElementById("cmp");c&&c.scrollIntoView()}}
+  run();saveDraft();draw();if(st.res||st.soul){try{history.replaceState(null,"",shareLink().replace(/^[^#]*/,""))}catch(x){}var c=document.getElementById("cmp")||document.getElementById("soul");c&&c.scrollIntoView()}}
+ else if(b.dataset.mine){var mc=IISSave.get("iis-compat-code"),ms=IISSave.get("iis-soul-code"),got=[];
+  if(mc&&I.parse(mc)){st.a=mc;got.push("Compatibility Quiz")}if(ms&&SO.parse(ms)){st.sa=ms;got.push("Soul Animal Quiz")}
+  st.msg=got.length?"Filled in your saved "+got.join(" and ")+" result"+(got.length>1?"s":"")+" as the first person. Add the other person's codes, then press Compare.":"No saved results on this device yet. Take the Compatibility Quiz or the Soul Animal Quiz first, or paste codes.";
+  saveDraft();draw()}
  else if(b.dataset.fill){var y=window.scrollY,n=0;
   Array.prototype.forEach.call(app.querySelectorAll('input[type=radio]:checked'),function(r){var m=/^g_([ab])_(\d+)$/.exec(r.name);if(m){st.fill[m[1]][keys[+m[2]].id]=+r.value;n++}});
   run();saveDraft();draw();window.scrollTo(0,y);
   try{history.replaceState(null,"",shareLink().replace(/^[^#]*/,""))}catch(x){}}
- else if(b.dataset.clear){st.a=st.b=st.na=st.nb=st.msg="";st.res=null;st.fill={a:{},b:{}};st.last="";IISSave.del(DK);try{history.replaceState(null,"",location.pathname+location.search)}catch(x){}draw()}
+ else if(b.dataset.clear){st.a=st.b=st.sa=st.sb=st.na=st.nb=st.msg="";st.res=null;st.soul=null;st.fill={a:{},b:{}};st.last="";IISSave.del(DK);try{history.replaceState(null,"",location.pathname+location.search)}catch(x){}draw()}
  else if(b.dataset.sheet){var el=document.getElementById("sheet");if(el){var on=el.classList.toggle("on");Array.prototype.forEach.call(app.querySelectorAll("[data-sheet]"),function(x){x.textContent=on?"Hide full data":"View full data"});if(on)el.scrollIntoView()}}
  else if(b.dataset.print)window.print();
  else if(b.dataset.copy){var cm=document.getElementById("cm"),v=shareLink();
   try{navigator.clipboard.writeText(v).then(function(){cm.textContent="Link copied."},function(){cm.textContent="Copy the address from your browser bar."})}catch(x){cm.textContent="Copy the address from your browser bar."}}});
 app.addEventListener("input",function(e){if(e.target.tagName==="INPUT"&&e.target.type==="text"&&!e.target.readOnly){read();saveDraft()}});
 app.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.tagName==="INPUT"&&e.target.type==="text"&&!e.target.readOnly){e.preventDefault();var b=app.querySelector("[data-compare]");b&&b.click()}});
-if(hashIn())run();else if(loadDraft()&&I.parse(st.a)&&I.parse(st.b))run();draw();
+if(hashIn()){if(ready())run()}else if(loadDraft()&&ready())run();draw();
 </script>
 </body>
 </html>

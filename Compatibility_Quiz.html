@@ -213,7 +213,7 @@ body{font-size:10pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 </main>
 <footer class="site-footer"><div class="wrap">&copy; Internal Ink Softworks</div></footer>
 <a class="report-tab" href="feedback.html"><span class="long">Report an issue / Request a change</span><span class="short">Report / Request</span></a>
-<script>window.addEventListener("error",function(e){var a=document.getElementById("app");if(a&&!a.innerHTML)a.innerHTML='<div class="panel"><h2 style="margin-top:0">The quiz could not load</h2><p>Part of this page is out of date or cached. Refresh the page. If it still shows this, all of these files need to be uploaded together: Compatibility_Quiz.html, compatibility-core.js and iis-save.js.</p><p class="stepl">Technical detail: '+String(e.message).replace(/[<>&]/g,"")+"</p></div>"}});</script>
+<script>window.addEventListener("error",function(e){var a=document.getElementById("app");if(a&&!a.innerHTML)a.innerHTML='<div class="panel"><h2 style="margin-top:0">The quiz could not load</h2><p>Part of this page is out of date or cached. Refresh the page. If it still shows this, all of these files need to be uploaded together: Compatibility_Quiz.html, compatibility-core.js and iis-save.js.</p><p class="stepl">Technical detail: '+String(e.message).replace(/[<>&]/g,"")+"</p></div>"});</script>
 <script src="iis-save.js?v=4"></script>
 <script src="compatibility-core.js?v=4"></script>
 <script>
@@ -230,7 +230,8 @@ function firstOpen(){var c=core();for(var k=0;k<c.length;k++)if(!secDone(c[k]))r
 function sideCount(g){var n=0,t=0;g.secs.forEach(function(si){secItems(si).forEach(function(i){t++;if(typeof st.ans[i]==="number")n++})});return[n,t]}
 /* Saved by question fingerprint, not position, so editing or reordering the question bank never scrambles saved answers. */
 function save(){var by={};flat.forEach(function(f,i){var a=st.ans[i];if(a!==undefined&&a!==null)by[IC.keys[i].id]=a});
- IISSave.set(KEY2,JSON.stringify({v:2,saved:Date.now(),mode:st.mode,inc:st.inc,ans:by}))}
+ IISSave.set(KEY2,JSON.stringify({v:2,saved:Date.now(),mode:st.mode,inc:st.inc,ans:by}));
+ IISSave.set("iis-compat-code",code())}
 function load(){var d=null;
  try{d=JSON.parse(IISSave.get(KEY2)||"null")}catch(e){}
  if(d&&d.v===2&&d.ans){st.mode=MODES[d.mode]?d.mode:"P";flat.forEach(function(f,i){var a=d.ans[IC.keys[i].id];if(a!==undefined)st.ans[i]=a});
@@ -244,6 +245,8 @@ if(IISSave.onCode)IISSave.onCode(function(text){var p=IC.parse(text);if(!p)retur
  if(!n)return 0;st.mode=p.mode;
  ["acc","int"].forEach(function(g){if(flat.some(function(f,i){return f.g===g&&p.items[IC.keys[i].id]&&p.items[IC.keys[i].id].v!=="x"}))st.inc[g]=true});
  save();return n});
+/* A Soul Animal code saved on this device rides along to the compare page, so the two results meet there. */
+function soulHash(){var s=IISSave.get("iis-soul-code");return(s&&/^IISA1-[EIx][SNx][TFx][JPx]-(?:[0-9a-f]{6}|x{6})$/i.test(s))?"&sa="+s:""}
 function link(){return location.href.split("#")[0]+"#c="+code()}
 function hashIn(){var m=/[#&]c=([^&]+)/.exec(location.hash);if(m&&IC.parse(decodeURIComponent(m[1])))st.fc=decodeURIComponent(m[1])}
 function go(view,cur){st.view=view;if(cur!==undefined)st.cur=cur;st.msg="";st.scroll=1;draw()}
@@ -294,7 +297,7 @@ function results(){
  incBox("acc","Include my access needs (the last three of the Disability &amp; access section) in my shared code.")+
  incBox("int","Include my intimacy answers (partner side quiz) in my shared code.")+
  '<div class="btns noprint"><button class="btn" data-copy="code">Copy code</button><button class="btn alt" data-copy="link">Copy link</button><button class="btn alt" data-sheet="1">View my data</button><button class="btn alt" data-print="1">Save data sheet as PDF</button></div>'+IISSave.panelHtml({btn:"btn alt"})+'<p class="err" id="cm" role="status"></p></div>'+
- '<div class="panel noprint"><h2 style="margin-top:0">Compare with someone</h2><p>Paste their code or link. The comparison opens on the compare page with your code already filled in.</p><label for="fc">Their code or link</label><input type="text" id="fc" value="'+esc(st.fc||"")+'" placeholder="IIS2-P-…"><p class="err" role="alert">'+esc(st.msg)+'</p><div class="btns"><button class="btn" data-compare="1">Compare</button><a class="btn alt" href="Compatibility_Compare.html#a='+pc+'">Open the compare page</a></div></div>';
+ '<div class="panel noprint"><h2 style="margin-top:0">Compare with someone</h2><p>Paste their code or link. The comparison opens on the compare page with your code already filled in. If you have taken the <a href="Soul_Animal_Quiz.html">Soul Animal Quiz</a> on this device, that result comes along too.</p><label for="fc">Their code or link</label><input type="text" id="fc" value="'+esc(st.fc||"")+'" placeholder="IIS2-P-…"><p class="err" role="alert">'+esc(st.msg)+'</p><div class="btns"><button class="btn" data-compare="1">Compare</button><a class="btn alt" href="Compatibility_Compare.html#a='+pc+soulHash()+'">Open the compare page</a></div></div>';
  h+=sheet();return h+'<div class="nav noprint">'+(sides().length?'<button class="btn alt" data-go="hub">Side quizzes</button>':'')+'<button class="btn alt" data-go="sec" data-cur="'+core()[0]+'">Edit my answers</button><button class="btn alt" data-reset="1">Start over</button></div>'}
 
 /* "View my data": everything I answered, with what each answer means. Private answers follow the include boxes. */
@@ -336,7 +339,7 @@ app.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)
  else if(b.dataset.copy){var v=b.dataset.copy==="code"?code():link(),cm=document.getElementById("cm");
   try{navigator.clipboard.writeText(v).then(function(){cm.textContent="Copied."},function(){cm.textContent="Select the code above and copy it."})}catch(x){cm.textContent="Select the code above and copy it."}}
  else if(b.dataset.compare){var raw=document.getElementById("fc").value.trim(),m=/IIS[12]-[PFRM]-[0-9a-fx]+/i.exec(raw.replace(/^.*[#&]c=/,""));
-  if(m&&IC.parse(m[0])){location.href="Compatibility_Compare.html#a="+encodeURIComponent(code())+"&b="+encodeURIComponent(m[0])}
+  if(m&&IC.parse(m[0])){location.href="Compatibility_Compare.html#a="+encodeURIComponent(code())+"&b="+encodeURIComponent(m[0])+soulHash()}
   else{st.fc=raw;st.msg="That does not look like a valid code. It should start with IIS2- (or IIS1-) followed by a mode letter.";draw()}}});
 load();hashIn();draw();
 </script>
