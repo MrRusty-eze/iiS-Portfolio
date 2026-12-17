@@ -282,7 +282,7 @@ function section(si){
  secItems(si).forEach(function(i){var f=flat[i],v=st.ans[i],opts="";
   sc.forEach(function(l,j){opts+='<label class="opt"><input type="radio" name="q'+i+'" value="'+j+'"'+(v===j?" checked":"")+'><span>'+esc(l)+'</span></label>'});
   if(f.opt)opts+='<label class="opt skip"><input type="radio" name="q'+i+'" value="x"'+(v==="x"?" checked":"")+'><span>Skip</span></label>';
-  h+='<fieldset class="q"><legend>'+(f.t==="t"?"Which sounds more like you?":P(f.q))+'</legend>'+(f.t==="t"?'<p class="ab"><b>A</b> '+P(f.q[0])+'<br><b>B</b> '+P(f.q[1])+'</p>':'')+'<div class="opts">'+opts+'</div></fieldset>'});
+  h+='<fieldset class="q"><legend>'+(f.t==="t"?(f.q[2]?P(f.q[2]):"Which sounds more like you?"):P(f.q))+'</legend>'+(f.t==="t"?'<p class="ab"><b>A</b> '+P(f.q[0])+'<br><b>B</b> '+P(f.q[1])+'</p>':'')+'<div class="opts">'+opts+'</div></fieldset>'});
  var top=isSide?'<p class="stepl">Partner side quiz: '+esc(s.side)+'</p>':'<p class="stepl">Section '+(k+1)+' of '+c.length+'</p><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pct+'"><i style="width:'+pct+'%"></i></div>',
  nx=after(si),lastLbl=isSide?(nx[0]==="hub"?"Finish this quiz":"Next"):(nx[0]==="res"?"See my results":nx[0]==="hub"?"On to side quizzes":"Next");
  return'<div class="panel">'+top+'<h2>'+esc(s.n)+'</h2><p class="lead" style="font-size:1rem">'+P(s.d)+'</p>'+
@@ -314,7 +314,7 @@ function sheet(){
   secItems(si).forEach(function(i){var f=flat[i],v=st.ans[i],has=typeof v==="number";
    if(f.opt&&!IC.shared(f,st.inc)){if(has)hidden++;return}
    tot++;shown++;if(has){done++;if(f.t==="s"){cnt[v]++;if(v===0)needs.push(f);if(v===4)hard.push(f)}else cnt[v]++}
-   rows+='<tr><td class="n">'+shown+'</td><td>'+(f.t==="t"?'<b>A</b> '+P(f.q[0])+'<br><b>B</b> '+P(f.q[1]):P(f.q))+'</td><td>'+chip(f,v)+'</td><td class="why">'+mean(f,v)+'</td></tr>'});
+   rows+='<tr><td class="n">'+shown+'</td><td>'+(f.t==="t"?(f.q[2]?'<i>'+P(f.q[2])+'</i><br>':'')+'<b>A</b> '+P(f.q[0])+'<br><b>B</b> '+P(f.q[1]):P(f.q))+'</td><td>'+chip(f,v)+'</td><td class="why">'+mean(f,v)+'</td></tr>'});
   if(!shown)return;
   sec+='<h3>'+esc(s.n)+(s.side?' <span class="ans a2">Side quiz</span>':'')+'</h3><p class="sd">'+P(s.d)+'</p><div class="tw"><table class="dt"><thead><tr><th>#</th><th>Question</th><th>My answer</th><th>What it means</th></tr></thead><tbody>'+rows+'</tbody></table></div>'});
  var lst=function(a){return a.length?'<ul class="lst">'+a.map(function(f){return'<li>'+(f.t==="t"?P(f.q[0])+" / "+P(f.q[1]):P(f.q))+'</li>'}).join("")+'</ul>':'<p class="sd">None.</p>'};

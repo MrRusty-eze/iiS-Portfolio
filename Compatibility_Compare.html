@@ -279,7 +279,7 @@ function convCode(w){var R=st.res,ans=flat.map(function(f,i){var c=R.cells[w][i]
 
 function chips(o){return ORDER.map(function(k){return o[k]?'<span class="chip '+k+'">'+o[k]+" "+KIND[k]+'</span>':""}).join("")}
 function who(w){return esc(nameOf(w))}
-function rowHtml(r,mode){var f=r.f,t=f.t==="t"?"A: "+esc(fillP(f.q[0],mode))+" / B: "+esc(fillP(f.q[1],mode)):esc(fillP(f.q,mode)),sm;
+function rowHtml(r,mode){var f=r.f,t=f.t==="t"?(f.q[2]?esc(fillP(f.q[2],mode))+" ":"")+"A: "+esc(fillP(f.q[0],mode))+" / B: "+esc(fillP(f.q[1],mode)):esc(fillP(f.q,mode)),sm;
  if(r.k==="sk"){var why=[];
   [["a",r.ca],["b",r.cb]].forEach(function(x){if(x[1].s==="gap")why.push(who(x[0])+"'s version did not ask this");else if(x[1].s==="skip")why.push(who(x[0])+" skipped it")});
   sm="Not compared: "+why.join("; ")}
@@ -315,7 +315,7 @@ function gapsPanel(){var R=st.res,any=R.cnt.a.gaps.length||R.cnt.b.gaps.length;i
  ["a","b"].forEach(function(w){var g=R.cnt[w].gaps;if(!g.length)return;
   h+='<h3>'+who(w)+'\'s answers ('+g.length+')</h3>';
   g.forEach(function(i){var f=flat[i],n=I.scale(f),opts=n.map(function(l,k){return'<label class="opt"><input type="radio" name="g_'+w+'_'+i+'" value="'+k+'"><span>'+esc(l)+'</span></label>'}).join("");
-   h+='<fieldset class="q"><legend>'+(f.t==="t"?"Which sounds more like "+who(w)+"?":esc(fillP(f.q,R.mode)))+'</legend>'+(f.t==="t"?'<p class="ab"><b>A</b> '+esc(fillP(f.q[0],R.mode))+'<br><b>B</b> '+esc(fillP(f.q[1],R.mode))+'</p>':'')+'<div class="opts">'+opts+'</div></fieldset>'})});
+   h+='<fieldset class="q"><legend>'+(f.t==="t"?(f.q[2]?esc(fillP(f.q[2],R.mode))+" ("+who(w)+")":"Which sounds more like "+who(w)+"?"):esc(fillP(f.q,R.mode)))+'</legend>'+(f.t==="t"?'<p class="ab"><b>A</b> '+esc(fillP(f.q[0],R.mode))+'<br><b>B</b> '+esc(fillP(f.q[1],R.mode))+'</p>':'')+'<div class="opts">'+opts+'</div></fieldset>'})});
  return h+'<div class="btns"><button class="btn" data-fill="1">Add these answers</button></div></div>'}
 
 
@@ -327,7 +327,7 @@ function sheetHtml(){
  var R=st.res,mode=R.mode,A=who("a"),B=who("b"),T=R.T,done=T.al+T.co+T.ne+T.fr+T.db,sec="";
  S.forEach(function(s,si){var d=R.by[si];if(!d.rows.length)return;var n=0;
   var rows=d.rows.map(function(r){var f=r.f;n++;
-   var q=f.t==="t"?"<b>A</b> "+esc(fillP(f.q[0],mode))+"<br><b>B</b> "+esc(fillP(f.q[1],mode)):esc(fillP(f.q,mode));
+   var q=f.t==="t"?(f.q[2]?"<i>"+esc(fillP(f.q[2],mode))+"</i><br>":"")+"<b>A</b> "+esc(fillP(f.q[0],mode))+"<br><b>B</b> "+esc(fillP(f.q[1],mode)):esc(fillP(f.q,mode));
    if(r.k==="sk"){var why=[];[["a",r.ca],["b",r.cb]].forEach(function(x){if(x[1].s==="gap")why.push(who(x[0])+" was not asked this");else if(x[1].s==="skip")why.push(who(x[0])+" skipped it")});
     return'<tr><td class="n">'+n+'</td><td>'+q+'</td><td><span class="ans a-sk">'+(r.ca.s==="v"?esc(I.label(f,I.toOur(r.ca.c,r.i))):"Skipped")+'</span></td><td><span class="ans a-sk">'+(r.cb.s==="v"?esc(I.label(f,I.toOur(r.cb.c,r.i))):"Skipped")+'</span></td><td><span class="tag sk">Not compared</span></td><td class="why">'+esc(why.join("; "))+'.</td></tr>'}
    var va=I.toOur(r.ca.c,r.i),vb=I.toOur(r.cb.c,r.i);
