@@ -23,8 +23,8 @@ header{padding:28px 0 8px}
 .back:hover{opacity:1;text-decoration:underline}
 h1{font:700 clamp(2rem,6vw,3.2rem)/1.05 var(--display);margin:18px 0 10px}
 .lede{max-width:52ch;opacity:.88;margin:0 0 22px}
-.who{display:flex;gap:8px;margin:0 0 16px}
-.who button{flex:1;padding:14px 10px;border:2px solid var(--opal);background:transparent;color:var(--paper);font:600 1rem var(--body);border-radius:10px;cursor:pointer}
+.who{display:flex;gap:8px;margin:0 0 16px;flex-wrap:wrap}
+.who button{flex:1 1 130px;padding:14px 10px;border:2px solid var(--opal);background:transparent;color:var(--paper);font:600 1rem var(--body);border-radius:10px;cursor:pointer}
 .who button[aria-pressed="true"]{background:var(--fae);border-color:var(--fae);color:#fff}
 .who button:focus-visible,.tools button:focus-visible,textarea:focus-visible,input:focus-visible,.chapnav a:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .namebar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
@@ -38,6 +38,19 @@ h1{font:700 clamp(2rem,6vw,3.2rem)/1.05 var(--display);margin:18px 0 10px}
 .tools button:hover{background:var(--opal)}
 .tools .danger:hover{background:var(--blood);border-color:var(--blood)}
 .note{font-size:.88rem;opacity:.7;margin:6px 0 0}
+.copybar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px}
+.copybar label{font-weight:600}
+.copybar select{flex:1;min-width:170px;padding:10px 12px;border-radius:8px;border:2px solid var(--opal);background:var(--paper);color:var(--ink);font:1rem var(--body)}
+.copybar button,.copyform button{padding:10px 14px;border-radius:8px;border:2px solid var(--opal);background:transparent;color:var(--paper);font:600 .95rem var(--body);cursor:pointer}
+.copybar button:hover,.copyform button:hover{background:var(--opal)}
+.copybar button:focus-visible,.copyform button:focus-visible,.copybar select:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.copyform{margin:0 0 12px;padding:14px;border:2px dashed var(--opal);border-radius:10px}
+.copyform[hidden]{display:none}
+.copyform label{display:block;font-weight:600;margin-bottom:6px}
+.copyform input{width:100%;padding:10px 12px;border-radius:8px;border:2px solid var(--opal);background:var(--paper);color:var(--ink);font:1rem var(--body);margin-bottom:10px}
+.copyform .row{display:flex;gap:8px;flex-wrap:wrap}
+.mehint{margin:-2px 0 8px;font-size:.88rem;color:var(--blood)}
+[hidden]{display:none!important}
 .chapnav{position:sticky;top:0;z-index:5;background:var(--night);border-bottom:1px solid rgba(255,255,255,.12);padding:10px 0;margin-top:18px}
 .chapnav .wrap{display:flex;gap:8px;overflow-x:auto;scrollbar-width:thin}
 .chapnav a{white-space:nowrap;padding:6px 12px;border-radius:99px;background:rgba(104,80,173,.35);text-decoration:none;font-size:.9rem}
@@ -55,7 +68,7 @@ section.chapter .intro{margin:0 0 14px;opacity:.8}
 footer{padding:0 0 50px;opacity:.7;font-size:.88rem}
 @media print{
   body{background:#fff;color:#000;font-size:12pt}
-  header .back,.who,.tools,.note,.chapnav,.progress,footer,.namebar label{display:none}
+  header .back,.who,.copybar,.copyform,.mehint,.tools,.note,.chapnav,.progress,footer,.namebar label{display:none}
   .namebar input{border:0;background:none;font:700 20pt var(--display);color:#000;padding:0}
   h1{color:#000}.lede{display:none}
   section.chapter h2{color:#6B0733}
@@ -72,20 +85,34 @@ footer{padding:0 0 50px;opacity:.7;font-size:.88rem}
   <div class="wrap">
     <a class="back" href="questionnaires.html">← Back to questionnaires</a> &nbsp;·&nbsp; <a class="back" href="index.html">Home</a>
     <h1>I want to hear your story</h1>
-    <p class="lede">A free guided journal. Pick Mom or Dad, answer whatever you like in any order, and skip anything you don't want to answer. Everything saves on your own device as you type.</p>
+    <p class="lede">A free guided journal. Pick Mom, Dad, Grandma or Grandpa, answer whatever you like in any order, and skip anything you don't want to answer. Everything saves on your own device as you type.</p>
     <div class="who" role="group" aria-label="Whose story is this?">
       <button id="btnMom" aria-pressed="true">Mom's story</button>
       <button id="btnDad" aria-pressed="false">Dad's story</button>
+      <button id="btnGma" aria-pressed="false">Grandma's story</button>
+      <button id="btnGpa" aria-pressed="false">Grandpa's story</button>
     </div>
     <div class="namebar">
       <label for="who-name" id="nameLabel">Whose story is this?</label>
       <input id="who-name" type="text" placeholder="Name (optional)" autocomplete="off">
+    </div>
+    <div class="copybar">
+      <label for="slotSel">Journal</label>
+      <select id="slotSel"></select>
+      <button id="copyBtn" type="button">Use these answers for another child or grandchild</button>
+    </div>
+    <div class="copyform" id="copyForm" hidden>
+      <label for="copyName">Name of the other child or grandchild</label>
+      <input id="copyName" type="text" maxlength="40" placeholder="Name" autocomplete="off">
+      <div class="row"><button id="copyGo" type="button">Make the copy</button><button id="copyCancel" type="button">Cancel</button></div>
+      <p class="note">This starts a new journal with every answer filled in so far. Change anything you like in it. The original stays exactly as it is.</p>
     </div>
     <div class="progress"><span id="count">0 of 0 answered</span><div class="bar"><i id="fill"></i></div></div>
     <div class="tools">
       <button id="dlTxt">Download as text</button>
       <button id="print">Print or save as PDF</button>
       <button id="clear" class="danger">Clear this journal</button>
+      <button id="delCopy" class="danger" hidden>Delete this copy</button>
     </div>
     <p class="note">Your answers stay on this device and save as you type. Download a copy if you want to keep it safe or share it.</p>
     <div id="iis-backup"></div>
@@ -126,7 +153,7 @@ footer{padding:0 0 50px;opacity:.7;font-size:.88rem}
     ]},
     {t:"Love and family",i:"The people who became your people.",q:[
       "Tell me about your first crush or first date.",
-      {m:"How did you and Dad meet? What did you first think of him?",d:"How did you and Mom meet? What did you first think of her?"},
+      {m:"How did you and Dad meet? What did you first think of him?",d:"How did you and Mom meet? What did you first think of her?",gm:"How did you and Grandpa meet? What did you first think of him?",gd:"How did you and Grandma meet? What did you first think of her?"},
       "When did you know it was serious?",
       "What do you remember about the day you got married or committed to each other?",
       "What was it like when you found out you were going to be a parent?",
@@ -163,24 +190,39 @@ footer{padding:0 0 50px;opacity:.7;font-size:.88rem}
       "What are you most grateful for right now?",
       "What would you say to me about the life ahead of me?",
       "Is there anything you have always wanted to tell me but haven't yet?"
+    ]},
+    {t:"Being a grandparent",g:true,i:"For Grandma and Grandpa only. This chapter comes last so earlier answers keep their place.",q:[
+      "What was it like when you found out you were going to be a grandparent?",
+      "What do you remember about the first time you held me?",
+      "What do you most love doing with your grandchildren?",
+      "What do you hope your grandchildren know about where the family comes from?",
+      "Which family stories or traditions do you most want passed down?",
+      "What is something you would like to teach me?"
     ]}
   ];
+  var LABEL={mom:"Mom",dad:"Dad",grandma:"Grandma",grandpa:"Grandpa"};
+  // Questions that mention the child who first asked them ("the day I was born"). In a copy they get a gentle reminder to check.
+  var ME={"3-5":1,"3-6":1,"7-5":1,"7-6":1,"8-1":1};
 
-  var role="mom";
+  var role="mom",slot="mom";
   function get(k){return IISSave.get(k)}
   function set(k,v){IISSave.set(k,v)}
   function del(k){IISSave.del(k)}
-  function key(id){return"story:"+role+":"+id}
+  function isG(){return role==="grandma"||role==="grandpa"}
+  function key(id){return"story:"+slot+":"+id}
+  function copiesOf(r){try{var a=JSON.parse(get("story:copies:"+r)||"[]");return Array.isArray(a)?a:[]}catch(e){return[]}}
+  function copyLabel(){var n=slot.split("+")[1],c=copiesOf(role).filter(function(x){return String(x.n)===n})[0];return c?c.label:""}
   var journal=document.getElementById("journal"), nav=document.getElementById("chapnav");
   var nameIn=document.getElementById("who-name"), nameLabel=document.getElementById("nameLabel");
   var allTAs=[];
 
-  function qText(q){return typeof q==="string"?q:(role==="mom"?q.m:q.d)}
+  function qText(q){if(typeof q==="string")return q;if(role==="grandma")return q.gm||q.m;if(role==="grandpa")return q.gd||q.d;return role==="mom"?q.m:q.d}
   function grow(t){t.style.height="auto";t.style.height=Math.max(112,t.scrollHeight)+"px"}
 
   function build(){
     journal.innerHTML="";nav.innerHTML="";allTAs=[];
     CHAPTERS.forEach(function(c,ci){
+      if(c.g&&!isG())return;
       var s=document.createElement("section");s.className="chapter";s.id="ch"+ci;
       var h=document.createElement("h2");h.textContent=c.t;s.appendChild(h);
       var p=document.createElement("p");p.className="intro";p.textContent=c.i;s.appendChild(p);
@@ -190,14 +232,16 @@ footer{padding:0 0 50px;opacity:.7;font-size:.88rem}
         var t=document.createElement("textarea");t.id="t"+id;t.rows=3;
         t.value=get(key(id))||"";
         t.addEventListener("input",function(){set(key(id),t.value);grow(t);refresh()});
-        d.appendChild(l);d.appendChild(t);s.appendChild(d);
+        d.appendChild(l);
+        if(slot!==role&&ME[id]){var mh=document.createElement("p");mh.className="mehint";mh.textContent="This one mentions the first child. Check that it fits "+(copyLabel()||"this child")+".";d.appendChild(mh)}
+        d.appendChild(t);s.appendChild(d);
         allTAs.push({el:t,box:d,label:l,chapter:c.t});
       });
       journal.appendChild(s);
       var a=document.createElement("a");a.href="#ch"+ci;a.textContent=c.t;nav.appendChild(a);
     });
-    nameIn.value=get("story:"+role+":name")||"";
-    nameLabel.textContent=role==="mom"?"Mom's name":"Dad's name";
+    nameIn.value=get("story:"+slot+":name")||"";
+    nameLabel.textContent=LABEL[role]+"'s name";
     allTAs.forEach(function(x){grow(x.el)});
     refresh();
   }
@@ -214,18 +258,54 @@ footer{padding:0 0 50px;opacity:.7;font-size:.88rem}
     document.getElementById("fill").style.width=(allTAs.length?n/allTAs.length*100:0)+"%";
   }
 
-  function setRole(r){
-    role=r;set("story:lastrole",r);
-    document.getElementById("btnMom").setAttribute("aria-pressed",r==="mom");
-    document.getElementById("btnDad").setAttribute("aria-pressed",r==="dad");
-    build();
+  var BTN={mom:"btnMom",dad:"btnDad",grandma:"btnGma",grandpa:"btnGpa"};
+  function fillSelect(){
+    var sel=document.getElementById("slotSel");sel.innerHTML="";
+    var o=document.createElement("option");o.value=role;o.textContent="Original journal";sel.appendChild(o);
+    copiesOf(role).forEach(function(c){var x=document.createElement("option");x.value=role+"+"+c.n;x.textContent="Copy for "+c.label;sel.appendChild(x)});
+    sel.value=slot;
+    document.getElementById("delCopy").hidden=(slot===role);
   }
-  document.getElementById("btnMom").onclick=function(){setRole("mom")};
-  document.getElementById("btnDad").onclick=function(){setRole("dad")};
-  nameIn.addEventListener("input",function(){set("story:"+role+":name",nameIn.value)});
+  function setRole(r,s){
+    role=r;slot=s||r;set("story:lastrole",r);set("story:lastslot",slot);
+    Object.keys(BTN).forEach(function(k){document.getElementById(BTN[k]).setAttribute("aria-pressed",k===r)});
+    document.getElementById("copyForm").hidden=true;
+    fillSelect();build();
+  }
+  Object.keys(BTN).forEach(function(k){document.getElementById(BTN[k]).onclick=function(){setRole(k)}});
+  document.getElementById("slotSel").onchange=function(){setRole(role,this.value)};
+  nameIn.addEventListener("input",function(){set("story:"+slot+":name",nameIn.value)});
+
+  // Use every answer so far as the starting point for another child or grandchild.
+  document.getElementById("copyBtn").onclick=function(){
+    var f=document.getElementById("copyForm");f.hidden=false;document.getElementById("copyName").focus();
+  };
+  document.getElementById("copyCancel").onclick=function(){document.getElementById("copyForm").hidden=true};
+  document.getElementById("copyGo").onclick=function(){
+    var inp=document.getElementById("copyName"),label=inp.value.trim();
+    if(!label){inp.focus();return}
+    var arr=copiesOf(role),n=arr.reduce(function(m,c){return Math.max(m,c.n)},1)+1,ns=role+"+"+n;
+    CHAPTERS.forEach(function(c,ci){c.q.forEach(function(q,qi){var v=get(key(ci+"-"+qi));if(v)set("story:"+ns+":"+ci+"-"+qi,v)})});
+    var nm=get("story:"+slot+":name");if(nm)set("story:"+ns+":name",nm);
+    arr.push({n:n,label:label});set("story:copies:"+role,JSON.stringify(arr));
+    inp.value="";setRole(role,ns);window.scrollTo(0,0);
+  };
+  document.getElementById("delCopy").onclick=function(){
+    var b=this;
+    if(b.dataset.armed!=="1"){
+      b.dataset.armed="1";b.textContent="Tap again to delete this copy";
+      setTimeout(function(){b.dataset.armed="";b.textContent="Delete this copy"},4000);return;
+    }
+    var n=slot.split("+")[1];
+    CHAPTERS.forEach(function(c,ci){c.q.forEach(function(q,qi){del(key(ci+"-"+qi))})});
+    del("story:"+slot+":name");
+    set("story:copies:"+role,JSON.stringify(copiesOf(role).filter(function(c){return String(c.n)!==n})));
+    b.dataset.armed="";b.textContent="Delete this copy";
+    setRole(role);
+  };
 
   document.getElementById("dlTxt").onclick=function(){
-    var who=nameIn.value.trim()||(role==="mom"?"Mom":"Dad");
+    var who=nameIn.value.trim()||LABEL[role];if(slot!==role&&copyLabel())who+=" (for "+copyLabel()+")";
     var out="The story of "+who+"\n"+new Array(("The story of "+who).length+1).join("=")+"\n\n";
     var last="";
     allTAs.forEach(function(x){
@@ -252,12 +332,15 @@ footer{padding:0 0 50px;opacity:.7;font-size:.88rem}
     }
     allTAs.forEach(function(x,i){});
     CHAPTERS.forEach(function(c,ci){c.q.forEach(function(q,qi){del(key(ci+"-"+qi))})});
-    del("story:"+role+":name");
+    del("story:"+slot+":name");
     b.dataset.armed="";b.textContent="Clear this journal";
     build();
   };
   document.getElementById("iis-backup").innerHTML=IISSave.panelHtml({});
-  setRole(get("story:lastrole")==="dad"?"dad":"mom");
+  var lr=get("story:lastrole"),ls=get("story:lastslot");
+  if(!LABEL[lr])lr="mom";
+  if(!(ls&&ls.split("+")[0]===lr&&(ls===lr||copiesOf(lr).some(function(c){return lr+"+"+c.n===ls}))))ls=lr;
+  setRole(lr,ls);
 })();
 </script>
 <a class="report-tab" href="feedback.html"><span class="long">Report an issue / Request a change</span><span class="short">Report / Request</span></a>
