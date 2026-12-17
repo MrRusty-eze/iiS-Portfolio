@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="en" style="background-color:#2A1E30">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Legacy Planner | Internal Ink Softworks</title>
+<meta name="description" content="Three free planning tools: an After-Death Will worksheet, a Living Will and DNR wishes worksheet, and Letters to leave behind. Saved on your device, and every one can be saved as a .txt file and opened again later.">
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Fraunces:wght@500;700&family=Montserrat:wght@400;600;700&family=Unbounded:wght@500;600&display=swap" rel="stylesheet">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#2D1036">
+<style>
+/* Internal Ink Softworks - shared theme. Palette: Honeycomb, Lotus, Dusk Blue, Japanese Indigo, Bleached Cedar. */
+:root{
+--cedar:#302337; --thorn:#2D1036; --indigo:#2A4241; --dusk:#206289; --honey:#DD9B51; --lotus:#BF6475;
+--opal:#6850AD; --fae:#D97352; --sage:#6DA37F; --turq:#90BBB3; --peach:#F5BCA4;
+--cream:#F1E2C6; --muted:#CDB9A7; --ink:#1F1226; --deep:#1B1220; --line:rgba(241,226,198,.18);
+--accent:var(--honey);
+--radius:28px;
+--display:"Chelsea Market","Trebuchet MS","Segoe UI",system-ui,sans-serif;
+--body:"Montserrat","Segoe UI",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+html{color-scheme:dark;scroll-behavior:smooth;background:#2A1E30}
+body{
+margin:0;min-height:100vh;color:var(--cream);font-family:var(--body);font-size:17px;line-height:1.65;
+background:
+radial-gradient(900px 520px at 88% -4%, rgba(32,98,137,.38), transparent 70%),
+radial-gradient(760px 520px at -6% 104%, rgba(191,100,117,.26), transparent 70%),
+linear-gradient(180deg,var(--thorn) 0%, var(--cedar) 48%, #251B2C 100%);
+}
+::selection{background:var(--honey);color:var(--ink)}
+a{color:var(--accent);text-underline-offset:3px}
+a:hover{color:var(--peach)}
+img,video{max-width:100%}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px}
+/* accents per page */
+.a-honey{--accent:var(--honey)} .a-lotus{--accent:#D98A99} .a-dusk{--accent:#6DB0D6}
+.a-opal{--accent:#A593E6} .a-sage{--accent:var(--sage)} .a-fae{--accent:var(--fae)} .a-turq{--accent:var(--turq)}
+/* header */
+.site-header{position:sticky;top:0;z-index:20;background:rgba(45,16,54,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.site-header .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 18px;padding-top:10px;padding-bottom:10px}
+.brand{font-family:var(--display);font-size:1.15rem;color:var(--honey);text-decoration:none}
+.site-nav{display:flex;flex-wrap:wrap;gap:4px 6px;list-style:none;margin:0;padding:0}
+.site-nav a{display:block;padding:6px 12px;border-radius:999px;color:var(--cream);text-decoration:none;font-size:.92rem;font-weight:600}
+.site-nav a:hover,.site-nav a[aria-current]{background:rgba(221,155,81,.2);color:var(--honey)}
+/* headings */
+h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.15;margin:0 0 .5em}
+h1{font-size:clamp(2.1rem,7vw,3.4rem);color:var(--honey);text-shadow:3px 3px 0 rgba(0,0,0,.28)}
+h2{font-size:clamp(1.5rem,4.6vw,2rem);color:var(--accent);margin-top:2.2em}
+h2::after{content:"";display:block;height:3px;width:64px;margin-top:.35em;border-radius:3px;background:var(--lotus)}
+h3{font-size:1.25rem;color:var(--honey)}
+.lead{font-size:1.15rem;color:var(--muted);max-width:44rem}
+hr{border:0;height:1px;background:var(--line);margin:1.6em 0}
+/* buttons */
+.btn,.get-it a{display:inline-block;padding:12px 22px;border-radius:999px;background:var(--honey);color:var(--ink);
+font-weight:700;text-decoration:none;box-shadow:0 5px 0 #9A6830;transition:transform .12s,box-shadow .12s}
+.btn:hover,.get-it a:hover{transform:translateY(2px);box-shadow:0 3px 0 #9A6830;color:var(--ink);background:#E8A964}
+.btn.alt{background:var(--lotus);box-shadow:0 5px 0 #7E3F4D}
+.btn.alt:hover{background:#CC7383;box-shadow:0 3px 0 #7E3F4D}
+.btns{display:flex;flex-wrap:wrap;gap:14px;margin-top:1.4rem}
+.get-it{margin:1.2rem 0 0}
+/* hero */
+.hero{padding:56px 0 24px}
+.hero .wrap{display:grid;gap:28px;align-items:center}
+@media(min-width:760px){.hero .wrap{grid-template-columns:1.25fr .75fr}}
+.hero h1{word-break:break-word}
+.logo-frame{background:var(--indigo);border-radius:34px;padding:16px;box-shadow:0 10px 0 rgba(0,0,0,.25),0 0 0 2px rgba(221,155,81,.28);justify-self:center;max-width:300px}
+.logo-frame img{display:block;width:100%;height:auto;border-radius:22px}
+/* sections and cards */
+section{padding:6px 0 18px}
+.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
+.card{position:relative;display:block;border-radius:var(--radius);padding:22px 24px;text-decoration:none;
+box-shadow:0 8px 0 rgba(0,0,0,.28);transition:transform .15s,box-shadow .15s;background:var(--indigo);color:var(--cream)}
+.card:hover{transform:translateY(-3px);box-shadow:0 11px 0 rgba(0,0,0,.28)}
+.card h3{margin:0 0 .3em;font-size:1.45rem}
+.card p{margin:.2em 0 0}
+.card .go{display:block;margin-top:.9em;font-weight:700}
+.grid>.card:nth-child(5n+1){background:var(--honey);color:var(--ink)} .grid>.card:nth-child(5n+1) h3{color:var(--cedar)}
+.grid>.card:nth-child(5n+2){background:var(--lotus);color:var(--ink)} .grid>.card:nth-child(5n+2) h3{color:#2A1530}
+.grid>.card:nth-child(5n+3){background:var(--dusk);color:var(--cream)} .grid>.card:nth-child(5n+3) h3{color:#F6C27F}
+.grid>.card:nth-child(5n+4){background:var(--indigo);color:var(--cream)} .grid>.card:nth-child(5n+4) h3{color:var(--honey)}
+.grid>.card:nth-child(5n+5){background:#40304B;color:var(--cream)} .grid>.card:nth-child(5n+5) h3{color:#7FB8DE}
+.card .go{color:inherit}
+/* mod list cards with icons */
+.mod{display:flex;gap:18px;align-items:center}
+.mod img.ico{flex:0 0 auto;width:84px;height:84px;border-radius:20px;object-fit:cover;background:var(--deep);box-shadow:0 0 0 3px rgba(0,0,0,.25)}
+.mod .body{min-width:0}
+.badge{display:inline-block;margin-bottom:.35em;padding:2px 11px;border-radius:999px;font-size:.74rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:var(--ink);color:var(--honey)}
+/* mod page */
+.crumbs{padding:22px 0 0}
+.crumbs a{font-weight:700;text-decoration:none}
+.mod-head{display:flex;gap:20px;align-items:center;margin:18px 0 10px}
+.mod-head img{width:104px;height:104px;border-radius:24px;object-fit:cover;background:var(--deep);box-shadow:0 8px 0 rgba(0,0,0,.28),0 0 0 3px var(--accent)}
+.mod-head h1{margin:0;color:var(--accent)}
+.notice{display:inline-block;margin:.2em 0 .4em;padding:6px 14px;border-radius:14px;background:rgba(191,100,117,.22);border:1px solid rgba(191,100,117,.5);color:var(--cream)}
+.notice strong{color:var(--peach)}
+ul.feat{list-style:none;padding:0;margin:0 0 1em}
+ul.feat li{position:relative;padding:8px 0 8px 30px;border-bottom:1px dashed var(--line)}
+ul.feat li::before{content:"";position:absolute;left:4px;top:1.05em;width:12px;height:12px;border-radius:4px;background:var(--accent);transform:rotate(45deg)}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em;padding:2px 7px;border-radius:8px;background:var(--deep);color:var(--peach)}
+.ver{color:var(--muted)}
+/* gallery */
+.gallery{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}
+.tile{margin:0;background:var(--deep);border-radius:22px;overflow:hidden;box-shadow:0 8px 0 rgba(0,0,0,.28)}
+.tile img,.tile video{display:block;width:100%;height:auto;max-height:420px;object-fit:contain;background:var(--deep)}
+.tile img{cursor:zoom-in}
+.tile video{aspect-ratio:16/9;object-fit:contain}
+.tile figcaption{padding:12px 16px 16px;color:var(--muted);font-size:.93rem;line-height:1.45}
+.tile figcaption .d{opacity:.7;white-space:nowrap}
+.empty{padding:18px 22px;border-radius:20px;background:rgba(27,18,32,.7);color:var(--muted);border:1px dashed var(--line)}
+.lightbox{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(27,18,32,.95);padding:16px;cursor:zoom-out}
+.lightbox.on{display:flex}
+.lightbox img{max-width:100%;max-height:100%;border-radius:14px}
+/* page footer nav */
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:2.6em 0 0;padding-top:1.2em;border-top:1px solid var(--line)}
+.pager a{font-weight:700}
+.back{display:inline-block;margin-top:1.4em;font-weight:700}
+.soon{margin:30px 0 10px;padding:26px 28px;border-radius:var(--radius);background:var(--indigo);box-shadow:0 8px 0 rgba(0,0,0,.28)}
+.soon h3{color:var(--honey)}
+footer.site-footer{margin-top:56px;padding:26px 0 40px;text-align:center;color:var(--muted);font-size:.9rem;border-top:1px solid var(--line);background:rgba(27,18,32,.45)}
+/* fonts: Caprasimo = headings, Fraunces = subheadings, Montserrat = body, Unbounded = buttons and accents */
+:root{--display:"Caprasimo","Trebuchet MS","Segoe UI",system-ui,sans-serif;--sub:"Fraunces",Georgia,"Times New Roman",serif;--accent-font:"Unbounded","Montserrat","Segoe UI",system-ui,sans-serif}
+h3{font-family:var(--sub);font-weight:700}
+.btn,.get-it a,.badge,.lb-btn{font-family:var(--accent-font)}
+.btn,.get-it a{font-size:.85rem;font-weight:600}
+.badge{font-size:.68rem;font-weight:600}
+.lb-btn{font-size:.72rem;font-weight:600}
+.lb-btn small{font-family:var(--body);font-size:.78rem}
+@media(max-width:380px){.lb-btn{font-size:.66rem;padding:6px 10px}}
+
+
+/* Legacy Planner */
+[hidden]{display:none!important}
+.panel{background:var(--indigo);border-radius:var(--radius);padding:24px;box-shadow:0 8px 0 rgba(0,0,0,.28);margin:18px 0}
+.panel h2{margin-top:0}
+.note{padding:10px 14px;border-radius:14px;background:rgba(144,187,179,.15);border:1px solid rgba(144,187,179,.4);font-size:.93rem;margin:0}
+.stepl{font-size:.85rem;color:var(--muted);margin:0}
+button.btn,label.btn{line-height:1.3}
+button.btn{border:0;cursor:pointer;font-family:var(--accent-font)}
+button.btn:disabled{opacity:.45;cursor:not-allowed}
+button.btn:focus-visible,.tab:focus-visible,.chip:focus-visible,summary:focus-visible,.fld input:focus-visible,.fld select:focus-visible,.fld textarea:focus-visible{outline:3px solid var(--peach);outline-offset:3px}
+.btn.sm{padding:8px 16px;font-size:.72rem;box-shadow:0 3px 0 #9A6830}
+.btn.sm.alt{box-shadow:0 3px 0 #7E3F4D}
+label.btn input{display:none}
+.tabs{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin:22px 0 6px}
+.tab{font-family:var(--accent-font);font-size:.8rem;font-weight:600;text-align:left;border:2px solid var(--line);background:rgba(27,18,32,.55);color:var(--cream);padding:14px 18px;border-radius:22px;cursor:pointer;line-height:1.3}
+.tab small{display:block;font-family:var(--body);font-weight:600;font-size:.76rem;opacity:.8;margin-top:3px}
+.tab:hover{border-color:var(--honey)}
+.tab[aria-selected=true]{background:var(--honey);border-color:var(--honey);color:var(--ink)}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 4px}
+.lsec{margin:12px 0;border-radius:22px;background:var(--indigo);box-shadow:0 6px 0 rgba(0,0,0,.28);padding:2px 20px}
+.lsec>summary{cursor:pointer;padding:15px 0;font-family:var(--sub);font-weight:700;font-size:1.12rem;color:var(--honey);list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.lsec>summary::-webkit-details-marker{display:none}
+.lsec>summary::before{content:"\25B8";margin-right:8px;transition:transform .15s}
+.lsec[open]>summary::before{transform:rotate(90deg)}
+.lsec>summary .tt{flex:1}
+.cnt{font-family:var(--body);font-size:.78rem;font-weight:600;color:var(--muted);white-space:nowrap}
+.fgrid{display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr));padding:2px 0 22px}
+.fgrid>*{grid-column:1/-1;min-width:0}
+.fgrid>.half{grid-column:span 1}
+@media(max-width:640px){.fgrid>.half{grid-column:1/-1}}
+.fld{display:grid;gap:6px;min-width:0;align-content:start}
+.fld>label:not(.chk){font-weight:700;font-size:.93rem;color:var(--cream)}
+.fld input[type=text],.fld input[type=date],.fld select,.fld textarea{font:inherit;font-size:1rem;color:var(--cream);background:var(--deep);border:2px solid var(--line);border-radius:14px;padding:10px 14px;width:100%;min-width:0}
+.fld textarea{min-height:96px;resize:vertical;line-height:1.5}
+.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:transparent}
+.fld .hint{font-size:.85rem;color:var(--muted)}
+.chk{display:flex;gap:12px;align-items:flex-start;font-weight:600;cursor:pointer;line-height:1.45}
+.chk input{margin-top:.28em;width:20px;height:20px;flex:0 0 auto;accent-color:var(--honey)}
+.tbl .tl{font-weight:700;margin:0 0 4px}
+.tbl .th{font-size:.85rem;color:var(--muted);margin:0 0 10px}
+.trow{padding:12px 14px 14px;border-radius:18px;background:rgba(27,18,32,.45);margin:0 0 10px}
+.trow .rn{display:block;font-size:.75rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--honey);margin-bottom:8px}
+.tcells{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.trow .fld>label{font-size:.8rem;font-weight:600;color:var(--muted)}
+.tbtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.sumline{margin:8px 0 0;font-size:.9rem;font-weight:700;color:var(--muted)}
+.sumline.bad{color:var(--peach)}
+.sumline.good{color:var(--sage)}
+.lprompts{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 0}
+.chip{border:1px solid var(--line);background:rgba(27,18,32,.55);color:var(--cream);border-radius:999px;padding:6px 12px;font:600 .8rem var(--body);cursor:pointer;text-align:left}
+.chip:hover{border-color:var(--honey);color:var(--honey)}
+.letter textarea.lbody{min-height:260px}
+.lactions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.wc{margin-left:auto}
+.empty{padding:18px 22px;border-radius:20px;background:rgba(27,18,32,.7);color:var(--muted);border:1px dashed var(--line)}
+.addbar{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:14px 0}
+.addbar .fld{flex:1 1 240px}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;max-width:min(560px,calc(100% - 28px));display:flex;gap:14px;align-items:center;padding:12px 18px;border-radius:18px;background:var(--ink);color:var(--cream);border:1px solid var(--honey);box-shadow:0 8px 24px rgba(0,0,0,.5);font-weight:600;font-size:.93rem}
+.toast button{border:0;background:var(--honey);color:var(--ink);font:700 .78rem var(--accent-font);padding:7px 13px;border-radius:999px;cursor:pointer}
+.imp b{color:var(--honey)}
+.iis-backup{margin-top:14px}
+.iis-backup .iis-btn{font-family:var(--accent-font);font-size:.8rem}
+.legal{font-size:.9rem;color:var(--muted)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* Printing: only the open document, plain black on white */
+@media print{
+  html{padding-top:0!important;background:#fff!important}
+  body{background:#fff!important;color:#000!important;font-size:11pt}
+  body::before{display:none!important}
+  .site-header,.report-tab,footer.site-footer,.hero,.noprint,.tabs,.toast,.iis-backup,.tbtns,.lprompts,.addbar,.lactions button{display:none!important}
+  .panel,.lsec{background:#fff!important;box-shadow:none!important;border:0!important;padding:0!important;margin:0 0 10px!important}
+  .lsec>summary{color:#000!important;border-bottom:2px solid #000;margin-bottom:8px;font-size:13pt}
+  .lsec>summary::before,.cnt{display:none}
+  h1,h2,h3{color:#000!important;text-shadow:none!important}
+  .fld>label,.fld .hint,.trow .rn,.trow .fld>label,.sumline{color:#333!important}
+  .fld input[type=text],.fld input[type=date],.fld select,.fld textarea{background:#fff!important;color:#000!important;border:0!important;border-bottom:1px solid #777!important;border-radius:0!important;padding:3px 2px!important}
+  .fld textarea{resize:none;overflow:visible}
+  .trow{background:#fff!important;border:1px solid #bbb;break-inside:avoid}
+  .note{background:#fff!important;border:1px solid #bbb;color:#000}
+  .fgrid{gap:10px}
+  .letter{break-before:page}
+}
+</style>
+<link rel="stylesheet" href="report-tab.css">
+</head>
+<body style="background-color:#2A1E30;color:#F1E2C6">
+<header class="site-header"><div class="wrap">
+<a class="brand" href="index.html">Internal Ink Softworks</a>
+<nav aria-label="Main"><ul class="site-nav"><li><a href="index.html">Home</a></li><li><a href="index.html#about">About</a></li><li><a href="index.html#work">Our work</a></li><li><a href="minecraft.html">Minecraft mods</a></li><li><a href="questionnaires.html" aria-current="page">Questionnaires</a></li></ul></nav>
+</div></header>
+<main>
+<section class="hero"><div class="wrap"><div>
+<p class="crumbs" style="padding:0"><a href="questionnaires.html">&larr; Questionnaires</a></p>
+<h1>Legacy Planner</h1>
+<p class="lead">Three planning tools for the things nobody likes to think about, so the people you love are not left guessing. Take your time, skip anything you like, and come back whenever you want.</p>
+</div></div></section>
+<section><div class="wrap">
+<div class="panel noprint" style="margin-top:0">
+<p class="note"><b>Please read first.</b> This page helps you think things through and get organized. It is not legal or medical advice, and nothing here is a legal will, living will or DNR order by itself. Every state and country has its own rules for signing, witnesses and notaries, so an attorney (and your doctor, for medical orders) should turn your answers into valid documents. Please do not type Social Security numbers, account numbers or passwords.</p>
+<p style="margin:14px 0 0"><b>Private by design.</b> What you type stays in this browser on this device. Nothing is sent anywhere. Each tool can be saved as a <b>.txt file</b> and opened again here later, on any device, to carry on where you stopped. Those files hold private details, so keep them somewhere safe.</p>
+<div class="toolbar">
+<button type="button" class="btn" data-dlall="1">Save everything (.txt)</button>
+<label class="btn alt" style="cursor:pointer">Open a saved file (.txt)<input type="file" id="importFile" accept=".txt,text/plain"></label>
+<button type="button" class="btn sm alt" id="undoBtn" data-undo="1" hidden>Undo last import or clear</button>
+</div>
+<div id="importBox" class="imp" role="status" aria-live="polite"></div>
+</div>
+<div id="app" aria-live="polite"></div>
+<div class="panel noprint" id="backupPanel"></div>
+<a class="back noprint" href="questionnaires.html">&larr; Back to questionnaires</a>
+</div></section>
+</main>
+<footer class="site-footer"><div class="wrap">&copy; Internal Ink Softworks</div></footer>
+<a class="report-tab" href="feedback.html"><span class="long">Report an issue / Request a change</span><span class="short">Report / Request</span></a>
+<div class="toast" id="toast" role="status" hidden></div>
+<script>window.addEventListener("error",function(e){var a=document.getElementById("app");if(a&&!a.innerHTML)a.innerHTML='<div class="panel"><h2>The planner could not load</h2><p>Refresh the page. If it still shows this, make sure legacy-planner.html and iis-save.js are uploaded together.</p><p class="stepl">Technical detail: '+String(e.message).replace(/[<>&]/g,"")+"</p></div>"});</script>
+<script src="iis-save.js?v=4"></script>
+<script>
+(function () {
+"use strict";
+var PFX = "iis-legacy:", UNDO = "legacy-undo";
+var $ = function (s, r) { return (r || document).querySelector(s); };
+var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+var pad = function (n) { return String(n).padStart(2, "0"); };
+var today = function () { var d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); };
+
+/* ---------- Question bank: edit here, once. ---------- */
+var F = function (t, id, l, o) { return Object.assign({ t: t, id: id, l: l }, o || {}); };
+var T = function (id, l, o) { return F("text", id, l, o); };
+var A = function (id, l, o) { return F("area", id, l, o); };
+var D = function (id, l, o) { return F("date", id, l, o); };
+var C = function (id, l, o) { return F("chk", id, l, o); };
+var S = function (id, l, opts, o) { return F("sel", id, l, Object.assign({ opts: opts }, o || {})); };
+var N = function (text) { return { t: "note", text: text }; };
+/* cols: [key, label, type, options]. item = what one row is called. */
+var TB = function (id, l, cols, rows, o) { return F("tbl", id, l, Object.assign({ cols: cols, rows: rows }, o || {})); };
+var H = { half: { w: "half" } };
+
+var WILL = { key: "will", slug: "will", pre: "will.", title: "After-Death Will worksheet", tab: "After-Death Will", sub: "A thorough worksheet for your attorney", secs: [
+{ t: "1. About me", f: [
+  N("Use your full legal name, as it appears on your government ID."),
+  T("name", "Full legal name"),
+  T("aka", "Other names I have used", { h: "Maiden or former names, names on accounts" }),
+  D("dob", "Date of birth", H.half),
+  S("marital", "Marital status", ["Single", "Married", "Domestic partnership / civil union", "Living with a partner (not married)", "Divorced", "Separated", "Widowed"], H.half),
+  T("addr", "Current street address"),
+  T("city", "City / state or region / country"),
+  T("county", "County or district", H.half),
+  T("other", "Property in another state or country?", { w: "half", ph: "None, or where" }),
+  D("prepared", "Date prepared", H.half),
+  T("version", "Version of this worksheet", { w: "half", ph: "1.0.0" })
+] },
+{ t: "2. My family", f: [
+  S("legalspouse", "Spouse or partner: are we legally married?", ["Yes, legally married", "No, not legally married", "Not applicable"]),
+  N("In many places an unmarried partner does not inherit automatically, so naming them in a will matters."),
+  T("sp.name", "Spouse or partner: full legal name", H.half),
+  T("sp.rel", "Relationship", { w: "half", ph: "Wife, husband, partner, fiance..." }),
+  TB("kids", "My children", [["name", "Full legal name"], ["dob", "Date of birth", "date"], ["rel", "Relationship", "sel", ["Biological", "Adopted", "Stepchild", "Foster child", "Other"]], ["note", "Notes"]], 3, { item: "Child", add: "Add another child" }),
+  A("deps", "Anyone else who depends on me", { h: "A parent, sibling, or an adult who needs care or support" }),
+  A("rels", "Parents, siblings and other close relatives", { h: "Who is living, and anything the executor should know" })
+] },
+{ t: "3. Who should inherit", f: [
+  N("List the people or organizations that should receive my estate. Shares should add up to 100%."),
+  TB("bene", "Beneficiaries", [["name", "Name"], ["rel", "Relationship / organization"], ["share", "Share (%)", "num"], ["contact", "Contact or address (optional)"]], 5, { item: "Beneficiary", add: "Add a beneficiary", sum: "share" }),
+  S("pred", "If a beneficiary dies before me, their share should go to:", ["Their children, shared equally", "The other beneficiaries, in proportion", "Someone I name below", "Not sure, I will ask my attorney"]),
+  T("pred.who", "If I named someone, who?"),
+  A("omit", "People I am intentionally leaving out, and why (optional)", { h: "An attorney can advise on how to word this so it holds up." })
+] },
+{ t: "4. Specific gifts", f: [
+  N("A specific gift is a particular item or amount of money that goes to a particular person."),
+  C("nogifts", "No specific gifts."),
+  TB("gifts", "Gifts", [["item", "Item or amount"], ["to", "Recipient"], ["alt", "If they cannot receive it, then"], ["note", "Notes"]], 5, { item: "Gift", add: "Add a gift" }),
+  A("sent", "Sentimental items and who should have them", { h: "Photos, letters, keepsakes, instruments, family heirlooms" })
+] },
+{ t: "5. Executor", f: [
+  N("The executor (called a personal representative in some places) carries out my will. Name a first choice and a backup."),
+  T("ex1.name", "Primary executor: full legal name", H.half),
+  T("ex1.rel", "Relationship", H.half),
+  T("ex1.phone", "Phone", H.half),
+  T("ex1.email", "Email", H.half),
+  C("ex1.agreed", "Primary executor has agreed to serve."),
+  T("ex2.name", "Alternate executor: full legal name", H.half),
+  T("ex2.rel", "Relationship", H.half),
+  T("ex2.phone", "Phone", H.half),
+  T("ex2.email", "Email", H.half),
+  C("ex2.agreed", "Alternate executor has agreed to serve."),
+  S("ex.bond", "Should my executor have to post a bond (an insurance policy)?", ["No, waive the bond if the law allows", "Yes", "Not sure, I will ask my attorney"]),
+  S("ex.pay", "Executor payment", ["Reasonable payment as the law allows", "No payment, they will serve without pay", "Not sure, I will ask my attorney"]),
+  A("ex.notes", "Anything else my executor should know")
+] },
+{ t: "6. Minor children and dependents", f: [
+  N("Complete only if this applies to you."),
+  T("g1.name", "Preferred guardian or caregiver: full legal name", H.half),
+  T("g1.rel", "Relationship", H.half),
+  T("g1.phone", "Phone", H.half),
+  T("g1.email", "Email", H.half),
+  T("g2.name", "Alternate guardian: full legal name", H.half),
+  T("g2.rel", "Relationship", H.half),
+  T("g2.phone", "Phone", H.half),
+  T("g2.email", "Email", H.half),
+  T("g.age", "Age my children should receive their inheritance outright", { w: "half", ph: "For example 25" }),
+  T("g.trustee", "Who manages their money until then", { w: "half", h: "A trustee or custodian" }),
+  A("g.instr", "Special instructions", { h: "Schooling, faith, upbringing, who they should stay close to" }),
+  A("g.adult", "Care for an adult dependent", { h: "An inheritance can affect disability benefits. Ask your attorney about a special needs trust." })
+] },
+{ t: "7. Pets", f: [
+  TB("pets", "Pets", [["pet", "Pet (name and kind)"], ["c1", "Preferred caregiver"], ["c2", "Alternate caregiver"], ["money", "Money set aside for their care"]], 3, { item: "Pet", add: "Add a pet" }),
+  T("vet", "Vet name and phone"),
+  A("pets.instr", "Care instructions", { h: "Food, medicine, routines, favorite things" })
+] },
+{ t: "8. Everything that is left (the remaining estate)", f: [
+  N("After debts, expenses, taxes and specific gifts, I want the remainder of my estate distributed as follows:"),
+  A("resid", "How the rest should be shared", { rows: 6 }),
+  T("resid1", "Primary residuary beneficiary", H.half),
+  T("resid2", "Alternate residuary beneficiary", H.half),
+  T("resid3", "If all of them are gone, then", { h: "A charity, other relatives, or another person" })
+] },
+{ t: "9. Major assets", f: [
+  N("List major assets only. Do not include passwords, PINs or account numbers. Think about: a home or land, vehicles, bank accounts, investments, retirement accounts, a business, jewelry, collections, cryptocurrency, a storage unit, and anything you have lent to someone."),
+  TB("assets", "Assets", [["asset", "Asset or property"], ["desc", "Description and where it is"], ["val", "Approximate value"], ["how", "How it is owned", "text"]], 6, { item: "Asset", add: "Add an asset" }),
+  A("assets.note", "Notes about owning or titling", { h: "Sole, joint with someone, in a trust, with a beneficiary named on the account" })
+] },
+{ t: "10. Debts and what I owe", f: [
+  TB("debts", "Debts", [["who", "Lender or what it is for"], ["kind", "Type", "sel", ["Mortgage", "Car loan", "Student loan", "Credit card", "Medical", "Taxes", "Personal loan", "Other"]], ["amt", "Approximate amount"], ["note", "Notes (co-signer? secured?)"]], 4, { item: "Debt", add: "Add a debt" }),
+  A("owed", "Money owed to me", { h: "Who owes it, roughly how much, and any paperwork" })
+] },
+{ t: "11. Other estate documents and my helpers", f: [
+  C("d.ins", "Life insurance"),
+  C("d.ret", "Retirement accounts"),
+  C("d.pod", "POD / TOD accounts (payable or transfer on death)"),
+  C("d.trust", "Trust"),
+  C("d.poa", "Financial power of attorney"),
+  C("d.hcd", "Health-care directive or proxy (see the Living Will tab)"),
+  C("d.old", "I already have an older will that this should replace"),
+  T("d.where", "Where these documents are stored"),
+  TB("ins", "Insurance policies", [["co", "Company and kind of policy"], ["who", "Who is named to receive it"], ["where", "Where the paperwork is"]], 3, { item: "Policy", add: "Add a policy" }),
+  TB("pros", "My professionals", [["role", "Role", "sel", ["Attorney", "Accountant", "Financial advisor", "Insurance agent", "Banker", "Doctor", "Other"]], ["name", "Name"], ["contact", "Phone or email"]], 4, { item: "Person", add: "Add a person" })
+] },
+{ t: "12. My digital life", f: [
+  N("Do not write passwords here. Say where recovery information is kept, and who is trusted to use it."),
+  T("dig.who", "Person I trust to handle my online accounts", H.half),
+  T("dig.pm", "Where my password manager or recovery info is kept", H.half),
+  S("dig.social", "Social media", ["Delete my accounts", "Memorialize or leave them up with a final post", "Let my executor decide", "Download photos and posts for my family first, then close them"]),
+  A("dig.email", "Email, cloud photos and files", { h: "What to keep, pass on or delete" }),
+  A("dig.devices", "Phones and computers", { h: "What to wipe, keep, or give to someone" }),
+  A("dig.money", "Online accounts that hold money or value", { h: "PayPal, cryptocurrency, game items, domain names, income from videos or books. Tell your executor where recovery information is, or it may be lost for good." }),
+  A("dig.subs", "Subscriptions and memberships to cancel")
+] },
+{ t: "13. Final wishes", f: [
+  S("dispo", "My body", ["Burial", "Cremation", "Natural or green burial", "Donation to science, then cremation", "Family or executor should decide"]),
+  T("dispo.where", "Where", { h: "Cemetery plot, scattering of ashes, urn" }),
+  S("organ", "Organ and tissue donation", ["Yes, anything that can help", "Yes, only certain organs or tissues", "No", "Let my family decide"], { h: "There is more on this in the Living Will tab." }),
+  S("service", "Service", ["Funeral", "Memorial service", "Celebration of life", "Private, family only", "No service", "My family decides"], H.half),
+  S("view", "Viewing", ["Open casket", "Closed casket", "No preference"], H.half),
+  T("service.where", "Where, and who should lead it", H.half),
+  T("wear", "What I would like to wear", H.half),
+  A("music", "Music, readings, photos and anything personal for the service"),
+  A("obit", "My obituary", { h: "What I want included, or who should write it" }),
+  T("inlieu", "Flowers or donations in my memory", { h: "A charity or cause" }),
+  T("prepaid", "Prepaid funeral plan: provider, and where the contract is"),
+  T("fpay", "How funeral costs should be paid", { h: "Life insurance, savings, a family fund" }),
+  TB("notify", "People and places to tell first", [["who", "Person or place"], ["phone", "Phone"], ["note", "Notes"]], 5, { item: "Contact", add: "Add a contact" }),
+  A("final", "Other instructions")
+] },
+{ t: "14. Yearly review", f: [
+  N("Review once each year and after major life events (marriage, divorce, a birth, a move, a new job, or the death of someone named here). If anything changes, give the updated copy to your attorney."),
+  TB("review", "Reviews", [["year", "Year"], ["date", "Date reviewed", "date"], ["chg", "Changes?", "sel", ["No changes", "Yes, updated", "Updated and sent to my attorney"]], ["att", "Attorney reviewed?", "sel", ["Yes", "No"]]], 4, { item: "Review", add: "Add a year" })
+] },
+{ t: "15. Attorney / notary review", f: [
+  N("For professional completion. The attorney decides the final legal wording and signing requirements for the place where I live."),
+  T("a.name", "Attorney or legal professional", H.half),
+  T("a.firm", "Firm", H.half),
+  T("a.juris", "Jurisdiction", H.half),
+  D("a.date", "Date reviewed", H.half),
+  A("a.chg", "Changes requested"),
+  C("a.prep", "Final legal will prepared."),
+  C("a.wit", "Witness requirements confirmed."),
+  C("a.not", "Notary requirements confirmed, if applicable."),
+  C("a.exec", "Final will executed."),
+  D("a.execd", "Date executed", H.half),
+  T("a.orig", "Location of the original", H.half)
+] },
+{ t: "16. My acknowledgment", f: [
+  N("I have reviewed the information in this planning document and believe it accurately reflects my current wishes. I understand that the final legally operative will must be prepared and executed according to the law that applies to me."),
+  T("ack.name", "Full legal name", H.half),
+  D("ack.date", "Date", H.half),
+  N("IMPORTANT: Do not sign a printed copy of this worksheet as though it were a legally valid will, unless your attorney confirms that this exact document is meant to serve as the will and that every required formality has been met.")
+] }
+] };
+
+var TX = ["Yes, I want it", "Try it for a set time, then stop if it is not helping", "No, I do not want it", "Let my agent decide", "Undecided, I will talk to my doctor"];
+var ORD = ["Yes, I want this order", "Yes, but only if I am in a condition I checked above", "No, I do not want this order", "Undecided, I will talk to my doctor"];
+var LIVING = { key: "lw", slug: "living", pre: "lw.", title: "Living Will and DNR wishes", tab: "Living Will & DNR", sub: "Care and resuscitation wishes", secs: [
+{ t: "1. About me", f: [
+  N("A living will (also called an advance directive) says what medical care I want or do not want if I cannot speak for myself. Forms and rules differ by state and country. A DNR is a medical order that a doctor has to sign, so this worksheet records my wishes to discuss with my doctor and to help fill in the official forms."),
+  T("name", "Full legal name"),
+  D("dob", "Date of birth", H.half),
+  T("juris", "State or country whose forms I plan to use", H.half),
+  T("addr", "Current address"),
+  T("doc", "My main doctor: name and phone", H.half),
+  T("hosp", "Hospital I prefer", H.half),
+  T("ins", "Where my insurance cards are kept"),
+  A("cond", "Health conditions my agent and doctors should know about (optional)"),
+  A("meds", "Allergies and important medicines (optional)")
+] },
+{ t: "2. My health-care agent", f: [
+  N("My agent (also called a proxy or health-care power of attorney) speaks for me if I cannot. Choose someone who knows me, can stay calm under pressure, can be reached quickly, and will stand up for what I want. Ask them first."),
+  T("a1.name", "Primary agent: full name", H.half),
+  T("a1.rel", "Relationship", H.half),
+  T("a1.phone", "Phone", H.half),
+  T("a1.email", "Email", H.half),
+  C("a1.agreed", "My primary agent has agreed to serve and has read this."),
+  T("a2.name", "Alternate agent: full name", H.half),
+  T("a2.rel", "Relationship", H.half),
+  T("a2.phone", "Phone", H.half),
+  T("a2.email", "Email", H.half),
+  C("a2.agreed", "My alternate agent has agreed to serve and has read this."),
+  S("a.style", "How I want my agent to decide", ["Follow my written wishes exactly", "Follow my wishes, but use judgment if things have changed", "Use their best judgment about what I would want"]),
+  A("a.limit", "Anything I do NOT want my agent to decide", { h: "For example, moving me into a care facility" })
+] },
+{ t: "3. When these wishes should apply", f: [
+  N("Check each situation where I want my choices in the next sections to be followed. States define these terms differently, and doctors usually have to confirm them."),
+  C("c.term", "I have a terminal illness or injury expected to cause death."),
+  C("c.unc", "I am permanently unconscious (such as a persistent vegetative state or an irreversible coma)."),
+  C("c.end", "I have an end-stage condition: advanced, irreversible, and I can no longer care for myself."),
+  C("c.dem", "I have advanced dementia and no longer recognize my loved ones or cannot make decisions."),
+  C("c.cant", "I cannot communicate or make my own decisions, and my doctors do not expect me to recover."),
+  A("c.other", "Other situations", { h: "In my own words" })
+] },
+{ t: "4. My treatment choices", f: [
+  N("For each treatment, choose what I would want in the situations I checked above. A time-limited trial means trying it for a set time, and stopping if it is not helping."),
+  S("t.cpr", "CPR (chest compressions and shocks if my heart stops)", TX, H.half),
+  S("t.vent", "A breathing machine (ventilator, intubation)", TX, H.half),
+  S("t.niv", "Breathing support through a mask (BiPAP or CPAP)", TX, H.half),
+  S("t.tube", "Tube feeding", TX, H.half),
+  S("t.iv", "IV fluids (hydration)", TX, H.half),
+  S("t.dial", "Kidney dialysis", TX, H.half),
+  S("t.abx", "Antibiotics for infections", TX, H.half),
+  S("t.blood", "Blood transfusions", TX, H.half),
+  S("t.surg", "Surgery aimed at prolonging life", TX, H.half),
+  S("t.icu", "A stay in the intensive care unit (ICU)", TX, H.half),
+  S("t.hosp", "Being admitted to a hospital", TX, H.half),
+  S("t.chemo", "Cancer treatment to extend life (chemo or radiation)", TX, H.half),
+  S("t.sed", "Sedation to relieve severe suffering at the end of life", TX, H.half),
+  T("t.trial", "If I chose a time-limited trial, how long", { w: "half", ph: "For example 7 days" }),
+  A("t.notes", "Anything else about treatment")
+] },
+{ t: "5. DNR and medical orders", f: [
+  N("A DNR (do-not-resuscitate) order is a medical order, and a doctor (in some places a nurse practitioner or physician assistant) has to sign it. Ambulance crews usually need the signed form, not a note. A POLST or MOLST form (the name varies by state) is a portable medical order, usually for people who are seriously ill or frail. Ask your doctor whether either one suits you."),
+  S("dnr", "My choice about a DNR order", ORD),
+  S("dni", "My choice about a DNI order (do not intubate)", ORD),
+  C("dnr.signed", "I have a signed DNR order from a doctor."),
+  C("polst", "I have a signed POLST / MOLST form."),
+  T("dnr.where", "Where the signed form is kept", { h: "Many people keep the original where it is easy to find and a copy in their bag or car." })
+] },
+{ t: "6. Comfort and my final days", f: [
+  S("pain", "Pain relief", ["Keep me comfortable, even if the medicine may shorten my life", "Keep me comfortable, but as alert as possible", "Let my agent and care team decide"]),
+  S("hospice", "Hospice (care focused on comfort)", ["I want hospice when it is appropriate", "I would like to talk about it first", "I do not want hospice", "Let my agent decide"], H.half),
+  S("place", "Where I would like to spend my final days", ["At home", "In a hospice facility", "In a hospital if needed", "Wherever my agent thinks is best", "Undecided"], H.half),
+  A("who", "Who I want near me, and who I do not"),
+  A("comfort", "Things that comfort me", { h: "Music, light, scents, touch, pets, prayer, quiet" }),
+  A("spirit", "Religious or spiritual support", { h: "A chaplain or clergy member, rituals, readings" }),
+  A("after", "Right after I die", { h: "Time with my body, religious rites, who to call first" })
+] },
+{ t: "7. What matters to me", f: [
+  A("v.worth", "What makes life worth living for me"),
+  A("v.not", "Situations I would not want to live in", { h: "For example: not recognizing my loved ones, not being able to communicate, depending on machines" }),
+  A("v.fear", "My biggest worries about the end of life")
+] },
+{ t: "8. Dementia and long-term care", f: [
+  S("d.care", "If I can no longer live independently", ["Care at home if possible", "A care facility if needed", "Live with family", "Let my agent decide"]),
+  A("d.adv", "If I reach advanced dementia, the care I want", { h: "For example: comfort care only, no hospital transfers, hand-feeding for as long as I accept food" }),
+  T("d.fac", "Facilities or caregivers I prefer, or want to avoid")
+] },
+{ t: "9. Organ, tissue and body donation", f: [
+  S("o.don", "Organ and tissue donation", ["Yes, any organs and tissues that can help others", "Yes, only certain organs or tissues (listed below)", "Only for research or education", "No, I do not want to donate", "Let my agent or family decide"]),
+  T("o.list", "Which ones, if only certain"),
+  C("o.reg", "I am registered as a donor (driver's license or state registry)."),
+  C("o.vent", "I agree to short-term life support if it is needed so my organs can be donated.", { h: "If this conflicts with my choices above, say so in the box below." }),
+  T("o.body", "Whole-body donation program, if any"),
+  A("o.note", "Notes about donation"),
+  S("o.aut", "Autopsy", ["I am fine with an autopsy if doctors or the law call for one", "Only if the law requires it", "I do not want one unless the law requires it", "Let my family decide"])
+] },
+{ t: "10. Who may see my health information", f: [
+  N("In the US, a HIPAA release lets doctors share my health information with the people I name."),
+  TB("hipaa", "People who may receive my health information", [["name", "Name"], ["rel", "Relationship"], ["phone", "Phone"]], 4, { item: "Person", add: "Add a person" }),
+  C("hipaa.signed", "I have signed a release with my doctor or hospital."),
+  T("guardian", "If a court ever had to appoint a guardian for me, I would want")
+] },
+{ t: "11. Where my documents are, and who has copies", f: [
+  T("where", "Where the originals are kept"),
+  C("wallet", "I carry a wallet card saying I have an advance directive."),
+  TB("copies", "Copies given to", [["who", "Person or office (agent, doctor, hospital, attorney)"], ["date", "Date given", "date"], ["note", "Notes"]], 5, { item: "Copy", add: "Add another" })
+] },
+{ t: "12. Making it official", f: [
+  N("Signing, witnessing and notary rules vary by place. Many states publish free official forms, and hospitals, hospices and Area Agencies on Aging often help people complete them. Review these wishes every few years, and after a major diagnosis, a divorce, or a change in your agent's situation."),
+  T("o.helper", "Attorney, social worker or doctor who helped me", H.half),
+  D("o.signed", "Date I signed the official form", H.half),
+  T("o.wit", "Witnesses or notary", H.half),
+  D("o.review", "Date I will review this next", H.half),
+  T("ack.name", "Full legal name", H.half),
+  D("ack.date", "Date", H.half),
+  N("This worksheet is a record of my wishes. It is not a signed legal document or a medical order.")
+] }
+] };
+
+var LTYPES = [
+  ["Partner or spouse", ["What I loved most about our life together", "A memory I will carry with me", "What I want you to know about how much you meant to me", "What I hope for your future, including being happy again", "Things I never said, or wish I had said sooner", "Thank you for..."]],
+  ["A child", ["The day you were born, and what I felt", "What I saw in you from the start", "What I am proudest of", "Advice for the hard days", "What I hope you will remember about me", "A few things I want you to always know"]],
+  ["A parent", ["Thank you for...", "A memory of growing up that I treasure", "What I learned from you", "Something I forgive, or hope you will forgive", "What I want you to know now"]],
+  ["A sibling or close friend", ["A favorite memory of us", "What your friendship meant to me", "An inside joke only we understand", "Something I should have said", "What I hope for you"]],
+  ["A grandchild or young person (for a milestone)", ["What I hope for you", "A story from our family", "Advice for growing up", "What I was like at your age", "A wish for this milestone (graduation, wedding, first job)"]],
+  ["An apology or forgiveness", ["What happened, in plain words", "What I am sorry for", "What I forgive and let go of", "What I hope for between us"]],
+  ["A thank-you", ["Who you are and what you did", "A moment I will not forget", "How it changed my life"]],
+  ["Instructions for my executor or family (not legally binding)", ["Where important papers are", "Who to contact first", "Things I would like done that are not in my will", "Who I hope will help each other", "A reminder that I trusted you"]],
+  ["A reading for my funeral or memorial", ["What I want people to hear", "A story or joke to share", "Thank you to everyone who came", "A song, poem or passage I chose"]],
+  ["A public message (announcement or social media)", ["A short announcement of my death, and who should post it", "What I want people to know", "Where to send flowers or donations"]],
+  ["A caregiver, nurse or doctor", ["Thank you for your care", "What helped most", "What I hope you remember"]],
+  ["Something else", []]
+];
+var LTNAMES = LTYPES.map(function (x) { return x[0]; });
+var LWHEN = ["Right after my death", "After the funeral or memorial", "On their birthday", "On their wedding day", "On their graduation", "On our anniversary", "On the first holiday without me"];
+var LETTERS = { key: "letters", slug: "letters", pre: "let.", title: "Letters after death", tab: "Letters After Death", sub: "Words for the people you leave behind", secs: [
+{ t: "About my letters", f: [
+  N("Letters are for love, stories and goodbyes. They are not a way to give away property: that belongs in your will, because a letter usually has no legal force. Do not put passwords or account numbers in a letter."),
+  T("g.where", "Where my letters are kept", { h: "A drawer, a safe, with my attorney, in my executor's care" }),
+  T("g.who", "Person who will make sure they are delivered", { h: "Name and how to reach them" }),
+  S("g.when", "When they should be delivered", ["Right after my death", "After the funeral or memorial", "On the date written on each letter", "The person I named decides"]),
+  A("g.notes", "Notes for the person delivering them")
+] }
+] };
+
+var DOCS = [WILL, LIVING, LETTERS], DOC = {};
+var FIELD = {}, TBL = {};
+var LDEF = { created: { t: "date" }, type: { t: "sel", opts: LTNAMES }, to: { t: "text" }, rel: { t: "text" }, when: { t: "text" }, title: { t: "text" }, body: { t: "area" }, note: { t: "text" } };
+var LORDER = [["created", "Started on"], ["type", "Kind of letter"], ["to", "To"], ["rel", "Relationship"], ["when", "When to open or deliver it"], ["title", "Title"], ["body", "Letter"], ["note", "Note to the person delivering it"]];
+
+DOCS.forEach(function (d) {
+  DOC[d.key] = d;
+  d.secs.forEach(function (s, si) {
+    s.sid = d.key + "." + si;
+    s.fields = s.f;
+    s.fields.forEach(function (f) {
+      if (f.t === "note") return;
+      f.fid = d.pre + f.id;
+      if (f.t === "tbl") {
+        f.cols = f.cols.map(function (c) { return { k: c[0], l: c[1], t: c[2] || "text", opts: c[3] }; });
+        TBL[f.fid] = f;
+      } else FIELD[f.fid] = f;
+    });
+  });
+});
+
+/* ---------- Storage ---------- */
+var key = function (id) { return PFX + id; };
+var getv = function (id) { var v = IISSave.get(key(id)); return v === null || v === undefined ? "" : v; };
+var setv = function (id, v) { if (v === "" || v === null || v === undefined || String(v).trim() === "") IISSave.del(key(id)); else IISSave.set(key(id), String(v)); };
+function docKeys(d) {
+  var a = IISSave.all(), p1 = PFX + d.pre, p2 = PFX + "~rows:" + d.pre, out = [];
+  Object.keys(a).forEach(function (k) { if (k.indexOf(p1) === 0 || k.indexOf(p2) === 0) out.push(k); });
+  return out;
+}
+function wipe(d) { docKeys(d).forEach(function (k) { IISSave.del(k); }); }
+function rowCount(f) {
+  var n = f.rows, rv = parseInt(IISSave.get(PFX + "~rows:" + f.fid) || "0", 10), a = IISSave.all(), p = PFX + f.fid + ".";
+  if (rv > n) n = rv;
+  Object.keys(a).forEach(function (k) { if (k.indexOf(p) === 0) { var m = /^(\d+)\./.exec(k.slice(p.length)); if (m && +m[1] > n) n = +m[1]; } });
+  return n;
+}
+function letterUids() {
+  var a = IISSave.all(), p = PFX + "let.", s = {};
+  Object.keys(a).forEach(function (k) {
+    if (k.indexOf(p) !== 0) return;
+    var m = /^([a-z0-9]+)\.([a-z]+)$/.exec(k.slice(p.length));
+    if (m && m[1] !== "g" && LDEF[m[2]]) s[m[1]] = 1;
+  });
+  return Object.keys(s).sort();
+}
+
+/* ---------- Rendering ---------- */
+var openSecs = {}, active = "will";
+openSecs["will.0"] = openSecs["lw.0"] = true;
+
+function opt(opts, v) {
+  var h = '<option value="">Choose...</option>', found = !v;
+  opts.forEach(function (o) { var sel = o === v; if (sel) found = true; h += '<option value="' + esc(o) + '"' + (sel ? " selected" : "") + ">" + esc(o) + "</option>"; });
+  if (!found) h += '<option value="' + esc(v) + '" selected>' + esc(v) + "</option>";
+  return h;
+}
+function fieldHtml(f, id, label) {
+  var v = getv(id), lab = esc(label), hint = f.h ? '<span class="hint">' + esc(f.h) + "</span>" : "", cls = "fld" + (f.w === "half" ? " half" : ""), ph = f.ph ? ' placeholder="' + esc(f.ph) + '"' : "";
+  switch (f.t) {
+    case "area": return '<div class="' + cls + '"><label for="' + id + '">' + lab + '</label><textarea id="' + id + '" data-id="' + id + '" rows="' + (f.rows || 3) + '" maxlength="30000"' + ph + ">" + esc(v) + "</textarea>" + hint + "</div>";
+    case "date": return '<div class="' + cls + '"><label for="' + id + '">' + lab + '</label><input type="date" id="' + id + '" data-id="' + id + '" value="' + esc(v) + '">' + hint + "</div>";
+    case "chk": return '<div class="' + cls + '"><label class="chk"><input type="checkbox" id="' + id + '" data-id="' + id + '"' + (v ? " checked" : "") + "><span>" + lab + "</span></label>" + hint + "</div>";
+    case "sel": return '<div class="' + cls + '"><label for="' + id + '">' + lab + '</label><select id="' + id + '" data-id="' + id + '">' + opt(f.opts, v) + "</select>" + hint + "</div>";
+    case "num": return '<div class="' + cls + '"><label for="' + id + '">' + lab + '</label><input type="text" inputmode="decimal" id="' + id + '" data-id="' + id + '" value="' + esc(v) + '" maxlength="40" autocomplete="off">' + hint + "</div>";
+    default: return '<div class="' + cls + '"><label for="' + id + '">' + lab + '</label><input type="text" id="' + id + '" data-id="' + id + '" value="' + esc(v) + '" maxlength="300" autocomplete="off"' + ph + ">" + hint + "</div>";
+  }
+}
+function tblHtml(f) {
+  var n = rowCount(f), rows = "", r;
+  for (r = 1; r <= n; r++) {
+    rows += '<div class="trow"><span class="rn">' + esc(f.item || "Row") + " " + r + '</span><div class="tcells">' + f.cols.map(function (c) { return fieldHtml(c, f.fid + "." + r + "." + c.k, c.l); }).join("") + "</div></div>";
+  }
+  return '<div class="tbl" data-tbl="' + f.fid + '"><p class="tl">' + esc(f.l) + "</p>" + rows +
+    '<div class="tbtns noprint"><button type="button" class="btn sm" data-addrow="' + f.fid + '">' + esc(f.add || "Add another") + '</button><button type="button" class="btn sm alt" data-delrow="' + f.fid + '"' + (n <= f.rows ? " disabled" : "") + ">Remove last</button></div>" +
+    (f.sum ? '<p class="sumline" data-sum="' + f.fid + '"></p>' : "") + "</div>";
+}
+function secHtml(s) {
+  var body = s.fields.map(function (f) {
+    if (f.t === "note") return '<p class="note">' + esc(f.text) + "</p>";
+    if (f.t === "tbl") return tblHtml(f);
+    return fieldHtml(f, f.fid, f.l);
+  }).join("");
+  return '<details class="lsec" data-sid="' + s.sid + '"' + (openSecs[s.sid] ? " open" : "") + '><summary><span class="tt">' + esc(s.t) + '</span><span class="cnt" data-cnt="' + s.sid + '"></span></summary><div class="fgrid">' + body + "</div></details>";
+}
+function promptsHtml(type, uid) {
+  var t = LTYPES.filter(function (x) { return x[0] === type; })[0];
+  if (!t || !t[1].length) return '<span class="stepl">Start with whatever is on your heart. There is no wrong way to begin.</span>';
+  return t[1].map(function (p) { return '<button type="button" class="chip" data-ins="' + uid + '" data-txt="' + esc(p) + '">+ ' + esc(p) + "</button>"; }).join("");
+}
+function letterHtml(uid, i) {
+  var id = function (k) { return "let." + uid + "." + k; }, to = getv(id("to")), type = getv(id("type")), sid = "let." + uid;
+  var words = (getv(id("body")).trim().match(/\S+/g) || []).length;
+  return '<details class="lsec letter" data-sid="' + sid + '" data-uid="' + uid + '"' + (openSecs[sid] ? " open" : "") + '><summary><span class="tt" data-ltitle="' + uid + '">Letter ' + (i + 1) + (to ? ": to " + esc(to) : "") + "</span></summary><div class=\"fgrid\">" +
+    fieldHtml({ t: "sel", opts: LTNAMES }, id("type"), "Kind of letter") +
+    fieldHtml({ t: "text", w: "half" }, id("to"), "To") +
+    fieldHtml({ t: "text", w: "half" }, id("rel"), "Relationship") +
+    '<div class="fld"><label for="' + id("when") + '">When should it be opened or delivered?</label><input type="text" id="' + id("when") + '" data-id="' + id("when") + '" value="' + esc(getv(id("when"))) + '" list="whenlist" maxlength="300" autocomplete="off"></div>' +
+    fieldHtml({ t: "text" }, id("title"), "Title (optional)") +
+    '<div class="fld noprint"><label>Need a starting point? Tap a prompt to add it to the letter.</label><div class="lprompts" data-prompts="' + uid + '">' + promptsHtml(type, uid) + "</div></div>" +
+    '<div class="fld"><label for="' + id("body") + '">My letter</label><textarea class="lbody" id="' + id("body") + '" data-id="' + id("body") + '" rows="10" maxlength="60000">' + esc(getv(id("body"))) + "</textarea></div>" +
+    fieldHtml({ t: "text" }, id("note"), "Note to the person delivering it (optional)") +
+    '<div class="lactions noprint"><button type="button" class="btn sm" data-dlletter="' + uid + '">Save this letter (.txt)</button><button type="button" class="btn sm alt" data-dellet="' + uid + '">Delete this letter</button><span class="stepl wc" data-wc="' + uid + '">' + words + " words</span></div>" +
+    "</div></details>";
+}
+function lettersBlock() {
+  var uids = letterUids();
+  var list = uids.length ? uids.map(letterHtml).join("") : '<p class="empty">No letters yet. Choose who it is for below, and write at your own pace.</p>';
+  return '<h2 style="margin-top:1.6em">My letters</h2><div id="letterlist">' + list + '</div>' +
+    '<div class="addbar noprint"><div class="fld"><label for="newtype">Add a letter to...</label><select id="newtype">' + LTNAMES.map(function (n) { return "<option>" + esc(n) + "</option>"; }).join("") + '</select></div><button type="button" class="btn" data-addletter="1">Add a letter</button></div>' +
+    '<datalist id="whenlist">' + LWHEN.map(function (w) { return '<option value="' + esc(w) + '">'; }).join("") + "</datalist>";
+}
+function panelHtml(d) {
+  var tools = '<div class="toolbar noprint"><button type="button" class="btn sm" data-dl="' + d.key + '">Save ' + (d.key === "letters" ? "all letters" : "this") + ' (.txt)</button><button type="button" class="btn sm alt" data-print="1">Print or save as PDF</button><button type="button" class="btn sm alt" data-clear="' + d.key + '">Clear this ' + (d.key === "letters" ? "set" : "worksheet") + "</button></div>";
+  return '<div role="tabpanel" id="panel-' + d.slug + '" aria-labelledby="tab-' + d.slug + '"' + (active === d.key ? "" : " hidden") + "><h2 style=\"margin-top:.6em\">" + esc(d.title) + "</h2>" + tools + d.secs.map(secHtml).join("") + (d.key === "letters" ? lettersBlock() : "") + "</div>";
+}
+function tabsHtml() {
+  return '<div class="tabs noprint" role="tablist" aria-label="Planning tools">' + DOCS.map(function (d) {
+    return '<button type="button" role="tab" class="tab" id="tab-' + d.slug + '" aria-selected="' + (active === d.key) + '" aria-controls="panel-' + d.slug + '" data-tab="' + d.key + '">' + esc(d.tab) + "<small>" + esc(d.sub) + ' &middot; <span data-tabcnt="' + d.key + '"></span></small></button>';
+  }).join("") + "</div>";
+}
+var app = $("#app");
+function renderAll() {
+  app.innerHTML = tabsHtml() + DOCS.map(panelHtml).join("");
+  app.querySelectorAll("textarea").forEach(grow);
+  refresh();
+}
+function grow(t) { t.style.height = "auto"; t.style.height = Math.max(t.classList.contains("lbody") ? 260 : 96, t.scrollHeight + 2) + "px"; }
+
+/* ---------- Counts and sums ---------- */
+function refresh() {
+  var a = IISSave.all(), keys = Object.keys(a).filter(function (k) { return k.indexOf(PFX) === 0 && k.indexOf(PFX + "~") !== 0 && String(a[k]).trim() !== ""; });
+  var has = function (id) { return a[key(id)] !== undefined && String(a[key(id)]).trim() !== ""; };
+  var hasPre = function (p) { p = PFX + p; return keys.some(function (k) { return k.indexOf(p) === 0; }); };
+  DOCS.forEach(function (d) {
+    var total = 0;
+    d.secs.forEach(function (s) {
+      var n = 0;
+      s.fields.forEach(function (f) {
+        if (f.t === "note") return;
+        if (f.t === "tbl") { if (hasPre(f.fid + ".")) n++; } else if (has(f.fid)) n++;
+      });
+      total += n;
+      var el = app.querySelector('[data-cnt="' + s.sid + '"]'); if (el) el.textContent = n ? n + " answered" : "";
+    });
+    var label;
+    if (d.key === "letters") { var ln = letterUids().filter(function (u) { return has("let." + u + ".body") || has("let." + u + ".to"); }).length; label = ln + (ln === 1 ? " letter" : " letters"); }
+    else label = total + " answered";
+    var te = app.querySelector('[data-tabcnt="' + d.key + '"]'); if (te) te.textContent = label;
+  });
+  app.querySelectorAll("[data-sum]").forEach(function (el) {
+    var f = TBL[el.getAttribute("data-sum")], n = rowCount(f), tot = 0, any = false, r;
+    for (r = 1; r <= n; r++) { var v = parseFloat(String(getv(f.fid + "." + r + "." + f.sum)).replace(/[^0-9.\-]/g, "")); if (!isNaN(v)) { tot += v; any = true; } }
+    tot = Math.round(tot * 100) / 100;
+    el.className = "sumline" + (any ? (tot === 100 ? " good" : " bad") : "");
+    el.textContent = any ? "Shares add up to " + tot + "%" + (tot === 100 ? "." : ". They should add up to 100%.") : "";
+  });
+}
+
+/* ---------- Toast ---------- */
+var toastTimer;
+function toast(text, label, fn) {
+  var t = $("#toast"); t.innerHTML = "<span></span>"; t.firstChild.textContent = text;
+  if (label) { var b = document.createElement("button"); b.type = "button"; b.textContent = label; b.onclick = function () { t.hidden = true; fn(); }; t.appendChild(b); }
+  t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.hidden = true; }, label ? 12000 : 6000);
+}
+
+/* ---------- Export (.txt) ---------- */
+var indent = function (v) { return String(v).replace(/\r\n?/g, "\n").split("\n").map(function (l) { return "  " + l; }).join("\n"); };
+function fieldBlock(id, label, val) { return "@@" + id + "@@ " + label + "\n" + indent(val) + "\n\n"; }
+function docText(d, onlyUid) {
+  var out = "@@@ ================ " + d.title.toUpperCase() + " ================\n\n", any = false;
+  d.secs.forEach(function (s) {
+    var b = "";
+    if (onlyUid) return;
+    s.fields.forEach(function (f) {
+      if (f.t === "note") return;
+      if (f.t === "tbl") {
+        var n = rowCount(f), r;
+        for (r = 1; r <= n; r++) f.cols.forEach(function (c) { var id = f.fid + "." + r + "." + c.k, v = getv(id); if (v.trim()) b += fieldBlock(id, f.l + ", " + (f.item || "row") + " " + r + " - " + c.l, v); });
+      } else { var v = getv(f.fid); if (v.trim()) b += fieldBlock(f.fid, f.l, v); }
+    });
+    if (b) { any = true; out += "@@@ ---------- " + s.t + " ----------\n\n" + b; }
+  });
+  if (d.key === "letters") {
+    var uids = letterUids(), i = 0;
+    uids.forEach(function (u, idx) {
+      if (onlyUid && u !== onlyUid) return;
+      var b = "";
+      LORDER.forEach(function (x) { var id = "let." + u + "." + x[0], v = getv(id); if (v.trim()) b += fieldBlock(id, x[1], v); });
+      if (b) { any = true; out += "@@@ ---------- Letter " + (idx + 1) + (getv("let." + u + ".to") ? ": to " + getv("let." + u + ".to").replace(/\n/g, " ") : "") + " ----------\n\n" + b; }
+    });
+  }
+  return any ? out : "@@@ ================ " + d.title.toUpperCase() + " ================\n@@@ (nothing entered yet)\n\n";
+}
+function buildFile(keys, onlyUid) {
+  var names = keys.map(function (k) { return DOC[k].title; }).join("; ");
+  var head = "@@@ INTERNAL INK SOFTWORKS - LEGACY PLANNER\n@@@ File format: IIS-LEGACY-TXT 1\n@@@ Contains: " + names + "\n@@@ Saved on: " + today() + "\n@@@\n" +
+    "@@@ HOW TO USE THIS FILE\n@@@ Open the Legacy Planner page, choose \"Open a saved file\", and pick this file to carry on where you stopped.\n" +
+    "@@@ You can also read it, or edit the text under any heading, in a plain text editor. Please leave the lines that start with @@ exactly as they are.\n" +
+    (onlyUid ? "@@@ This file holds a single letter. Opening it adds that letter, or updates it if you already have it. Your other letters are kept.\n" : "") +
+    "@@@ This file holds private details. Keep it somewhere safe.\n\n";
+  return head + keys.map(function (k) { return docText(DOC[k], onlyUid); }).join("");
+}
+function download(name, text) {
+  var b = new Blob([text], { type: "text/plain;charset=utf-8" }), a = document.createElement("a");
+  a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500);
+}
+var safe = function (s) { return String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 30) || "letter"; };
+function countIn(text) { return (text.match(/^@@[A-Za-z0-9._~-]+@@/gm) || []).length; }
+function saveDocs(keys, label, name, onlyUid) {
+  var text = buildFile(keys, onlyUid), n = countIn(text);
+  if (!n) { toast("There is nothing to save yet. Fill in a few answers first."); return; }
+  download(name, text);
+  toast("Saved " + n + (n === 1 ? " answer" : " answers") + " to a .txt file (" + label + "). Keep it somewhere safe.");
+}
+
+/* ---------- Import (.txt) ---------- */
+function resolve(id) {
+  if (FIELD[id]) return FIELD[id];
+  var m = /^(.+)\.(\d+)\.([a-z0-9]+)$/.exec(id);
+  if (m && TBL[m[1]]) { var c = TBL[m[1]].cols.filter(function (x) { return x.k === m[3]; })[0]; if (c && +m[2] >= 1 && +m[2] <= 200) return c; }
+  m = /^let\.([a-z0-9]{6,16})\.([a-z]+)$/.exec(id);
+  if (m && LDEF[m[2]]) return LDEF[m[2]];
+  return null;
+}
+function normalize(def, val) {
+  val = String(val);
+  if (def.t === "chk") return /^\s*(y|yes|true|x|1|checked)/i.test(val) ? "Yes" : "";
+  if (def.t === "date") { val = val.trim(); return /^\d{4}-\d{2}-\d{2}$/.test(val) ? val : null; }
+  if (def.t === "sel") { var low = val.trim().toLowerCase(), hit = (def.opts || []).filter(function (o) { return o.toLowerCase() === low; })[0]; return hit || val.trim(); }
+  if (def.t === "area") return val;
+  return val.replace(/\s*\n\s*/g, " ").trim();
+}
+function parseFile(text) {
+  text = String(text).replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
+  var lines = text.split("\n"), cur = null, buf = [], raw = [], header = false, p = { fields: {}, docs: { will: 0, lw: 0, letters: 0 }, uids: {}, skipped: 0, header: false };
+  function flush() { if (cur !== null) raw.push([cur, buf.join("\n").replace(/\s+$/, "")]); cur = null; buf = []; }
+  lines.forEach(function (ln) {
+    if (ln.indexOf("@@@") === 0) { flush(); if (/IIS-LEGACY-TXT/.test(ln)) header = true; return; }
+    var m = /^@@([A-Za-z0-9._~-]+)@@ ?(.*)$/.exec(ln);
+    if (m) { flush(); cur = m[1]; return; }
+    if (cur !== null) buf.push(ln.indexOf("  ") === 0 ? ln.slice(2) : ln);
+  });
+  flush();
+  p.header = header;
+  raw.forEach(function (x) {
+    var id = x[0], def = resolve(id);
+    if (!def) { p.skipped++; return; }
+    var v = normalize(def, x[1]);
+    if (v === null) { p.skipped++; return; }
+    if (v === "") return;
+    p.fields[id] = v;
+    if (id.indexOf("will.") === 0) p.docs.will++;
+    else if (id.indexOf("lw.") === 0) p.docs.lw++;
+    else if (id.indexOf("let.g.") === 0) { p.docs.gen = (p.docs.gen || 0) + 1; }
+    else { var m2 = /^let\.([a-z0-9]+)\./.exec(id); if (m2) p.uids[m2[1]] = 1; }
+  });
+  p.docs.letters = Object.keys(p.uids).length;
+  p.total = Object.keys(p.fields).length;
+  return p;
+}
+var pl = function (n, w) { return n + " " + w + (n === 1 ? "" : "s"); };
+var pending = null;
+function showImport(name, p) {
+  var parts = [];
+  if (p.docs.will) parts.push("<b>After-Death Will:</b> " + pl(p.docs.will, "answer"));
+  if (p.docs.lw) parts.push("<b>Living Will & DNR:</b> " + pl(p.docs.lw, "answer"));
+  if (p.docs.letters) parts.push("<b>Letters:</b> " + p.docs.letters + (p.docs.letters === 1 ? " letter" : " letters"));
+  if (!p.docs.letters && p.docs.gen) parts.push("<b>Letters:</b> " + pl(p.docs.gen, "general answer"));
+  var how = [];
+  if (p.docs.will || p.docs.lw) how.push("Restoring replaces the " + [p.docs.will ? "After-Death Will" : "", p.docs.lw ? "Living Will" : ""].filter(Boolean).join(" and ") + " answers on this device with the ones in the file.");
+  if (p.docs.letters || p.docs.gen) how.push("Letters in the file are added, or updated if you already have them. Your other letters are kept.");
+  $("#importBox").innerHTML = '<p style="margin:14px 0 0">File <b>' + esc(name) + "</b> has " + parts.join(" &middot; ") + ".</p><p class=\"stepl\" style=\"margin:6px 0 0\">" + how.join(" ") + " You can undo it right after." + (p.skipped ? " " + p.skipped + " line" + (p.skipped === 1 ? "" : "s") + " could not be used and will be skipped." : "") + '</p><div class="toolbar"><button type="button" class="btn sm" data-importgo="1">Restore from this file</button><button type="button" class="btn sm alt" data-importcancel="1">Cancel</button></div>';
+}
+function clearImportBox() { $("#importBox").innerHTML = ""; pending = null; }
+function snapshot(docKeysList, what) {
+  var data = {};
+  docKeysList.forEach(function (k) { docKeys(DOC[k]).forEach(function (kk) { data[kk] = IISSave.get(kk); }); });
+  IISSave.set(UNDO, JSON.stringify({ t: Date.now(), what: what, docs: docKeysList, data: data }));
+  updateUndo();
+}
+function updateUndo() { var u = IISSave.get(UNDO); $("#undoBtn").hidden = !u; }
+function undo() {
+  var u; try { u = JSON.parse(IISSave.get(UNDO) || "null"); } catch (e) { u = null; }
+  if (!u) return;
+  u.docs.forEach(function (k) { wipe(DOC[k]); });
+  Object.keys(u.data).forEach(function (k) { IISSave.set(k, u.data[k]); });
+  IISSave.del(UNDO); updateUndo(); renderAll(); toast("Undone. Your earlier answers are back.");
+}
+function applyImport(p) {
+  var which = [];
+  if (p.docs.will) which.push("will");
+  if (p.docs.lw) which.push("lw");
+  if (p.docs.letters || p.docs.gen) which.push("letters");
+  snapshot(which, "import");
+  if (p.docs.will) wipe(WILL);
+  if (p.docs.lw) wipe(LIVING);
+  Object.keys(p.uids).forEach(function (u) { Object.keys(IISSave.all()).forEach(function (k) { if (k.indexOf(PFX + "let." + u + ".") === 0) IISSave.del(k); }); });
+  var maxRow = {};
+  Object.keys(p.fields).forEach(function (id) {
+    setv(id, p.fields[id]);
+    var m = /^(.+)\.(\d+)\.([a-z0-9]+)$/.exec(id);
+    if (m && TBL[m[1]]) maxRow[m[1]] = Math.max(maxRow[m[1]] || 0, +m[2]);
+  });
+  Object.keys(maxRow).forEach(function (t) { if (maxRow[t] > TBL[t].rows) IISSave.set(PFX + "~rows:" + t, String(maxRow[t])); });
+  var firstLetter = Object.keys(p.uids)[0];
+  renderAll();
+  var tgt = (p.docs.will ? "will" : p.docs.lw ? "lw" : "letters");
+  showTab(which.indexOf(active) >= 0 ? active : tgt);
+  toast("Restored " + pl(p.total, "answer") + " from your file.", "Undo", undo);
+}
+
+/* ---------- Tabs, clicks and typing ---------- */
+function showTab(k) {
+  active = DOC[k] ? k : "will";
+  DOCS.forEach(function (d) {
+    var pn = $("#panel-" + d.slug), tb = $("#tab-" + d.slug);
+    if (pn) pn.hidden = d.key !== active;
+    if (tb) tb.setAttribute("aria-selected", String(d.key === active));
+  });
+  try { history.replaceState(null, "", "#" + DOC[active].slug); } catch (e) {}
+  IISSave.set("iis-legacy-tab", active);
+}
+function rerenderTbl(fid) {
+  var el = app.querySelector('[data-tbl="' + fid + '"]'), tmp = document.createElement("div");
+  tmp.innerHTML = tblHtml(TBL[fid]); el.replaceWith(tmp.firstChild); refresh();
+}
+function setArmed(b, txt) { b.dataset.armed = "1"; b.dataset.old = b.textContent; b.textContent = txt; setTimeout(function () { if (b.dataset.armed) { b.textContent = b.dataset.old; b.dataset.armed = ""; } }, 4500); }
+function disarm(b) { if (b.dataset.old) b.textContent = b.dataset.old; b.dataset.armed = ""; }
+
+document.addEventListener("click", function (e) {
+  var b = e.target.closest("button"); if (!b) return;
+  var d = b.dataset;
+  if (d.tab) { showTab(d.tab); return; }
+  if (d.dlall) { saveDocs(["will", "lw", "letters"], "everything", "legacy-planner-all-" + today() + ".txt"); return; }
+  if (d.dl) { var dd = DOC[d.dl]; saveDocs([d.dl], dd.title, "legacy-planner-" + dd.slug + "-" + today() + ".txt"); return; }
+  if (d.dlletter) { saveDocs(["letters"], "one letter", "legacy-letter-" + safe(getv("let." + d.dlletter + ".to")) + "-" + today() + ".txt", d.dlletter); return; }
+  if (d.print) { window.print(); return; }
+  if (d.addrow) { var f = TBL[d.addrow]; IISSave.set(PFX + "~rows:" + f.fid, String(rowCount(f) + 1)); rerenderTbl(f.fid); return; }
+  if (d.delrow) {
+    var tf = TBL[d.delrow], n = rowCount(tf), used = tf.cols.some(function (c) { return getv(tf.fid + "." + n + "." + c.k).trim(); });
+    if (used && d.armed !== "1") { setArmed(b, "Tap again to remove row " + n + " and its answers"); return; }
+    tf.cols.forEach(function (c) { IISSave.del(key(tf.fid + "." + n + "." + c.k)); });
+    IISSave.set(PFX + "~rows:" + tf.fid, String(Math.max(tf.rows, n - 1))); rerenderTbl(tf.fid); return;
+  }
+  if (d.clear) {
+    if (d.armed !== "1") { setArmed(b, "Tap again to erase everything here"); return; }
+    disarm(b); snapshot([d.clear], "clear"); wipe(DOC[d.clear]); renderAll(); showTab(d.clear); toast("Cleared.", "Undo", undo); return;
+  }
+  if (d.undo) { undo(); return; }
+  if (d.addletter) {
+    var uid = Date.now().toString(36) + Math.random().toString(36).slice(2, 5), type = $("#newtype").value;
+    setv("let." + uid + ".created", today()); setv("let." + uid + ".type", type);
+    openSecs["let." + uid] = true; renderAll(); showTab("letters");
+    var ta = app.querySelector('[data-uid="' + uid + '"]'); if (ta) { ta.scrollIntoView(); var inp = ta.querySelector('[data-id$=".to"]'); if (inp) inp.focus(); } return;
+  }
+  if (d.dellet) {
+    if (d.armed !== "1") { setArmed(b, "Tap again to delete this letter"); return; }
+    snapshot(["letters"], "delete letter");
+    Object.keys(IISSave.all()).forEach(function (k) { if (k.indexOf(PFX + "let." + d.dellet + ".") === 0) IISSave.del(k); });
+    renderAll(); showTab("letters"); toast("Letter deleted.", "Undo", undo); return;
+  }
+  if (d.ins) {
+    var id = "let." + d.ins + ".body", ta2 = document.getElementById(id), cur = ta2.value;
+    ta2.value = (cur.trim() ? cur.replace(/\s+$/, "") + "\n\n" : "") + d.txt + "\n";
+    setv(id, ta2.value); grow(ta2); ta2.focus(); ta2.setSelectionRange(ta2.value.length, ta2.value.length); refresh(); return;
+  }
+  if (d.importgo) { if (pending) { applyImport(pending.p); } clearImportBox(); return; }
+  if (d.importcancel) { clearImportBox(); return; }
+});
+
+function onEdit(e) {
+  var el = e.target, id = el.dataset && el.dataset.id; if (!id) return;
+  var v = el.type === "checkbox" ? (el.checked ? "Yes" : "") : el.value;
+  setv(id, v);
+  if (el.tagName === "TEXTAREA") grow(el);
+  var m = /^let\.([a-z0-9]+)\.([a-z]+)$/.exec(id);
+  if (m && m[1] !== "g") {
+    var u = m[1];
+    if (m[2] === "to") { var tt = app.querySelector('[data-ltitle="' + u + '"]'); if (tt) { var idx = letterUids().indexOf(u); tt.textContent = "Letter " + (idx + 1) + (v.trim() ? ": to " + v : ""); } }
+    if (m[2] === "type" && e.type === "change") { var pr = app.querySelector('[data-prompts="' + u + '"]'); if (pr) pr.innerHTML = promptsHtml(v, u); }
+    if (m[2] === "body") { var wc = app.querySelector('[data-wc="' + u + '"]'); if (wc) { var w = (v.trim().match(/\S+/g) || []).length; wc.textContent = w + " words"; } }
+  }
+  refresh();
+}
+app.addEventListener("input", onEdit);
+app.addEventListener("change", function (e) { if (e.target.type !== "text" && e.target.tagName !== "TEXTAREA") onEdit(e); });
+app.addEventListener("toggle", function (e) { var d = e.target; if (d.dataset && d.dataset.sid) openSecs[d.dataset.sid] = d.open; }, true);
+
+$("#importFile").addEventListener("change", function (e) {
+  var f = e.target.files && e.target.files[0]; if (!f) return;
+  var r = new FileReader();
+  r.onload = function () {
+    var p = parseFile(String(r.result));
+    if (!p.header && !p.total) { $("#importBox").innerHTML = '<p class="stepl" style="margin:14px 0 0">That does not look like a Legacy Planner file, so nothing was changed. If it is a full "Back up or restore my progress" file (.json), use the box at the bottom of the page instead.</p>'; pending = null; }
+    else if (!p.total) { $("#importBox").innerHTML = '<p class="stepl" style="margin:14px 0 0">That file has no answers in it, so nothing was changed.</p>'; pending = null; }
+    else { pending = { p: p }; showImport(f.name, p); }
+    e.target.value = "";
+  };
+  r.onerror = function () { $("#importBox").innerHTML = '<p class="stepl" style="margin:14px 0 0">That file could not be read.</p>'; };
+  r.readAsText(f);
+});
+
+/* Printing: open every section of the shown document, then put things back */
+var beforeOpen = null;
+window.addEventListener("beforeprint", function () {
+  var pn = app.querySelector('[role="tabpanel"]:not([hidden])'); if (!pn) return;
+  beforeOpen = []; pn.querySelectorAll("details").forEach(function (d) { beforeOpen.push([d, d.open]); d.open = true; });
+  pn.querySelectorAll("textarea").forEach(grow);
+});
+window.addEventListener("afterprint", function () { if (beforeOpen) beforeOpen.forEach(function (x) { x[0].open = x[1]; }); beforeOpen = null; });
+
+/* ---------- Start ---------- */
+var h = (location.hash || "").slice(1), fromHash = DOCS.filter(function (d) { return d.slug === h; })[0];
+var saved = IISSave.get("iis-legacy-tab");
+active = fromHash ? fromHash.key : (DOC[saved] ? saved : "will");
+renderAll();
+window.addEventListener("hashchange", function () { var d = DOCS.filter(function (x) { return x.slug === (location.hash || "").slice(1); })[0]; if (d) showTab(d.key); });
+$("#backupPanel").innerHTML = "<h2>Back up or restore everything</h2><p class=\"legal\">This one backs up every tool on this site that saves on your device, in a single file, and brings it all back on another device. The .txt files above are for each planning tool on its own.</p>" + IISSave.panelHtml({ btn: "btn alt" });
+updateUndo();
+})();
+</script>
+</body>
+</html>
