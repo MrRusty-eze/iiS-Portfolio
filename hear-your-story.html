@@ -127,23 +127,50 @@ footer{padding:0 0 50px;opacity:.7;font-size:.88rem}
 (function(){
   // {p} = "you" prompts are written to the parent. Items can be a string, or {m:..., d:...} for a Mom/Dad-specific version.
   var CHAPTERS=[
-    {t:"Where you began",i:"The earliest chapters, before you remember choosing anything.",q:[
+    {n:14,t:"Quick answers",i:"Warm-ups. A word or a line is plenty.",q:[
+      "How do you take your coffee or tea?",
+      "How do you like your eggs?",
+      "What is your favourite ice cream flavour?",
+      "What is your favourite season, and your favourite colour?",
+      "What would you pick for your last meal?",
+      "Do you prefer to cook or to clean?",
+      "Have you ever collected anything?",
+      "What song would you sing at karaoke?",
+      "What do you do better than anyone else in the family?"
+    ]},
+    {n:0,t:"Where you began",i:"The earliest chapters, before you remember choosing anything.",q:[
       "Where and when were you born, and what have you been told about that day?",
       "How did you get your name? Did you ever have a nickname?",
       "What do you know about the home you lived in as a very small child?",
       "What is your earliest memory?",
       {m:"What did your own mother tell you about what you were like as a baby?",d:"What did your parents tell you about what you were like as a baby?"}
     ]},
-    {t:"Growing up",i:"Everyday life as a kid.",q:[
+    {n:11,t:"The year you were born",i:"Optional and a little playful. Guesses are welcome.",q:[
+      "What do you know about what was going on in the world the year you were born?",
+      "What songs, movies or TV shows were popular when you were small?",
+      "What do you think a loaf of bread, a gallon of milk, a gallon of gas and a movie ticket cost back then?"
+    ]},
+    {n:1,t:"Growing up",i:"Everyday life as a kid.",q:[
       "Describe the house or apartment you remember best. What did it smell and sound like?",
       "Who was in your family growing up, and what was each person like?",
       "What did a normal weekday look like? What about a Sunday or a holiday?",
       "What did you eat that you still think about?",
       "What chores did you have, and did you ever try to get out of them?",
       "Who were your best friends, and what did you get up to together?",
-      "What toys, games, shows or songs defined your childhood?"
+      "What toys, games, shows or songs defined your childhood?",
+      "Who are your brothers and sisters, if you have any? What was each one like, and what were you like together?"
     ]},
-    {t:"School years",i:"Classrooms, crushes and close calls.",q:[
+    {n:9,t:"Your parents and grandparents",i:"The people who came before you.",q:[
+      "What three words would you use to describe your mother? What about your father?",
+      "Where did your parents grow up, and how did they meet?",
+      "What was their relationship like?",
+      "Did either of them have a special talent or a quirk you remember?",
+      "What was your mother's maiden name, and where does the family come from?",
+      "What family traditions came from your parents or grandparents?",
+      "What do you know about your grandparents, and what do you wish you had asked them?",
+      "In what ways are you most like your parents, and least like them?"
+    ]},
+    {n:2,t:"School years",i:"Classrooms, crushes and close calls.",q:[
       "What was school like for you? Did you love it, dread it, or something in between?",
       "Which teacher do you remember most, and why?",
       "What were you good at? What were you terrible at?",
@@ -151,7 +178,14 @@ footer{padding:0 0 50px;opacity:.7;font-size:.88rem}
       "What did you dream of becoming when you were a teenager?",
       "What was your first job, and what did it teach you?"
     ]},
-    {t:"Love and family",i:"The people who became your people.",q:[
+    {n:10,t:"Teen years",i:"Hair, friends and the freedom of wheels.",q:[
+      "How did you dress and style your hair as a teenager?",
+      "Did you hang out with a big group or a few close friends? Are you still in touch?",
+      "What was a normal weekend night like?",
+      "Did you have a curfew, and did you always keep it?",
+      "What kind of car did you learn to drive in?"
+    ]},
+    {n:3,t:"Love and family",i:"The people who became your people.",q:[
       "Tell me about your first crush or first date.",
       {m:"How did you and Dad meet? What did you first think of him?",d:"How did you and Mom meet? What did you first think of her?",gm:"How did you and Grandpa meet? What did you first think of him?",gd:"How did you and Grandma meet? What did you first think of her?"},
       "When did you know it was serious?",
@@ -160,21 +194,29 @@ footer{padding:0 0 50px;opacity:.7;font-size:.88rem}
       "What do you remember about the day I was born?",
       "What was I like as a little kid? What did I do that made you laugh?"
     ]},
-    {t:"Work and purpose",i:"What you did with your days.",q:[
+    {n:12,t:"Raising kids",i:"What it was like on the parent side.",q:[
+      "Is there a song you used to sing to your kids when they were little?",
+      "What books did you read aloud to them?",
+      "What trick did you use to calm a baby who was upset?",
+      "What is the biggest difference between how kids are raised now and how you raised yours?",
+      "Is there anything you would change about how you raised your kids?",
+      {m:"Knowing what you know now, what advice would you give yourself as a new mother?",d:"Knowing what you know now, what advice would you give yourself as a new father?"}
+    ]},
+    {n:4,t:"Work and purpose",i:"What you did with your days.",q:[
       "What jobs have you had, and which one did you like most?",
       "What are you proudest of from your working life?",
       "What was the hardest thing you had to figure out on your own?",
       "If you could have tried a completely different career, what would it have been?",
       "What did you learn about money, good or bad?"
     ]},
-    {t:"Hard times and brave choices",i:"Only answer what you are comfortable sharing.",q:[
+    {n:5,t:"Hard times and brave choices",i:"Only answer what you are comfortable sharing.",q:[
       "What was one of the toughest stretches of your life, and what got you through it?",
       "Tell me about a risk you took that worked out.",
       "Tell me about a decision you would make differently now.",
       "Who showed up for you when you really needed someone?",
       "What are you still working on forgiving, in yourself or someone else?"
     ]},
-    {t:"Who you are",i:"The little things that make you you.",q:[
+    {n:6,t:"Who you are",i:"The little things that make you you.",q:[
       "What are your favourite foods, songs, movies and places?",
       "What makes you laugh until you cry?",
       "What do you do to relax or recharge?",
@@ -182,7 +224,16 @@ footer{padding:0 0 50px;opacity:.7;font-size:.88rem}
       "What is a hobby or skill you wish you had more time for?",
       "Where is the best place you have ever travelled, and where do you still want to go?"
     ]},
-    {t:"What you have learned",i:"Words of wisdom, big and small.",q:[
+    {n:13,t:"Faith and beliefs",i:"Entirely optional. Skip anything that doesn't fit your family.",q:[
+      "Were your parents religious or spiritual when you were a kid? How did they show it?",
+      "How have your beliefs changed over your life?",
+      "Do you have a spiritual or religious practice now? Do you pray, and to whom?",
+      "Who has influenced your faith or your values, and how?",
+      "Do you think fate or free will has more impact on our lives?",
+      "What do you think is the purpose of life?",
+      "Have you ever experienced something you would call a miracle?"
+    ]},
+    {n:7,t:"What you have learned",i:"Words of wisdom, big and small.",q:[
       "What do you believe matters most in life?",
       "What advice would you give to your younger self?",
       "What is the best advice you ever received, and who gave it?",
@@ -191,7 +242,7 @@ footer{padding:0 0 50px;opacity:.7;font-size:.88rem}
       "What would you say to me about the life ahead of me?",
       "Is there anything you have always wanted to tell me but haven't yet?"
     ]},
-    {t:"Being a grandparent",g:true,i:"For Grandma and Grandpa.",q:[
+    {n:8,t:"Being a grandparent",g:true,i:"For Grandma and Grandpa.",q:[
       "What was it like when you found out you were going to be a grandparent?",
       "What do you remember about the first time you held me?",
       "What do you most love doing with your grandchildren?",
@@ -209,6 +260,7 @@ footer{padding:0 0 50px;opacity:.7;font-size:.88rem}
   function set(k,v){IISSave.set(k,v)}
   function del(k){IISSave.del(k)}
   function isG(){return role==="grandma"||role==="grandpa"}
+  function cid(c,ci){return c.n!==undefined?c.n:ci}
   function key(id){return"story:"+slot+":"+id}
   function copiesOf(r){try{var a=JSON.parse(get("story:copies:"+r)||"[]");return Array.isArray(a)?a:[]}catch(e){return[]}}
   function copyLabel(){var n=slot.split("+")[1],c=copiesOf(role).filter(function(x){return String(x.n)===n})[0];return c?c.label:""}
@@ -227,7 +279,7 @@ footer{padding:0 0 50px;opacity:.7;font-size:.88rem}
       var h=document.createElement("h2");h.textContent=c.t;s.appendChild(h);
       var p=document.createElement("p");p.className="intro";p.textContent=c.i;s.appendChild(p);
       c.q.forEach(function(q,qi){
-        var id=ci+"-"+qi, d=document.createElement("div");d.className="q";
+        var id=cid(c,ci)+"-"+qi, d=document.createElement("div");d.className="q";
         var l=document.createElement("label");l.setAttribute("for","t"+id);l.textContent=qText(q);
         var t=document.createElement("textarea");t.id="t"+id;t.rows=3;
         t.value=get(key(id))||"";
@@ -285,7 +337,7 @@ footer{padding:0 0 50px;opacity:.7;font-size:.88rem}
     var inp=document.getElementById("copyName"),label=inp.value.trim();
     if(!label){inp.focus();return}
     var arr=copiesOf(role),n=arr.reduce(function(m,c){return Math.max(m,c.n)},1)+1,ns=role+"+"+n;
-    CHAPTERS.forEach(function(c,ci){c.q.forEach(function(q,qi){var v=get(key(ci+"-"+qi));if(v)set("story:"+ns+":"+ci+"-"+qi,v)})});
+    CHAPTERS.forEach(function(c,ci){c.q.forEach(function(q,qi){var v=get(key(cid(c,ci)+"-"+qi));if(v)set("story:"+ns+":"+cid(c,ci)+"-"+qi,v)})});
     var nm=get("story:"+slot+":name");if(nm)set("story:"+ns+":name",nm);
     arr.push({n:n,label:label});set("story:copies:"+role,JSON.stringify(arr));
     inp.value="";setRole(role,ns);window.scrollTo(0,0);
@@ -297,7 +349,7 @@ footer{padding:0 0 50px;opacity:.7;font-size:.88rem}
       setTimeout(function(){b.dataset.armed="";b.textContent="Delete this copy"},4000);return;
     }
     var n=slot.split("+")[1];
-    CHAPTERS.forEach(function(c,ci){c.q.forEach(function(q,qi){del(key(ci+"-"+qi))})});
+    CHAPTERS.forEach(function(c,ci){c.q.forEach(function(q,qi){del(key(cid(c,ci)+"-"+qi))})});
     del("story:"+slot+":name");
     set("story:copies:"+role,JSON.stringify(copiesOf(role).filter(function(c){return String(c.n)!==n})));
     b.dataset.armed="";b.textContent="Delete this copy";
@@ -331,7 +383,7 @@ footer{padding:0 0 50px;opacity:.7;font-size:.88rem}
       return;
     }
     allTAs.forEach(function(x,i){});
-    CHAPTERS.forEach(function(c,ci){c.q.forEach(function(q,qi){del(key(ci+"-"+qi))})});
+    CHAPTERS.forEach(function(c,ci){c.q.forEach(function(q,qi){del(key(cid(c,ci)+"-"+qi))})});
     del("story:"+slot+":name");
     b.dataset.armed="";b.textContent="Clear this journal";
     build();
