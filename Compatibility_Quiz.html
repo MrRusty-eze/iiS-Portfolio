@@ -224,13 +224,13 @@ body{font-size:10pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 <a class="report-tab" href="feedback.html"><span class="long">Report an issue / Request a change</span><span class="short">Report / Request</span></a>
 <script>window.addEventListener("error",function(e){var a=document.getElementById("app");if(a&&!a.innerHTML)a.innerHTML='<div class="panel"><h2 style="margin-top:0">The quiz could not load</h2><p>Part of this page is out of date or cached. Refresh the page. If it still shows this, all of these files need to be uploaded together: Compatibility_Quiz.html, compatibility-core.js and iis-save.js.</p><p class="stepl">Technical detail: '+String(e.message).replace(/[<>&]/g,"")+"</p></div>"});</script>
 <script src="iis-save.js?v=4"></script>
-<script src="compatibility-core.js?v=6"></script>
+<script src="compatibility-core.js?v=7"></script>
 <script>
 var IC=window.IISCMP,S=IC.S,MODES=IC.MODES,KEY="iis-compare-v1",KEY2="iis-compare-v2",flat=IC.flat,N=flat.length,
 app=document.getElementById("app"),st={mode:"P",ans:[],view:"intro",cur:0,inc:freshInc(),dbk:{},adult:false,fc:"",msg:""};
 function freshInc(){var o={};IC.GKEYS.forEach(function(g){o[g]=false});return o}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-function P(t){return esc(t.replace(/\{p\}/g,MODES[st.mode]))}
+function P(t){var m=MODES[st.mode];return esc(t.replace(/\{P\}/g,m[0].toUpperCase()+m.slice(1)).replace(/\{p\}/g,m))}
 /* Which sections apply to this kind of relationship. Core sections first, then side quizzes. */
 function core(){var r=[];S.forEach(function(s,si){if(IC.on(s,st.mode)&&!s.side)r.push(si)});return r}
 function sides(){var r=[],seen={};S.forEach(function(s,si){if(IC.on(s,st.mode)&&s.side){if(!seen[s.side]){seen[s.side]={name:s.side,secs:[]};r.push(seen[s.side])}seen[s.side].secs.push(si)}});return r}

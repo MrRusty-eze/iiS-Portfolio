@@ -223,14 +223,14 @@ body{font-size:10pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 <footer class="site-footer"><div class="wrap">&copy; Internal Ink Softworks</div></footer>
 <a class="report-tab" href="feedback.html"><span class="long">Report an issue / Request a change</span><span class="short">Report / Request</span></a>
 <script src="iis-save.js?v=4"></script>
-<script src="compatibility-core.js?v=6"></script>
+<script src="compatibility-core.js?v=7"></script>
 <script src="soul-core.js?v=2"></script>
 <script>
 var SO=window.IISSOUL,I=window.IISCMP,S=I.S,flat=I.flat,keys=I.keys,SC=I.SC,TC=I.TC,MODES=I.MODES,KIND=I.KIND,ORDER=I.ORDER;
 var app=document.getElementById("app"),st={a:"",b:"",sa:"",sb:"",na:"",nb:"",msg:"",res:null,soul:null,fill:{a:{},b:{}},last:""};
 
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-function fillP(t,mode){return mode?t.replace(/\{p\}/g,MODES[mode]):t.replace(/my \{p\}/g,"the other person").replace(/\{p\}/g,"other person")}
+function fillP(t,mode){return mode?t.replace(/\{P\}/g,MODES[mode][0].toUpperCase()+MODES[mode].slice(1)).replace(/\{p\}/g,MODES[mode]):t.replace(/\{P\}/g,"Other person").replace(/my \{p\}/g,"the other person").replace(/\{p\}/g,"other person")}
 function nameOf(w){return (w==="a"?st.na:st.nb).trim()||(w==="a"?"Person 1":"Person 2")}
 function plural(n,w){return n+" "+w+(n===1?"":"s")}
 
