@@ -15,8 +15,22 @@ window.IIS_MAIL = {
   accessKey: "PASTE-YOUR-WEB3FORMS-ACCESS-KEY-HERE",
   endpoint: "https://api.web3forms.com/submit",
   formsubmitEmail: "",
-  timeoutMs: 12000
+  timeoutMs: 12000,
+  /* Shown under the Soul Animal Quiz sign-up form once sending is set up. Say what the details are used for, how long
+     they are kept, and how to ask for them to be deleted. Leave empty to show nothing extra. */
+  privacyNote: "",
+  /* Optional link to a privacy page. Leave empty to show no link. */
+  privacyUrl: ""
 };
+
+/* Which form service is filled in above: "Web3Forms", "FormSubmit", or "" when neither is. The Soul Animal Quiz only asks
+   for a name and email when this is not empty, so it never says details are sent when nothing is sent. */
+window.iisMailService = function () {
+  var cfg = window.IIS_MAIL;
+  if (cfg.accessKey && !/^PASTE/i.test(cfg.accessKey)) return "Web3Forms";
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cfg.formsubmitEmail || "") ? "FormSubmit" : "";
+};
+window.iisMailReady = function () { return !!window.iisMailService(); };
 
 /* iisSend({ subject, name, email, ...anything else }) -> Promise<{ ok, setup, message }>
    The visitor's email is set as Reply-To, so pressing Reply in your inbox writes back to them. */
