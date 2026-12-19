@@ -12,7 +12,7 @@
 
    If both are filled in, Web3Forms is used. */
 window.IIS_MAIL = {
-  accessKey: "PASTE-YOUR-WEB3FORMS-ACCESS-KEY-HERE",
+  accessKey: "8e3f92d6-cbab-42a8-a796-59cc61a6ffb8",
   endpoint: "https://api.web3forms.com/submit",
   formsubmitEmail: "",
   timeoutMs: 12000,
