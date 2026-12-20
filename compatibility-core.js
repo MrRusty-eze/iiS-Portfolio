@@ -8,7 +8,7 @@
    answer options, and which side was A. Two people on different versions of the quiz can then be compared on
    the questions they share, even if the order, the other questions or the number of answer options differ.
    Changing the wording of a question gives it a new fingerprint, so it counts as a new question.
-   Older IIS1 codes (60 answers by position) still work and are matched against this bank. */
+   Older IIS1 codes (60 answers by position) still work: they are read against LEGACY, the fixed list of those 60 questions, so growing a section never shifts them. */
 (function () {
 /* kq (optional) = the original wording of each question in a section. It keeps the saved-answer fingerprint steady when the wording is improved, so old answers and codes still match. */
 /* Answer scales. A section picks one with sk:"will" | "bnd" | "int"; no sk means the default Need to Dealbreaker scale.
@@ -27,6 +27,38 @@ var SCALES = {
   int:  { l: ["Love it", "Curious", "Open if you want", "Rather not", "Hard no"],
           d: ["I love this and want it in our life together.", "I am curious and would like to explore it.", "I am open to it if my {p} wants to.", "I would rather not.", "A hard limit. I will not do or accept this."] }
 };
+/* Disability & access (section 9). Every topic is asked both ways.
+   ACC[i] = [what I would do for my partner, what I would want from my partner].
+   "Partner" is written out on purpose, so the wording is the same in every mode.
+   All "Me for Partner" questions come first and all "Partner for Me" questions (your own access needs, private by default)
+   come last, because private items must sit together at the end of a section. Only the first 3 are required (k:3); the rest can be skipped.
+   ACC_KQ keeps the original wording of the 6 original questions, so answers and codes made before this change still match.
+   Edit a topic's text here and both directions update. Changing the words gives the question a new fingerprint. */
+var ACC = [
+  ["adapting plans so everyone can take part", "adapting plans so everyone can take part"],
+  ["slowing down or pausing for pain or fatigue", "slowing down or pausing for pain or fatigue"],
+  ["learning about their condition or access tools", "learning about my condition or access tools"],
+  ["quiet, low-sensory spaces (low noise, light or crowds)", "quiet, low-sensory spaces (low noise, light or crowds)"],
+  ["flexible plans, with canceling never met by guilt", "flexible plans, with canceling never met by guilt"],
+  ["extra time, reminders or being a support person", "extra time, reminders or a support person"],
+  ["helping with their wheelchair, walker, cane or other mobility device, such as pushing, loading it into the car or keeping it charged", "helping with my wheelchair, walker, cane or other mobility device, such as pushing, loading it into the car or keeping it charged"],
+  ["planning outings and trips around step-free access, elevators, accessible parking and accessible restrooms", "planning outings and trips around step-free access, elevators, accessible parking and accessible restrooms"],
+  ["making changes to our home for access, such as ramps, grab bars, wider doorways, a step-free shower or clear walkways", "making changes to our home for access, such as ramps, grab bars, wider doorways, a step-free shower or clear walkways"],
+  ["keeping adaptive hand tools around the home, such as easy-grip utensils, jar openers, reachers and ergonomic handles", "keeping adaptive hand tools around the home, such as easy-grip utensils, jar openers, reachers and ergonomic handles"],
+  ["taking over tasks that need grip, strength or fine hand control, such as jars, lids, lifting, carrying or repairs", "taking over tasks that need grip, strength or fine hand control, such as jars, lids, lifting, carrying or repairs"],
+  ["dividing household tasks by ability and energy on the day, not strictly evenly", "dividing household tasks by ability and energy on the day, not strictly evenly"],
+  ["using communication supports such as captions, sign language, text instead of calls, large print or screen readers", "using communication supports such as captions, sign language, text instead of calls, large print or screen readers"],
+  ["having a service or assistance animal in our home and on outings", "having a service or assistance animal in our home and on outings"],
+  ["believing and planning around symptoms that are invisible or change from day to day", "believing and planning around symptoms that are invisible or change from day to day"],
+  ["helping with personal care, medication, treatments or medical equipment, such as bathing, dressing, reminders or supplies", "helping with personal care, medication, treatments or medical equipment, such as bathing, dressing, reminders or supplies"],
+  ["paid carers, aides or support workers coming into our home", "paid carers, aides or support workers coming into our home"],
+  ["sharing the cost of equipment, therapies and home changes", "sharing the cost of equipment, therapies and home changes"],
+  ["asking first before helping, instead of assuming or taking over", "asking first before helping, instead of assuming or taking over"]
+];
+var ACC_Q = ACC.map(function (t) { return "Me for Partner: " + t[0]; }).concat(ACC.map(function (t) { return "Partner for Me: " + t[1]; }));
+var ACC_KQ = ACC_Q.map(function () { return null; });
+["For my {p}: adapting plans so everyone can take part", "For my {p}: slowing down or pausing for pain or fatigue", "For my {p}: learning about their condition or access tools"].forEach(function (t, i) { ACC_KQ[i] = t; });
+["For me: quiet, low-sensory spaces (low noise, light or crowds)", "For me: flexible plans, with canceling never met by guilt", "For me: extra time, reminders or a support person"].forEach(function (t, i) { ACC_KQ[ACC.length + 3 + i] = t; });
 var S=[
 {n:"Core values",t:"t",d:"In each pair, which matters more to you? Choose Either if both matter equally.",q:[["Honesty, even when it hurts","Kindness, even if it softens the truth"],["Freedom and independence","Security and stability"],["Tradition and roots","Change and reinvention"],["Achievement and ambition","Contentment and ease"],["Community and belonging","Privacy and self-reliance"],["Fairness above all","Loyalty above all"]]},
 {n:"Needs vs. wants",sk:"imp",d:"How much do you need each of these in your life with a {p}? Need means it has to be there. Want means you would like it. Not for me means you would rather not have it at all.",t:"s",q:["Daily time completely alone","A predictable routine","My own private space at home","Frequent affection and touch","A say in big money decisions","Being told out loud that I am appreciated"]},
@@ -36,7 +68,7 @@ var S=[
 {n:"Personality & social style",t:"t",d:"In each pair, which sounds more like how you act around people? Choose Either if it depends.",q:[["Big social circles","A few close people"],["Talk out conflict right away","Cool off first, talk later"],["Plan everything ahead","Go with the flow"],["Say what I feel directly","Show it through actions"],["Deep, serious talks","Light and playful banter"],["Lead and decide","Follow and support"]]},
 {n:"Quirks & habits",sk:"imp",t:"s",d:"Small, low-stakes personality quirks. How do you feel about having these around you?",q:["Giving pets or objects their own voices","Late-night snacking","Loud singing around the house","Music or TV always on in the background","Keeping every sentimental little thing","Inside jokes and running bits"]},
 {n:"Food & eating",t:"s",d:"How do you feel about each of these when it comes to food? If a limit is a medical need or an allergy, choose Need.",q:["Eating together most days","Trying unusual or unfamiliar foods","Cooking at home over eating out","Dietary rules followed in a shared kitchen","Spicy food","Set meal times"]},
-{n:"Disability & access",t:"s",o:3,g:"acc",d:"Questions marked \"Me for {P}\" ask what you would do to support your {p}. Questions marked \"{P} for Me\" ask what you would want from your {p}. Your own answers are private by default, and you can skip any question.",q:["Me for {P}: adapting plans so everyone can take part","Me for {P}: slowing down or pausing for pain or fatigue","Me for {P}: learning about their condition or access tools","{P} for Me: quiet, low-sensory spaces (low noise, light or crowds)","{P} for Me: flexible plans, with canceling never met by guilt","{P} for Me: extra time, reminders or a support person"],kq:["For my {p}: adapting plans so everyone can take part","For my {p}: slowing down or pausing for pain or fatigue","For my {p}: learning about their condition or access tools","For me: quiet, low-sensory spaces (low noise, light or crowds)","For me: flexible plans, with canceling never met by guilt","For me: extra time, reminders or a support person"]},
+{n:"Disability & access",t:"s",k:3,o:ACC.length,g:"acc",d:"Every topic is asked both ways. Questions marked \"Me for Partner\" ask what you would do for your partner. Questions marked \"Partner for Me\" ask what you would want from your partner. Only the first three questions are required, so skip anything else you like. Your \"Partner for Me\" answers are private by default.",q:ACC_Q,kq:ACC_KQ},
 {n:"Future & life goals",t:"t",d:"What kind of life do you want to build over the long run? In each pair, which sounds more like you?",q:[["Kids in my future","No kids"],["A settled home base","A life on the move"],["A big business or creative project","A steady, simple life"],["Living near family","Living far from family"],["Spiritual practice woven into daily life","Spirituality kept personal and private"],["Growing old in one place","Growing old exploring"]]},
 {n:"Non-negotiables",t:"s",d:"What must be true for this to work? Choose Need for what has to be there. Dealbreaker means you could not accept it, so keep it for lines you would not cross.",q:["Being told the truth, even when it is uncomfortable","No yelling or name-calling in arguments","No silent treatment in arguments","A real apology when I have been wronged","Being asked before my things are used or moved","Time and space for my own friends and interests","A {p} who keeps their word and follows through"]},
 {n:"Willingness to compromise",t:"s",sk:"will",d:"How willing are you to do each of these for a {p}? Must be willing means you need both of you to be. I won't means it is off the table for you.",q:["Changing my daily schedule to fit my {p}'s","Sharing space or things I would rather keep to myself","Letting my {p} have the final say on something that matters to me","Apologizing first when I am only partly wrong","Going to a counselor, mediator or house meeting when we are stuck","Spending time with people or family I would not choose"]},
@@ -119,6 +151,9 @@ function key(f) {
   return { id: h5("t:" + (o ? b + "|" + a : a + "|" + b)), o: o };
 }
 
+/* The original 60 questions in their original positions (5-character fingerprint + orientation digit). IIS1 codes and the oldest saved
+   answers are by position, so they are read against this list. Never edit it. */
+var LEGACY = ["8ebb70","c82320","980001","175e70","7ec5d0","2b7f30","fa3240","cdc240","9946b0","09b450","355c90","8cea40","872c10","6a2720","ef1761","f52841","6b10b0","acd431","aea910","3115c0","e1a840","a9d120","ba1740","b8bb90","7a8a00","47bae0","d07d60","383f40","5cf4b0","f04590","aa1dd1","5dffb1","775021","acbdb0","9542c0","cfb6f1","8f0d10","2c9980","c90290","fb2210","3c9de0","3edfd0","0101b0","471860","64ecd0","974bd0","df9c60","2e3b60","fce660","2d1e80","0a83e0","b21c50","70fef0","d62590","10b7a0","fae141","98d5c0","b2ed41","ff93a0","6d4251"];
 /* Pair questions where a person may tick "this is a dealbreaker for me" (named by the A side of the pair). */
 var DB_OK = ["Kids in my future", "Exclusive from the start", "Spiritual practice woven into daily life", "I believe in a god or higher power",
   "I would relocate for someone I love", "Live abroad at some point", "Shared accounts, everything open", "Avoid debt at nearly any cost"];
@@ -130,7 +165,7 @@ var dbSet = {}, hotSet = {};
 DB_OK.forEach(function (t) { dbSet[norm(t)] = 1; }); HOT.forEach(function (t) { hotSet[norm(t)] = 1; });
 /* Private groups: answers stay off the shared code unless the person includes the group. */
 var GROUPS = {
-  acc: { inc: "Include my access needs (the last three of the Disability & access section) in my shared code.", note: "Your access needs are never included in a shared code unless you choose that at the end." },
+  acc: { inc: "Include my access needs (the \"Partner for Me\" questions in the Disability & access section) in my shared code.", note: "Your access needs are never included in a shared code unless you choose that at the end." },
   int: { inc: "Include my intimacy answers (Intimacy & boundaries extra topic) in my shared code.", note: "Private by default. These answers are never included in a shared code unless you tick the box on the results page. Skip anything you like." },
   rel: { inc: "Include my religion and belief answers (Religion & spirituality extra topic) in my shared code.", note: "Private by default. These answers are never included in a shared code unless you tick the box on the results page. Skip anything you like." },
   mh: { inc: "Include my mental health and hard-times answers (Mental health & hard times extra topic) in my shared code.", note: "Private by default. These answers are never included in a shared code unless you tick the box on the results page. Skip anything you like." },
@@ -147,6 +182,9 @@ S.forEach(function (s, si) { s.q.forEach(function (q, qi) {
   if (seen[k.id] && window.console) console.warn("Compatibility: two questions share a fingerprint:", q);
   seen[k.id] = 1; flat.push(f); keys.push(k);
 }); });
+
+/* legacyIdx[i] = where original question i now sits in this bank (or -1). Used to carry the oldest saved answers forward. */
+var legacyIdx = LEGACY.map(function (c) { var id = c.slice(0, 5), j; for (j = 0; j < keys.length; j++) if (keys[j].id === id) return j; return -1; });
 
 /* IIS2 item = 5 hex (question) + options count + orientation + answer = 8 characters. */
 /* inc: true = share every private answer; or an object like { acc: true, int: false } by private group. */
@@ -173,7 +211,7 @@ function parse(s) {
   s = s || "";
   var m = /IIS1-([PFRM])-([0-4x]{60})(?![0-9a-z])/i.exec(s), items = {}, i;
   if (m) {
-    m[2].toLowerCase().split("").forEach(function (c, i) { items[keys[i].id] = { v: c === "x" ? "x" : +c, n: 5, o: keys[i].o }; });
+    m[2].toLowerCase().split("").forEach(function (c, i) { items[LEGACY[i].slice(0, 5)] = { v: c === "x" ? "x" : +c, n: 5, o: +LEGACY[i].charAt(5) }; });
     return { ver: "IIS1", mode: m[1].toUpperCase(), items: items, count: 60 };
   }
   m = /IIS2-([PFRM])-((?:[0-9a-f]{5}[2-9][0-3][0-8x]){1,1000})(?![0-9a-z])/i.exec(s);
@@ -210,6 +248,6 @@ function label(f, v) { return scale(f)[v]; }
 /* A hard line: ticked as a dealbreaker, or the far end of a scale whose far end already means one. */
 function isHard(f, v, flag) { if (typeof v !== "number") return false; if (flag && v !== 2) return true; return f.t === "s" && S[f.si].sk !== "imp" && v === 4; }
 
-window.IISCMP = { S: S, SC: SC, TC: TC, MODES: MODES, KIND: KIND, ORDER: ORDER, flat: flat, keys: keys,
+window.IISCMP = { S: S, SC: SC, TC: TC, MODES: MODES, KIND: KIND, ORDER: ORDER, flat: flat, keys: keys, legacy: legacyIdx,
   encode: encode, parse: parse, on: on, scale: scale, meaning: meaning, SCALES: SCALES, shared: shared, canon: canon, toOur: toOur, classify: classify, label: label, isHard: isHard, GROUPS: GROUPS, GKEYS: GKEYS };
 })();
