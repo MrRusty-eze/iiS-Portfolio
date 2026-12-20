@@ -11,7 +11,8 @@
    Older IIS1 codes (60 answers by position) still work: they are read against LEGACY, the fixed list of those 60 questions, so growing a section never shifts them. */
 (function () {
 /* kq (optional) = the original wording of each question in a section. It keeps the saved-answer fingerprint steady when the wording is improved, so old answers and codes still match. */
-/* Answer scales. A section picks one with sk:"will" | "bnd" | "int"; no sk means the default Need to Dealbreaker scale.
+/* Answer scales. A section picks one with sk:"will" | "bnd" | "int" | "imp" | "line" | "acc"; no sk means the default Need to Dealbreaker scale.
+   A section can switch scale part way with sk2 (the scale) and sk2at (the first question index that uses it).
    "l" = the five labels, strongest yes first. "d" = what each label means, shown on the data sheets. */
 var SCALES = {
   def:  { l: ["Need", "Want", "Fine either way", "Rather not", "Dealbreaker"],
@@ -24,6 +25,8 @@ var SCALES = {
           d: ["I see nothing wrong with this.", "I am fine with it as long as my {p} knows about it.", "It depends on the situation and how it is handled.", "I would feel this crosses a line, even if we could talk about it.", "I would count this as cheating or a betrayal, no matter what."] },
   imp:  { l: ["Need", "Want", "Fine either way", "Rather not", "Not for me"],
           d: ["A must-have. I need this in my life with a {p}.", "I would like this and be glad to have it, but I could live without it.", "No strong feeling. I am fine with it or without it.", "I would rather avoid this, though I could talk about it.", "I do not want this in my life. It only becomes a firm line if I also mark it a dealbreaker."] },
+  acc:  { l: ["Essential", "Would help", "Nice to have", "Not needed", "Don't want this"],
+          d: ["I need this from my partner. It has to be there for life with them to work.", "This would help me a lot, though I could manage without it.", "A bonus, but not something I rely on.", "I do not need this from my partner.", "I do not want this from my partner, even if offered. It only becomes a firm line if I also mark it a dealbreaker."] },
   int:  { l: ["Love it", "Curious", "Open if you want", "Rather not", "Hard no"],
           d: ["I love this and want it in our life together.", "I am curious and would like to explore it.", "I am open to it if my {p} wants to.", "I would rather not.", "A hard limit. I will not do or accept this."] }
 };
@@ -68,7 +71,7 @@ var S=[
 {n:"Personality & social style",t:"t",d:"In each pair, which sounds more like how you act around people? Choose Either if it depends.",q:[["Big social circles","A few close people"],["Talk out conflict right away","Cool off first, talk later"],["Plan everything ahead","Go with the flow"],["Say what I feel directly","Show it through actions"],["Deep, serious talks","Light and playful banter"],["Lead and decide","Follow and support"]]},
 {n:"Quirks & habits",sk:"imp",t:"s",d:"Small, low-stakes personality quirks. How do you feel about having these around you?",q:["Giving pets or objects their own voices","Late-night snacking","Loud singing around the house","Music or TV always on in the background","Keeping every sentimental little thing","Inside jokes and running bits"]},
 {n:"Food & eating",t:"s",d:"How do you feel about each of these when it comes to food? If a limit is a medical need or an allergy, choose Need.",q:["Eating together most days","Trying unusual or unfamiliar foods","Cooking at home over eating out","Dietary rules followed in a shared kitchen","Spicy food","Set meal times"]},
-{n:"Disability & access",t:"s",k:3,o:ACC.length,g:"acc",d:"Every topic is asked both ways. Questions marked \"Me for Partner\" ask what you would do for your partner. Questions marked \"Partner for Me\" ask what you would want from your partner. Only the first three questions are required, so skip anything else you like. Your \"Partner for Me\" answers are private by default.",q:ACC_Q,kq:ACC_KQ},
+{n:"Disability & access",t:"s",sk:"will",sk2:"acc",sk2at:ACC.length,k:3,o:ACC.length,g:"acc",d:"Every topic is asked both ways. For \"Me for Partner\" questions, choose how willing you are. For \"Partner for Me\" questions, choose how much you need it. Questions marked \"Me for Partner\" ask what you would do for your partner. Questions marked \"Partner for Me\" ask what you would want from your partner. Only the first three questions are required, so skip anything else you like. Your \"Partner for Me\" answers are private by default.",q:ACC_Q,kq:ACC_KQ},
 {n:"Future & life goals",t:"t",d:"What kind of life do you want to build over the long run? In each pair, which sounds more like you?",q:[["Kids in my future","No kids"],["A settled home base","A life on the move"],["A big business or creative project","A steady, simple life"],["Living near family","Living far from family"],["Spiritual practice woven into daily life","Spirituality kept personal and private"],["Growing old in one place","Growing old exploring"]]},
 {n:"Non-negotiables",t:"s",d:"What must be true for this to work? Choose Need for what has to be there. Dealbreaker means you could not accept it, so keep it for lines you would not cross.",q:["Being told the truth, even when it is uncomfortable","No yelling or name-calling in arguments","No silent treatment in arguments","A real apology when I have been wronged","Being asked before my things are used or moved","Time and space for my own friends and interests","A {p} who keeps their word and follows through"]},
 {n:"Willingness to compromise",t:"s",sk:"will",d:"How willing are you to do each of these for a {p}? Must be willing means you need both of you to be. I won't means it is off the table for you.",q:["Changing my daily schedule to fit my {p}'s","Sharing space or things I would rather keep to myself","Letting my {p} have the final say on something that matters to me","Apologizing first when I am only partly wrong","Going to a counselor, mediator or house meeting when we are stuck","Spending time with people or family I would not choose"]},
@@ -190,11 +193,14 @@ var legacyIdx = LEGACY.map(function (c) { var id = c.slice(0, 5), j; for (j = 0;
 /* inc: true = share every private answer; or an object like { acc: true, int: false } by private group. */
 function shared(f, inc) { return !f.opt || inc === true || !!(inc && f.g && inc[f.g]); }
 function on(s, mode) { return !s.m || s.m.indexOf(mode) >= 0; }
-function scale(f) { return f.t === "t" ? TC : SCALES[S[f.si].sk || "def"].l; }
+/* Which scale a question uses: the section's, or its second scale (sk2) from question sk2at on. "imp" and "acc" are soft: their far end is only a firm line if the dealbreaker box is ticked. */
+function skOf(f) { var s = S[f.si]; return (s.sk2 && f.qi >= s.sk2at) ? s.sk2 : s.sk; }
+function soft(f) { var k = skOf(f); return k === "imp" || k === "acc"; }
+function scale(f) { return f.t === "t" ? TC : SCALES[skOf(f) || "def"].l; }
 /* What an answer means, in words, for the data sheets. {p} is left in for the page to fill. */
 function meaning(f, v) {
   if (f.t === "t") return ["Strongly toward A: " + f.q[0] + ".", "Leans toward A: " + f.q[0] + ".", "No lean either way. Comfortable with both sides.", "Leans toward B: " + f.q[1] + ".", "Strongly toward B: " + f.q[1] + "."][v];
-  return SCALES[S[f.si].sk || "def"].d[v];
+  return SCALES[skOf(f) || "def"].d[v];
 }
 /* Only questions that this kind of relationship asks go into the code, whatever else is saved on the device.
    dbk[i] = the person ticked "dealbreaker for me" on a pair question; it travels as +2 on the orientation digit. */
@@ -241,13 +247,13 @@ function classify(f, a, b, da, db) {
   if (!x || !y) return "co";
   if (da || db) return "db";
   if (Math.abs(x - y) === 2) return "ne";
-  if (f.t === "s" && S[f.si].sk !== "imp" && (x === -2 || y === -2)) return "db";
+  if (f.t === "s" && !soft(f) && (x === -2 || y === -2)) return "db";
   return "fr";
 }
 function label(f, v) { return scale(f)[v]; }
 /* A hard line: ticked as a dealbreaker, or the far end of a scale whose far end already means one. */
-function isHard(f, v, flag) { if (typeof v !== "number") return false; if (flag && v !== 2) return true; return f.t === "s" && S[f.si].sk !== "imp" && v === 4; }
+function isHard(f, v, flag) { if (typeof v !== "number") return false; if (flag && v !== 2) return true; return f.t === "s" && !soft(f) && v === 4; }
 
 window.IISCMP = { S: S, SC: SC, TC: TC, MODES: MODES, KIND: KIND, ORDER: ORDER, flat: flat, keys: keys, legacy: legacyIdx,
-  encode: encode, parse: parse, on: on, scale: scale, meaning: meaning, SCALES: SCALES, shared: shared, canon: canon, toOur: toOur, classify: classify, label: label, isHard: isHard, GROUPS: GROUPS, GKEYS: GKEYS };
+  encode: encode, parse: parse, on: on, scale: scale, skOf: skOf, soft: soft, meaning: meaning, SCALES: SCALES, shared: shared, canon: canon, toOur: toOur, classify: classify, label: label, isHard: isHard, GROUPS: GROUPS, GKEYS: GKEYS };
 })();
