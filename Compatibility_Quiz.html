@@ -241,7 +241,7 @@ var IC=window.IISCMP,S=IC.S,MODES=IC.MODES,KEY="iis-compare-v1",KEY2="iis-compar
 app=document.getElementById("app"),st={mode:"P",ans:[],view:"intro",cur:0,inc:freshInc(),dbk:{},adult:false,fc:"",msg:""};
 function freshInc(){var o={};IC.GKEYS.forEach(function(g){o[g]=false});return o}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-function P(t){return esc(t.replace(/\{p\}/g,MODES[st.mode]))}
+function P(t){var m=MODES[st.mode];return esc(t.replace(/\{P\}/g,m.charAt(0).toUpperCase()+m.slice(1)).replace(/\{p\}/g,m))}
 /* Which sections apply to this kind of relationship. Core sections first, then side quizzes. */
 function core(){var r=[];S.forEach(function(s,si){if(IC.on(s,st.mode)&&!s.side)r.push(si)});return r}
 function sides(){var r=[],seen={};S.forEach(function(s,si){if(IC.on(s,st.mode)&&s.side){if(!seen[s.side]){seen[s.side]={name:s.side,secs:[]};r.push(seen[s.side])}seen[s.side].secs.push(si)}});return r}
