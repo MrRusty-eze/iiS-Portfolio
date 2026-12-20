@@ -129,9 +129,9 @@ DB_OK.forEach(function (t) { dbSet[norm(t)] = 1; }); HOT.forEach(function (t) { 
 /* Private groups: answers stay off the shared code unless the person includes the group. */
 var GROUPS = {
   acc: { inc: "Include my access needs (the last three of the Disability & access section) in my shared code.", note: "Your access needs are never included in a shared code unless you choose that at the end." },
-  int: { inc: "Include my intimacy answers (partner side quiz) in my shared code.", note: "Private by default. These answers are never included in a shared code unless you tick the box on the results page. Skip anything you like." },
-  rel: { inc: "Include my religion and belief answers (Religion & spirituality side quiz) in my shared code.", note: "Private by default. These answers are never included in a shared code unless you tick the box on the results page. Skip anything you like." },
-  mh: { inc: "Include my mental health and hard-times answers (Mental health & hard times side quiz) in my shared code.", note: "Private by default. These answers are never included in a shared code unless you tick the box on the results page. Skip anything you like." },
+  int: { inc: "Include my intimacy answers (Intimacy & boundaries extra topic) in my shared code.", note: "Private by default. These answers are never included in a shared code unless you tick the box on the results page. Skip anything you like." },
+  rel: { inc: "Include my religion and belief answers (Religion & spirituality extra topic) in my shared code.", note: "Private by default. These answers are never included in a shared code unless you tick the box on the results page. Skip anything you like." },
+  mh: { inc: "Include my mental health and hard-times answers (Mental health & hard times extra topic) in my shared code.", note: "Private by default. These answers are never included in a shared code unless you tick the box on the results page. Skip anything you like." },
   pol: { inc: "Include my politics and causes answers in my shared code.", note: "Private by default. These answers are never included in a shared code unless you tick the box on the results page. Skip anything you like." },
   rec: { inc: "Include my answers about recovery and habits that feel out of control (the last two questions of Cannabis, drugs, gambling & other habits) in my shared code.", note: "The last two questions are private by default. They are never included in a shared code unless you tick the box on the results page. Skip anything you like." }
 };
