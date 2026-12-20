@@ -132,6 +132,15 @@ h3{font-family:var(--sub);font-weight:700}
 @media(max-width:380px){.lb-btn{font-size:.66rem;padding:6px 10px}}
 
 
+
+/* spectrum bars (Soul Animal) */
+.spl{display:flex;justify-content:space-between;gap:10px;font-size:.8rem;color:var(--muted);margin-top:8px}
+.spec{position:relative;height:30px;margin:4px 14px 6px;border-radius:99px;background:rgba(0,0,0,.3)}
+.spec .mid{position:absolute;left:50%;top:5px;bottom:5px;width:2px;margin-left:-1px;background:var(--line)}
+.spec .rg{position:absolute;top:9px;height:12px;border-radius:99px;opacity:.4}
+.spec .mk{position:absolute;top:3px;margin-left:-12px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:700 .72rem var(--sub);font-style:normal;color:var(--ink);box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.m0,.g0{background:var(--honey)}.m1,.g1{background:var(--turq)}
+.spec.sm{height:22px;margin:2px 14px 4px}.spec.sm .mk{width:18px;height:18px;margin-left:-9px;top:2px;font-size:.62rem}.spec.sm .rg{top:6px;height:10px}
 /* Compare page */
 .panel input[type=text]{width:100%;padding:11px 14px;border-radius:14px;border:2px solid var(--line);background:var(--deep);color:var(--cream);font:inherit;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem}
 .panel input.nm{font-family:var(--body);font-size:1rem}
@@ -224,7 +233,7 @@ body{font-size:10pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 <a class="report-tab" href="feedback.html"><span class="long">Report an issue / Request a change</span><span class="short">Report / Request</span></a>
 <script src="iis-save.js?v=4"></script>
 <script src="compatibility-core.js?v=9"></script>
-<script src="soul-core.js?v=2"></script>
+<script src="soul-core.js?v=3"></script>
 <script>
 var SO=window.IISSOUL,I=window.IISCMP,S=I.S,flat=I.flat,keys=I.keys,SC=I.SC,TC=I.TC,MODES=I.MODES,KIND=I.KIND,ORDER=I.ORDER;
 var app=document.getElementById("app"),st={a:"",b:"",sa:"",sb:"",na:"",nb:"",msg:"",res:null,soul:null,fill:{a:{},b:{}},last:""};
@@ -245,7 +254,7 @@ function ready(){return !!((I.parse(st.a)&&I.parse(st.b))||(SO.parse(st.sa)&&SO.
 function run(){
  var A=I.parse(st.a),B=I.parse(st.b),SA=SO.parse(st.sa),SB=SO.parse(st.sb),
   anyC=!!(st.a.trim()||st.b.trim()),anyS=!!(st.sa.trim()||st.sb.trim()),msgs=[],
-  bad="It should start with IIS1- or IIS2- and be copied in full.",sbad="It should start with IISA1- and be copied in full.";
+  bad="It should start with IIS1- or IIS2- and be copied in full.",sbad="It should start with IISA2- (or IISA1-) and be copied in full.";
  st.res=null;st.soul=null;st.msg="";
  if(!anyC&&!anyS){st.msg="Paste a pair of codes to compare.";return}
  if(anyS){
@@ -298,7 +307,7 @@ function rowHtml(r,mode){var f=r.f,t=f.t==="t"?(f.q[2]?esc(fillP(f.q[2],mode))+"
   sm+='<br><i class="whyl">'+esc(whyLine(r))+'</i>'}
  return'<div class="row">'+t+'<small>'+sm+'</small> <span class="tag '+r.k+'">'+(r.k==="sk"?"Skipped":KIND[r.k])+'</span></div>'}
 
-function soulIn(id,who,v){return'<label class="l" for="'+id+'">'+who+' Soul Animal code <span class="stepl">(optional)</span></label><input type="text" id="'+id+'" placeholder="IISA1-…" autocomplete="off" spellcheck="false" value="'+esc(v)+'">'}
+function soulIn(id,who,v){return'<label class="l" for="'+id+'">'+who+' Soul Animal code <span class="stepl">(optional)</span></label><input type="text" id="'+id+'" placeholder="IISA2-…" autocomplete="off" spellcheck="false" value="'+esc(v)+'">'}
 function form(){
  return'<div class="panel"><h2 style="margin-top:0">Paste two codes</h2>'+
  '<p>Codes or share links both work, from this version of the quiz or another. Compatibility codes and Soul Animal codes are each optional, so you can compare one, the other, or both. Names are optional and only appear on this page.</p>'+
@@ -370,12 +379,26 @@ function results(){
  return h+'<div class="btns noprint"><button class="btn" data-copy="1">Copy link to this comparison</button><button class="btn alt" data-sheet="1">View full data</button><button class="btn alt" data-print="1">Save data sheet as PDF</button></div><p class="err" id="cm" role="status"></p>'}
 
 /* soul animal section */
-var SK={same:["al","Alike"],flex:["co","Flexible"],diff:["ne","Different"]};
+var SK={same:["al","Alike"],flex:["co","Flexible"],diff:["ne","Different"],near:["al","Near each other"],some:["ne","Some distance"],far:["fr","Far apart"]};
+function pc(v){return Math.max(0,Math.min(100,(100-v)/2))}
+function sbar(a,b,pos,neg,sm){var h='<div class="spl"><span>'+esc(pos)+'</span><span>'+esc(neg)+'</span></div><div class="spec'+(sm?" sm":"")+'"><span class="mid"></span>';
+ [[a,0],[b,1]].forEach(function(m){if(!m[0])return;var lo=Math.max(-100,m[0].s-m[0].w),hi=Math.min(100,m[0].s+m[0].w);h+='<i class="rg g'+m[1]+'" style="left:'+pc(hi)+'%;width:'+Math.max(1,(hi-lo)/2)+'%"></i>'});
+ [[a,0],[b,1]].forEach(function(m){if(!m[0])return;h+='<b class="mk m'+m[1]+'" style="left:'+pc(m[0].s)+'%">'+(m[1]+1)+'</b>'});return h+'</div>'}
+function sw(r,pos,neg,mid){return SO.say(r,pos,neg,mid)}
+function specHtml(c,na,nb){var sp=c.spec,cnt={near:0,some:0,far:0},h="";
+ sp.letters.forEach(function(x){if(x.kind)cnt[x.kind]++});sp.style.forEach(function(ax){ax.ctx.forEach(function(x){if(x.kind)cnt[x.kind]++})});
+ var tot=cnt.near+cnt.some+cnt.far;
+ h+='<p>Marker <b>1</b> is '+na+', marker <b>2</b> is '+nb+'. The band around each marker is the likely range of that person\'s answers. Where bands overlap, the two are treated as near each other.</p>'+(tot?'<p><b>'+cnt.near+'</b> of '+tot+' readings are near each other, <b>'+cnt.some+'</b> are some distance apart and <b>'+cnt.far+'</b> are far apart. That is a map of what to talk about, not a score.</p>':'');
+ h+='<details open><summary>Personality spectrums</summary>'+sp.letters.map(function(x){var ax=SO.AXES[x.i],L=SO.LETTERS[x.i],pos=ax.sides[L[0]]+" ("+L[0]+")",neg=ax.sides[L[1]]+" ("+L[1]+")",k=x.kind?SK[x.kind]:null;
+  return'<div class="row"><b>'+esc(x.name)+'</b>'+(k?' <span class="tag '+k[0]+'">'+k[1]+'</span>':'')+sbar(x.a,x.b,pos,neg)+'<small>'+na+": "+esc(sw(x.a,pos,neg,ax.mid))+" · "+nb+": "+esc(sw(x.b,pos,neg,ax.mid))+'</small></div>'}).join("")+'</details>';
+ h+='<details open><summary>Relationship style</summary>'+sp.style.map(function(ax){var d=SO.STYLE[ax.k];
+  return'<div class="row"><b>'+esc(ax.name)+'</b>'+ax.ctx.map(function(x){if(!x.a&&!x.b)return"";var k=x.kind?SK[x.kind]:null;
+   return'<div style="margin-top:8px"><small style="display:inline">'+esc(x.name)+'</small>'+(k?' <span class="tag '+k[0]+'">'+k[1]+'</span>':'')+sbar(x.a,x.b,d.pos,d.neg,true)+'<small>'+(x.a?na+": "+esc(sw(x.a,d.pos,d.neg,d.mid)):na+": not answered")+" · "+(x.b?nb+": "+esc(sw(x.b,d.pos,d.neg,d.mid)):nb+": not answered")+'</small></div>'}).join("")+'</div>'}).join("")+'</details>';return h}
 function soulHtml(){var Z=st.soul,c=Z.cmp,A=Z.A,B=Z.B,na=who("a"),nb=who("b"),
  card=function(w,P){var a=P.animal;return'<div class="acard"><p class="stepl" style="margin:0">'+who(w)+'</p><h3>'+(a?esc(a.name):(P.unknown?"An animal this page does not know":"No animal chosen yet"))+'</h3><p style="margin:.2em 0"><span class="chip ne">'+esc(P.type)+'</span></p>'+(a?'<p style="margin:.4em 0 0">'+esc(a.desc)+'</p>':'')+'</div>'},
- msg=c.sameAnimal?na+" and "+nb+" share the same soul animal.":c.firm?c.alike+" of "+c.firm+" letters alike"+(c.traits?", and the two animals share "+c.shared+" of "+SO.TRAITS.length+" traits":"")+".":"Both results are even on every letter, so there is nothing firm to line up yet.",
+ msg=c.sameAnimal?na+" and "+nb+" share the same soul animal.":c.spec?"Both results are spectrum results, so the bars below show exactly where each of you sits.":c.firm?c.alike+" of "+c.firm+" letters alike"+(c.traits?", and the two animals share "+c.shared+" of "+SO.TRAITS.length+" traits":"")+".":"Both results are even on every letter, so there is nothing firm to line up yet.",
  h='<div class="panel" id="soul"><h2 style="margin-top:0">Soul animals</h2><div class="pair">'+card("a",A)+card("b",B)+'</div><p>'+esc(msg)+'</p>'+
- '<details open><summary>The four letters</summary>'+c.axes.map(function(x){var k=SK[x.kind];return'<div class="row"><b>'+esc(x.name)+'</b><small>'+na+": "+esc(SO.sideName(x.i,x.a))+" · "+nb+": "+esc(SO.sideName(x.i,x.b))+'</small> <span class="tag '+k[0]+'">'+k[1]+'</span></div>'}).join("")+'</details>';
+ (c.spec?specHtml(c,na,nb):"")+'<details'+(c.spec?"":" open")+'><summary>The four letters'+(c.spec?" (as letters)":"")+'</summary>'+c.axes.map(function(x){var k=SK[x.kind];return'<div class="row"><b>'+esc(x.name)+'</b><small>'+na+": "+esc(SO.sideName(x.i,x.a))+" · "+nb+": "+esc(SO.sideName(x.i,x.b))+'</small> <span class="tag '+k[0]+'">'+k[1]+'</span></div>'}).join("")+'</details>';
  if(c.traits)h+='<details><summary>The seven animal traits</summary>'+c.traits.map(function(t){var k=SK[t.same?"same":"diff"];return'<div class="row"><b>'+esc(t.label)+'</b><small>'+na+"'s animal: "+esc(t.a)+" · "+nb+"'s animal: "+esc(t.b)+'</small> <span class="tag '+k[0]+'">'+k[1]+'</span></div>'}).join("")+'</details>';
  else h+='<p class="note">Animal traits are compared once both people have an animal this page knows.</p>';
  return h+'<p class="note">Soul animals are for fun and conversation. A difference is not a problem, and a match is not a promise.</p></div>'}

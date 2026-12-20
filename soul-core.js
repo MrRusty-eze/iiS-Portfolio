@@ -1,6 +1,9 @@
-/* soul-core.js: animal data + code helpers for the Soul Animal quiz and the compare page.
-   Code looks like IISA1-INxJ-90ee17 (4 type letters, x = even, then a short hash of the animal name).
-   No name/email in it. */
+/* soul-core.js: animal data, spectrum scoring and code helpers for the Soul Animal quiz and the compare page.
+   Two code formats are read:
+   IISA1-INxJ-90ee17   (old: 4 type letters, x = even, then a short hash of the animal name)
+   IISA2-<4 letter readings>-<16 style readings>-<animal hash>   (new: spectrum scores, see below)
+   A "reading" is 3 characters: score (-100..100, stored as +100 in 2 hex digits) then a range code (1 hex digit, x7 = range).
+   A reading that was skipped is "xxx". No name/email is ever in a code. */
 (function () {
 const TYPE_LIST = ['ISTJ','ISFJ','INFJ','INTJ','ISTP','ISFP','INFP','INTP','ESTP','ESFP','ENFP','ENTP','ESTJ','ESFJ','ENFJ','ENTJ'];
 const AXIS = ['E/I','S/N','T/F','J/P'];
@@ -59,13 +62,128 @@ function encode(type, name) {
   var a = name ? ANIMALS.filter(function (x) { return x.name === name; })[0] : null;
   return 'IISA1-' + type + '-' + (a ? a.id : 'xxxxxx');
 }
-/* pulls a code out of any text, links too */
+/* ---------- spectrum helpers ---------- */
+var CONTEXTS = [
+  { k: 'p', name: 'Partner', who: 'my partner', short: 'P' },
+  { k: 'f', name: 'Family', who: 'my family', short: 'F' },
+  { k: 'r', name: 'Friends', who: 'my friends', short: 'R' },
+  { k: 's', name: 'Strangers', who: 'people I do not know well', short: 'S' }
+];
+/* positive pole is listed first (left on every bar) */
+var STYLE = [
+  { k: 'close', name: 'Closeness', pos: 'Close and shared', neg: 'Space and independence', mid: 'Comfortable with both closeness and space' },
+  { k: 'struct', name: 'Structure', pos: 'Planned and predictable', neg: 'Spontaneous and flexible', mid: 'Fine with a plan or without one' },
+  { k: 'conf', name: 'Conflict', pos: 'Talk it out now', neg: 'Cool off first', mid: 'Depends on the moment whether to talk now or later' },
+  { k: 'expr', name: 'Expression', pos: 'Say it out loud', neg: 'Show it quietly', mid: 'Mixes saying it and showing it' }
+];
+/* A reading from answers on a -2..+2 scale (positive = the first named pole). s = score -100..100, w = half-width of the 80% range. */
+function reading(vals, widen) {
+  var n = vals.length, i, sum = 0, m, v = 0, sd, w;
+  if (n < 2) return null;
+  for (i = 0; i < n; i++) sum += vals[i];
+  m = sum / n;
+  for (i = 0; i < n; i++) v += (vals[i] - m) * (vals[i] - m);
+  sd = Math.sqrt(v / (n - 1)) / 2;
+  w = Math.round(100 * 1.28 * sd / Math.sqrt(n));
+  if (widen) w = 100;
+  return quant({ n: n, s: Math.max(-100, Math.min(100, Math.round(m / 2 * 100))), w: Math.min(100, w) });
+}
+/* codes keep the range in steps of 7, so quantise early and the quiz and the code always agree */
+function quant(r) { if (!r) return null; return { n: r.n, s: r.s, w: Math.min(100, Math.min(15, Math.round(r.w / 7)) * 7) }; }
+function wide(r) { return !r || Math.abs(r.s) <= r.w; }
+function hex2(n) { return ('0' + n.toString(16)).slice(-2); }
+function encR(r) { return r ? hex2(r.s + 100) + Math.min(15, Math.round(r.w / 7)).toString(16) : 'xxx'; }
+function decR(t) {
+  if (!t || t.toLowerCase() === 'xxx') return null;
+  var s = parseInt(t.slice(0, 2), 16) - 100, w = parseInt(t.charAt(2), 16) * 7;
+  if (isNaN(s) || isNaN(w) || s < -100 || s > 100) return null;
+  return { n: 0, s: s, w: Math.min(100, w) };
+}
+function lettersFrom(scores) {
+  return LETTERS.map(function (L, i) { var r = scores[i]; return (!r || Math.abs(r.s) <= r.w) ? 'x' : (r.s > 0 ? L[0] : L[1]); });
+}
+/* plain words for a score on an axis whose positive pole is `pos` and negative pole is `neg` */
+function say(r, pos, neg, mid) {
+  if (!r) return 'Not answered';
+  var a = Math.abs(r.s), side = r.s > 0 ? pos : neg;
+  if (a <= r.w) return (mid || 'Balanced') + (a >= 10 ? ', leaning ' + side : '');
+  return (a >= 70 ? 'Strongly ' : a >= 40 ? 'Clearly ' : 'Slightly ') + side;
+}
+function rangeText(r) { return r ? (r.s - r.w < -100 ? -100 : r.s - r.w) + ' to ' + (r.s + r.w > 100 ? 100 : r.s + r.w) : ''; }
+
+/* ---------- where each animal sits on the four style axes ---------- */
+/* Worked out from the tags already on each animal plus its type letters. Weights per axis add up to 1. */
+function sgn(b) { return b ? 1 : -1; }
+function animalPos(a) {
+  var t = a.type, E = sgn(t[0] === 'E'), F = sgn(t[2] === 'F'), J = sgn(t[3] === 'J'),
+      stay = sgn(a.home === 'Stay put'), build = sgn(a.making === 'Build'), quick = sgn(a.pace === 'Quickly'), right = sgn(a.presence === 'Right away'),
+      push = { 'Confront': 1, 'Put up a shell': -0.2, 'Leave': -1, 'Blend in': -0.6 }[a.pushed] || 0;
+  return [
+    Math.round(100 * (0.35 * E + 0.35 * F + 0.30 * stay)),
+    Math.round(100 * (0.50 * J + 0.25 * build + 0.25 * stay)),
+    Math.round(100 * (0.60 * push + 0.20 * quick + 0.20 * E)),
+    Math.round(100 * (0.40 * right + 0.40 * E + 0.20 * quick))
+  ];
+}
+ANIMALS.forEach(function (a) { a.pos = animalPos(a); });
+
+function fnv(str) { var h = 0x811c9dc5, i; for (i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h >>> 0; }
+/* Your position per style axis = the average over the contexts you answered. */
+function stylePos(style) {
+  return STYLE.map(function (ax, a) {
+    var v = [], c;
+    for (c = 0; c < 4; c++) if (style[a] && style[a][c]) v.push(style[a][c].s);
+    return v.length ? Math.round(v.reduce(function (x, y) { return x + y; }, 0) / v.length) : null;
+  });
+}
+/* Spread across contexts for one axis: how far apart your own contexts sit. */
+function spread(style, a) {
+  var v = [], c;
+  for (c = 0; c < 4; c++) if (style[a] && style[a][c]) v.push(style[a][c].s);
+  return v.length > 1 ? Math.max.apply(null, v) - Math.min.apply(null, v) : 0;
+}
+/* Rank the animals in the type pool by distance to your style position. Same answers always give the same order. */
+function rank(scores, style, seed) {
+  var letters = lettersFrom(scores), you = stylePos(style), used = you.filter(function (x) { return x !== null; }).length;
+  var list = ANIMALS.filter(function (a) { return a.type.split('').every(function (ch, i) { return letters[i] === 'x' || letters[i] === ch; }); }).map(function (a) {
+    var d = 0, k, far = -1, near = 1e9, farK = -1, nearK = -1;
+    for (k = 0; k < 4; k++) if (you[k] !== null) {
+      var diff = Math.abs(you[k] - a.pos[k]); d += diff * diff;
+      if (diff > far) { far = diff; farK = k; } if (diff < near) { near = diff; nearK = k; }
+    }
+    d = used ? Math.sqrt(d / used) : 0;
+    /* a letter left balanced but leaning gives a small nudge toward that side */
+    LETTERS.forEach(function (L, i) { var r = scores[i]; if (letters[i] === 'x' && r && r.s !== 0 && a.type[i] === (r.s > 0 ? L[0] : L[1])) d -= 8 * Math.abs(r.s) / 100; });
+    return { a: a, d: d, near: nearK, far: farK, tie: fnv(String(seed) + '|' + a.id) };
+  });
+  list.sort(function (x, y) { return (x.d - y.d) || (x.tie - y.tie); });
+  return { list: list, you: you, letters: letters, used: used };
+}
+
+/* name can be empty if no animal picked yet */
+function encode2(scores, style, name) {
+  var a = name ? ANIMALS.filter(function (x) { return x.name === name; })[0] : null, i, c, out = [];
+  for (i = 0; i < 4; i++) out.push(encR(scores[i]));
+  var st = [];
+  for (i = 0; i < 4; i++) for (c = 0; c < 4; c++) st.push(encR(style[i] && style[i][c]));
+  return 'IISA2-' + out.join('') + '-' + st.join('') + '-' + (a ? a.id : 'xxxxxx');
+}
+/* pulls a code out of any text, links too. Reads the new IISA2 and the old IISA1. */
 function parse(s) {
-  var m = /IISA1-([EIx])([SNx])([TFx])([JPx])-([0-9a-f]{6}|x{6})(?![0-9a-z])/i.exec(String(s || ''));
+  s = String(s || '');
+  var m2 = /IISA2-([0-9a-fx]{12})-([0-9a-fx]{48})-([0-9a-f]{6}|x{6})(?![0-9a-z])/i.exec(s);
+  if (m2) {
+    var sc = [], style = [], i, c, id = m2[3].toLowerCase(), body = m2[1].toLowerCase(), sb = m2[2].toLowerCase();
+    for (i = 0; i < 4; i++) sc.push(decR(body.substr(i * 3, 3)));
+    for (i = 0; i < 4; i++) { style.push([]); for (c = 0; c < 4; c++) style[i].push(decR(sb.substr((i * 4 + c) * 3, 3))); }
+    var lt = lettersFrom(sc);
+    return { v: 2, type: lt.join(''), letters: lt, scores: sc, style: style, id: id, code: 'IISA2-' + body + '-' + sb + '-' + id, animal: BY[id] || null, unknown: id !== 'xxxxxx' && !BY[id] };
+  }
+  var m = /IISA1-([EIx])([SNx])([TFx])([JPx])-([0-9a-f]{6}|x{6})(?![0-9a-z])/i.exec(s);
   if (!m) return null;
   var letters = [m[1], m[2], m[3], m[4]].map(function (c) { return c.toLowerCase() === 'x' ? 'x' : c.toUpperCase(); }),
-      id = m[5].toLowerCase();
-  return { type: letters.join(''), letters: letters, id: id, code: 'IISA1-' + letters.join('') + '-' + id, animal: BY[id] || null, unknown: id !== 'xxxxxx' && !BY[id] };
+      id1 = m[5].toLowerCase();
+  return { v: 1, type: letters.join(''), letters: letters, scores: null, style: null, id: id1, code: 'IISA1-' + letters.join('') + '-' + id1, animal: BY[id1] || null, unknown: id1 !== 'xxxxxx' && !BY[id1] };
 }
 
 /* plain-words labels for the 4 letters */
@@ -91,8 +209,22 @@ function compare(A, B) {
       return { label: t.label, a: A.animal[t.key], b: B.animal[t.key], same: ok };
     });
   }
+  var spec = null;
+  if (A.v === 2 && B.v === 2) {
+    var kind = function (a, b) {
+      if (!a || !b) return null;
+      var d = Math.abs(a.s - b.s);
+      return (d <= a.w + b.w || d <= 25) ? 'near' : d <= 70 ? 'some' : 'far';
+    };
+    spec = {
+      letters: AXES.map(function (ax, i) { return { i: i, name: ax.name, a: A.scores[i], b: B.scores[i], kind: kind(A.scores[i], B.scores[i]) }; }),
+      style: STYLE.map(function (ax, k) {
+        return { k: k, name: ax.name, ctx: CONTEXTS.map(function (cx, c) { var a = A.style[k][c], b = B.style[k][c]; return { c: c, name: cx.name, a: a, b: b, kind: kind(a, b) }; }) };
+      })
+    };
+  }
   return {
-    axes: axes, traits: traits, shared: shared,
+    spec: spec, axes: axes, traits: traits, shared: shared,
     sameType: A.type === B.type && A.type.indexOf('x') < 0,
     sameAnimal: !!(A.animal && B.animal && A.animal.name === B.animal.name),
     alike: axes.filter(function (x) { return x.kind === 'same'; }).length,
@@ -100,6 +232,7 @@ function compare(A, B) {
   };
 }
 
-window.IISSOUL = { TYPE_LIST: TYPE_LIST, AXIS: AXIS, LETTERS: LETTERS, TYPES: TYPES, BLURBS: BLURBS, TRAITS: TRAITS, POOL_SIZE: POOL_SIZE,
+window.IISSOUL = { CONTEXTS: CONTEXTS, STYLE: STYLE, reading: reading, quant: quant, wide: wide, lettersFrom: lettersFrom, say: say, rangeText: rangeText,
+  stylePos: stylePos, spread: spread, rank: rank, encode2: encode2, animalPos: animalPos, TYPE_LIST: TYPE_LIST, AXIS: AXIS, LETTERS: LETTERS, TYPES: TYPES, BLURBS: BLURBS, TRAITS: TRAITS, POOL_SIZE: POOL_SIZE,
   ANIMALS: ANIMALS, AXES: AXES, sideName: sideName, encode: encode, parse: parse, compare: compare };
 })();

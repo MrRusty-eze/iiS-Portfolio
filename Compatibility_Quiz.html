@@ -273,7 +273,7 @@ if(IISSave.onCode)IISSave.onCode(function(text){var p=IC.parse(text);if(!p)retur
  IC.GKEYS.forEach(function(g){if(flat.some(function(f,i){return f.opt&&f.g===g&&p.items[IC.keys[i].id]&&p.items[IC.keys[i].id].v!=="x"}))st.inc[g]=true});
  save();return n});
 /* tack the saved soul code onto the compare link */
-function soulHash(){var s=IISSave.get("iis-soul-code");return(s&&/^IISA1-[EIx][SNx][TFx][JPx]-(?:[0-9a-f]{6}|x{6})$/i.test(s))?"&sa="+s:""}
+function soulHash(){var s=IISSave.get("iis-soul-code");return(s&&(/^IISA1-[EIx][SNx][TFx][JPx]-(?:[0-9a-f]{6}|x{6})$/i.test(s)||/^IISA2-[0-9a-fx]{12}-[0-9a-fx]{48}-(?:[0-9a-f]{6}|x{6})$/i.test(s)))?"&sa="+s:""}
 function link(){return location.href.split("#")[0]+"#c="+code()}
 function hashIn(){var m=/[#&]c=([^&]+)/.exec(location.hash);if(m&&IC.parse(decodeURIComponent(m[1])))st.fc=decodeURIComponent(m[1])}
 function go(view,cur){if(view==="res"){st.rs="home";st.rstep=0}st.view=view;if(cur!==undefined)st.cur=cur;st.msg="";st.scroll=1;st.focus=1;draw()}
