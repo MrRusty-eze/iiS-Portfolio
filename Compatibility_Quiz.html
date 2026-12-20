@@ -165,7 +165,7 @@ summary{cursor:pointer;padding:12px 0;font-weight:700}summary .chip{margin-left:
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 .skip-link{position:absolute;left:-9999px;top:0;z-index:100;padding:10px 16px;background:#F1E2C6;color:#2A1E30;font-weight:700}.skip-link:focus{left:8px;top:8px}
 @media(max-width:640px){.site-header{position:static}}
-#app h2:focus{outline:none}.check.dbk{margin:10px 0 0;font-size:.92rem}
+#app h2:focus{outline:none}.check.dbk{margin:10px 0 0;font-size:.92rem}ol.steps{margin:.2em 0 .6em;padding-left:1.3em}ol.steps li{margin:.55em 0}.panel.next{box-shadow:0 8px 0 rgba(0,0,0,.28),0 0 0 2px rgba(221,155,81,.5)}
 @media print{body{background:#fff!important;color:#000!important}.site-header,.nav,.report-tab,.noprint,footer{display:none!important}.panel,details{background:#fff!important;box-shadow:none;border:1px solid #999}details{display:block}h1,h2,h3{color:#000!important;text-shadow:none}}
 
 /* Data sheet: a big, labelled table of every answer. Shown with "View data", and it is the only thing that prints. */
@@ -224,13 +224,13 @@ body{font-size:10pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 <a class="report-tab" href="feedback.html"><span class="long">Report an issue / Request a change</span><span class="short">Report / Request</span></a>
 <script>window.addEventListener("error",function(e){var a=document.getElementById("app");if(a&&!a.innerHTML)a.innerHTML='<div class="panel"><h2 style="margin-top:0">The quiz could not load</h2><p>Part of this page is out of date or cached. Refresh the page. If it still shows this, all of these files need to be uploaded together: Compatibility_Quiz.html, compatibility-core.js and iis-save.js.</p><p class="stepl">Technical detail: '+String(e.message).replace(/[<>&]/g,"")+"</p></div>"});</script>
 <script src="iis-save.js?v=4"></script>
-<script src="compatibility-core.js?v=7"></script>
+<script src="compatibility-core.js?v=6"></script>
 <script>
 var IC=window.IISCMP,S=IC.S,MODES=IC.MODES,KEY="iis-compare-v1",KEY2="iis-compare-v2",flat=IC.flat,N=flat.length,
 app=document.getElementById("app"),st={mode:"P",ans:[],view:"intro",cur:0,inc:freshInc(),dbk:{},adult:false,fc:"",msg:""};
 function freshInc(){var o={};IC.GKEYS.forEach(function(g){o[g]=false});return o}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-function P(t){var m=MODES[st.mode];return esc(t.replace(/\{P\}/g,m[0].toUpperCase()+m.slice(1)).replace(/\{p\}/g,m))}
+function P(t){return esc(t.replace(/\{p\}/g,MODES[st.mode]))}
 /* Which sections apply to this kind of relationship. Core sections first, then side quizzes. */
 function core(){var r=[];S.forEach(function(s,si){if(IC.on(s,st.mode)&&!s.side)r.push(si)});return r}
 function sides(){var r=[],seen={};S.forEach(function(s,si){if(IC.on(s,st.mode)&&s.side){if(!seen[s.side]){seen[s.side]={name:s.side,secs:[]};r.push(seen[s.side])}seen[s.side].secs.push(si)}});return r}
@@ -282,6 +282,7 @@ function intro(){
  return'<div class="panel"><h2 style="margin-top:0">Who is this for?</h2><p>Pick the kind of relationship you want to check. It changes some wording, and which sections you get. Living together sections come with <b>Roommate</b> and <b>Partner</b>. Intent, timeline and the optional side quizzes come with <b>Partner</b>.</p><div class="modes" role="radiogroup" aria-label="Relationship type">'+modes+'</div>'+
  (st.fc?'<p class="note">Someone shared a code with you. Take the quiz, and you can open the comparison at the end.</p>':'')+
  '<p>About '+(st.mode==="P"?"20 minutes for the main sections, plus any side quizzes you choose":nm>10?"15 minutes":"10 minutes")+'. There are no right answers, and nothing leaves your device unless you share your code. Most questions have five choices: <b>Need, Want, Fine either way, Rather not, Dealbreaker</b>. Pairs use <b>Strongly A to Strongly B</b>. The willingness section asks what you will do and what you won\'t.</p>'+
+ '<p class="note"><b>Your results stay private until you share them.</b> Nobody can see your answers unless you give them your result code or link. If you share it, the compare page can show your answers and theirs side by side, so the two of you can see where you are comfortable and how much room each of you has to compromise. A few private topics, such as the last three questions of Disability &amp; access, stay out of your code unless you tick their include box on the results page. If you do not want them shared, check at the end that those boxes are not ticked.</p>'+
  '<p class="note">This quiz is a tool for reflection and conversation. It is not a scientifically validated assessment and cannot predict whether a relationship will work. A difference is not a verdict, and a match is not a promise. You never have to share your results.</p><div class="btns">'+introBtns(started)+'</div>'+(started?'<p class="stepl" style="margin-top:12px">Your answers are saved on this device as you go.</p>':'')+IISSave.panelHtml({btn:"btn alt"})+'</div>'}
 function section(si){
  var s=S[si],c=core(),k=c.indexOf(si),isSide=!!s.side,h="",sc=IC.scale({t:s.t,si:si}),
@@ -292,14 +293,15 @@ function section(si){
   h+='<fieldset class="q"><legend>'+(f.t==="t"?(f.q[2]?P(f.q[2]):"Which sounds more like you?"):P(f.q))+'</legend>'+(f.t==="t"?'<p class="ab"><b>A</b> '+P(f.q[0])+'<br><b>B</b> '+P(f.q[1])+'</p>':'')+'<div class="opts">'+opts+'</div>'+(f.dbOk?'<label class="check dbk"><input type="checkbox" data-dbk="'+i+'"'+(st.dbk[i]?" checked":"")+'><span>This is a dealbreaker for me. I could not be with someone on the other side.</span></label>':'')+'</fieldset>'});
  var top=isSide?'<p class="stepl">Partner side quiz: '+esc(s.side)+'</p>':'<p class="stepl">Section '+(k+1)+' of '+c.length+'</p><div class="bar" role="progressbar" aria-label="Quiz progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pct+'"><i style="width:'+pct+'%"></i></div>',
  nx=after(si),lastLbl=isSide?(nx[0]==="hub"?"Finish this quiz":"Next"):(nx[0]==="res"?"See my results":nx[0]==="hub"?"On to side quizzes":"Next");
- return'<div class="panel">'+top+'<h2>'+esc(s.n)+'</h2><p class="lead" style="font-size:1rem">'+P(s.d)+'</p>'+
- (s.g&&IC.GROUPS[s.g]&&IC.GROUPS[s.g].note?'<p class="note">'+IC.GROUPS[s.g].note+'</p>':'')+(s.t==="s"&&!s.sk?'<p class="stepl">Need means it has to be there. Dealbreaker means you could not accept it.</p>':'')+h+
+ return'<div class="panel">'+top+'<h2>'+esc(s.n)+'</h2>'+(s.g==="acc"?'<p class="note"><b>Private by default.</b> The last three questions are about your own access needs. They stay out of your result code unless you tick <b>Include my access needs</b> on the results page. If you do not want this part in your results, double-check at the end that this box is not ticked.</p>':'')+'<p class="lead" style="font-size:1rem">'+P(s.d)+'</p>'+
+ (s.g&&s.g!=="acc"&&IC.GROUPS[s.g]&&IC.GROUPS[s.g].note?'<p class="note">'+IC.GROUPS[s.g].note+'</p>':'')+(s.t==="s"&&!s.sk?'<p class="stepl">Need means it has to be there. Dealbreaker means you could not accept it.</p>':'')+h+
+ (!isSide&&nx[0]==="hub"?'<p class="stepl">This is the last section of the main quiz. Next come the optional side quizzes, which are add-ons to the main quiz, and then your results.</p>':!isSide&&nx[0]==="res"?'<p class="stepl">This is the last section. Next you will see your result code and how to share and compare it.</p>':'')+
  '<p class="err" role="alert">'+esc(st.msg)+'</p><div class="nav"><button class="btn alt" data-back="1">'+(isSide?"Back":"Back")+'</button>'+(isSide?'<button class="btn alt" data-go="hub">Save and return to side quizzes</button>':'')+'<button class="btn" data-next="1">'+lastLbl+'</button></div></div>'}
 function kidsNo(){var r=false;flat.forEach(function(f,i){if(f.t==="t"&&f.q[0]==="Kids in my future"&&typeof st.ans[i]==="number"&&st.ans[i]>=3)r=true});return r}
 function hub(){
  var rows=sides().map(function(g){var c=sideCount(g),st0=c[0]===0?"Not started":c[0]>=c[1]?"Done":c[0]+" of "+c[1]+" answered",priv=S[g.secs[0]].g,kn=g.name==="Kids & parenting"&&kidsNo();
   return'<div class="hubrow"><div><b>'+esc(g.name)+'</b><small>'+st0+(priv==="int"?" · adults 18+, private by default, skippable":priv?" · private by default, skippable":"")+'</small>'+(kn?'<small>You answered No kids, so this may not apply to you. Open it anyway if you like.</small>':'')+'</div><button class="btn alt" data-go="sec" data-cur="'+g.secs[0]+'">'+(c[0]?"Continue":"Open")+'</button></div>'}).join("");
- return'<div class="panel"><h2 style="margin-top:0">Partner side quizzes</h2><p>These go deeper on the things that matter once a relationship gets serious. Take any, skip any. Only the questions both of you answered are compared.</p><div class="hub">'+rows+'</div>'+
+ return'<div class="panel"><h2 style="margin-top:0">Partner side quizzes</h2><p class="note"><b>The main quiz is finished.</b> These side quizzes are optional add-ons to it, and there is more to do from here: open any you like, skip any you like, then press <b>See my results</b> to get your result code and compare it with someone.</p><p>They go deeper on the things that matter once a relationship gets serious. Only the questions both of you answered are compared.</p><div class="hub">'+rows+'</div>'+
  '<div class="nav"><button class="btn alt" data-go="sec" data-cur="'+core().slice(-1)[0]+'">Back</button><button class="btn" data-go="res">See my results</button></div></div>'}
 /* A plain list of the sensitive topics this code will carry, so nobody shares by surprise. */
 var SENS={"Alcohol & drinking":"alcohol","Cannabis, drugs, gambling & other habits":"cannabis, drugs and gambling","Money habits":"money habits, debts and credit","Debt & joint money":"debt and joint money","What counts as cheating":"what counts as cheating","Disability & access":"how you feel about a partner's access needs","Hard limits & relationship structure":"relationship structure and hard limits"};
@@ -307,13 +309,20 @@ function incl(){var seen={},out=[];flat.forEach(function(f,i){if(typeof st.ans[i
  return out.length?" This code includes your answers about: "+esc(out.join(", "))+".":""}
 function incBox(g,txt){var any=flat.some(function(f,i){return f.opt&&f.g===g&&IC.on(S[f.si],st.mode)&&typeof st.ans[i]==="number"});if(!any)return"";
  return'<label class="check"><input type="checkbox" data-inc="'+g+'"'+(st.inc[g]?" checked":"")+'><span>'+txt+' Off by default.</span></label>'}
+function nextSteps(){var sd=sides(),sn=0;sd.forEach(function(g){if(sideCount(g)[0]>0)sn++});
+ return'<div class="panel next noprint"><h2 style="margin-top:0">Your results are ready</h2><p>The main quiz is done. Here is what to do next.</p><ol class="steps">'+
+ '<li><b>Check what your code includes.</b> Private topics stay out of it unless you tick their include box under the code.</li>'+
+ '<li><b>Copy your code or link</b> and send it to the person you want to compare with. Ask them for theirs.</li>'+
+ '<li><b>Compare.</b> Paste their code under <i>Compare with someone</i>. The compare page then shows your answers and theirs side by side.</li></ol>'+
+ '<div class="btns"><button class="btn" data-jump="res-code">Go to my code</button><button class="btn alt" data-jump="res-compare">Go to compare</button>'+(sd.length?'<button class="btn alt" data-go="hub">Side quizzes ('+sn+' of '+sd.length+' started)</button>':'')+'</div>'+
+ (sd.length?'<p class="stepl" style="margin-top:14px">The side quizzes are optional add-ons to the main quiz. You can add them any time and your code updates.</p>':'')+'</div>'}
 function results(){
- var c=code(),pc=encodeURIComponent(c),h='<div class="panel"><h2 style="margin-top:0">Your result code</h2><p>This code holds your answers. Share it, and the other person can compare it with theirs. Nothing is stored on a server. It is long because it carries every question you answered. It also works as a bookmark: paste it into <b>Back up or restore my progress</b> on this page, on any device, and your answers come back.</p>'+
+ var c=code(),pc=encodeURIComponent(c),h=nextSteps()+'<div class="panel" id="res-code"><h2 style="margin-top:0">Your result code</h2><p>This code holds your answers. Share it, and the other person can compare it with theirs. Nothing is stored on a server. It is long because it carries every question you answered. It also works as a bookmark: paste it into <b>Back up or restore my progress</b> on this page, on any device, and your answers come back.</p>'+
  '<p class="note"><b>Anyone with this code or link can read every answer in it.</b> You never have to share it, and nobody should pressure you to.'+incl()+'</p>'+
  '<input type="text" id="code" readonly value="'+esc(c)+'" aria-label="Your result code" onfocus="this.select()">'+
  IC.GKEYS.map(function(g){return incBox(g,esc(IC.GROUPS[g].inc))}).join("")+
  '<div class="btns noprint"><button class="btn" data-copy="code">Copy code</button><button class="btn alt" data-copy="link">Copy link</button><button class="btn alt" data-sheet="1">View my data</button><button class="btn alt" data-print="1">Save data sheet as PDF</button></div>'+IISSave.panelHtml({btn:"btn alt"})+'<p class="err" id="cm" role="status"></p></div>'+
- '<div class="panel noprint"><h2 style="margin-top:0">Compare with someone</h2><p>Paste their code or link. The comparison opens on the compare page with your code already filled in. If you have taken the <a href="Soul_Animal_Quiz.html">Soul Animal Quiz</a> on this device, that result comes along too.</p><label for="fc">Their code or link</label><input type="text" id="fc" value="'+esc(st.fc||"")+'" placeholder="IIS2-P-…"><p class="err" role="alert">'+esc(st.msg)+'</p><div class="btns"><button class="btn" data-compare="1">Compare</button><a class="btn alt" href="Compatibility_Compare.html#a='+pc+soulHash()+'">Open the compare page</a></div></div>';
+ '<div class="panel noprint" id="res-compare"><h2 style="margin-top:0">Compare with someone</h2><p>Paste their code or link. The comparison opens on the compare page with your code already filled in. If you have taken the <a href="Soul_Animal_Quiz.html">Soul Animal Quiz</a> on this device, that result comes along too.</p><label for="fc">Their code or link</label><input type="text" id="fc" value="'+esc(st.fc||"")+'" placeholder="IIS2-P-…"><p class="err" role="alert">'+esc(st.msg)+'</p><div class="btns"><button class="btn" data-compare="1">Compare</button><a class="btn alt" href="Compatibility_Compare.html#a='+pc+soulHash()+'">Open the compare page</a></div></div>';
  h+=sheet();return h+'<div class="nav noprint">'+(sides().length?'<button class="btn alt" data-go="hub">Side quizzes</button>':'')+'<button class="btn alt" data-go="sec" data-cur="'+core()[0]+'">Edit my answers</button><button class="btn alt" data-reset="1">Start over</button></div>'}
 
 /* "View my data": everything I answered, with what each answer means. Private answers follow the include boxes. */
@@ -354,6 +363,7 @@ app.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)
  else if(b.dataset.reset){if(window.confirm("Start over? Your saved answers will be cleared.")){st.ans=[];st.inc=freshInc();st.dbk={};st.fc="";save();go("intro")}}
  else if(b.dataset.sheet){var el=document.getElementById("sheet");if(el){var on=el.classList.toggle("on");b.textContent=on?"Hide my data":"View my data";if(on)el.scrollIntoView()}}
  else if(b.dataset.print)window.print();
+ else if(b.dataset.jump){var jt=document.getElementById(b.dataset.jump);if(jt){jt.scrollIntoView();var jh=jt.querySelector("h2");if(jh){jh.setAttribute("tabindex","-1");try{jh.focus({preventScroll:true})}catch(x){}}}}
  else if(b.dataset.copy){var v=b.dataset.copy==="code"?code():link(),cm=document.getElementById("cm");
   try{navigator.clipboard.writeText(v).then(function(){cm.textContent="Copied."},function(){cm.textContent="Select the code above and copy it."})}catch(x){cm.textContent="Select the code above and copy it."}}
  else if(b.dataset.compare){var raw=document.getElementById("fc").value.trim(),m=/IIS[12]-[PFRM]-[0-9a-fx]+/i.exec(raw.replace(/^.*[#&]c=/,""));
