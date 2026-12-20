@@ -22,17 +22,19 @@ var SCALES = {
           d: ["I need this to be part of how we are together.", "I would like this and am open to it.", "I am open to it if my {p} wants to.", "I would rather not, though I could talk about it.", "A hard limit. I will not do or accept this."] },
   line: { l: ["Fine with me", "Fine if I know", "Depends", "Crosses a line", "Cheating, no matter what"],
           d: ["I see nothing wrong with this.", "I am fine with it as long as my {p} knows about it.", "It depends on the situation and how it is handled.", "I would feel this crosses a line, even if we could talk about it.", "I would count this as cheating or a betrayal, no matter what."] },
+  imp:  { l: ["Need", "Want", "Fine either way", "Rather not", "Not for me"],
+          d: ["A must-have. I need this in my life with a {p}.", "I would like this and be glad to have it, but I could live without it.", "No strong feeling. I am fine with it or without it.", "I would rather avoid this, though I could talk about it.", "I do not want this in my life. It only becomes a firm line if I also mark it a dealbreaker."] },
   int:  { l: ["Love it", "Curious", "Open if you want", "Rather not", "Hard no"],
           d: ["I love this and want it in our life together.", "I am curious and would like to explore it.", "I am open to it if my {p} wants to.", "I would rather not.", "A hard limit. I will not do or accept this."] }
 };
 var S=[
 {n:"Core values",t:"t",d:"In each pair, which matters more to you? Choose Either if both matter equally.",q:[["Honesty, even when it hurts","Kindness, even if it softens the truth"],["Freedom and independence","Security and stability"],["Tradition and roots","Change and reinvention"],["Achievement and ambition","Contentment and ease"],["Community and belonging","Privacy and self-reliance"],["Fairness above all","Loyalty above all"]]},
-{n:"Needs vs. wants",d:"How much do you need each of these in your life with a {p}? Need means it has to be there. Want means you would like it.",t:"s",q:["Daily time completely alone","A predictable routine","My own private space at home","Frequent affection and touch","A say in big money decisions","Being told out loud that I am appreciated"]},
+{n:"Needs vs. wants",sk:"imp",d:"How much do you need each of these in your life with a {p}? Need means it has to be there. Want means you would like it. Not for me means you would rather not have it at all.",t:"s",q:["Daily time completely alone","A predictable routine","My own private space at home","Frequent affection and touch","A say in big money decisions","Being told out loud that I am appreciated"]},
 {n:"Compromise & sacrifice",t:"t",d:"When you and a {p} want different things, which way do you lean? Choose Either if you could go both ways.",q:[["I would relocate for someone I love","I would stay put and meet in the middle"],["I would give up a hobby to keep the peace","I would keep my hobbies and negotiate time"],["I would take less pay for more time together","I would protect the career that matters to me"],["I let small fights go","I hold my ground on principle"],["I change a habit if my {p} asks","I keep my habits and we work around them"],["Split things evenly, whatever each of us earns","Split things by what each of us can afford"]]},
-{n:"Everyday lifestyle",t:"s",d:"How do you feel about each of these in daily life with a {p}?",q:["A tidy, organized home","Early nights","Hosting guests at home","Pets in the home","Frequent travel","A strict household budget"]},
-{n:"Activity & energy",t:"s",d:"How active do you want life with a {p} to be, and how do you like to rest?",q:["Daily exercise or movement","Outdoor adventures like hiking or camping","Lazy days at home with no plans","Busy weekends packed with outings","Sports or active hobbies together","Planned rest days when energy is low"]},
+{n:"Everyday lifestyle",sk:"imp",t:"s",d:"How do you feel about each of these in daily life with a {p}?",q:["A tidy, organized home","Early nights","Hosting guests at home","Pets in the home","Frequent travel","A strict household budget"]},
+{n:"Activity & energy",sk:"imp",t:"s",d:"How active do you want life with a {p} to be, and how do you like to rest?",q:["Daily exercise or movement","Outdoor adventures like hiking or camping","Lazy days at home with no plans","Busy weekends packed with outings","Sports or active hobbies together","Planned rest days when energy is low"]},
 {n:"Personality & social style",t:"t",d:"In each pair, which sounds more like how you act around people? Choose Either if it depends.",q:[["Big social circles","A few close people"],["Talk out conflict right away","Cool off first, talk later"],["Plan everything ahead","Go with the flow"],["Say what I feel directly","Show it through actions"],["Deep, serious talks","Light and playful banter"],["Lead and decide","Follow and support"]]},
-{n:"Quirks & habits",t:"s",d:"Small, low-stakes personality quirks. How do you feel about having these around you?",q:["Giving pets or objects their own voices","Late-night snacking","Loud singing around the house","Music or TV always on in the background","Keeping every sentimental little thing","Inside jokes and running bits"]},
+{n:"Quirks & habits",sk:"imp",t:"s",d:"Small, low-stakes personality quirks. How do you feel about having these around you?",q:["Giving pets or objects their own voices","Late-night snacking","Loud singing around the house","Music or TV always on in the background","Keeping every sentimental little thing","Inside jokes and running bits"]},
 {n:"Food & eating",t:"s",d:"How do you feel about each of these when it comes to food? If a limit is a medical need or an allergy, choose Need.",q:["Eating together most days","Trying unusual or unfamiliar foods","Cooking at home over eating out","Dietary rules followed in a shared kitchen","Spicy food","Set meal times"]},
 {n:"Disability & access",t:"s",o:3,g:"acc",d:"Questions marked \"Me for {P}\" ask what you would do to support your {p}. Questions marked \"{P} for Me\" ask what you would want from your {p}. Your own answers are private by default, and you can skip any question.",q:["Me for {P}: adapting plans so everyone can take part","Me for {P}: slowing down or pausing for pain or fatigue","Me for {P}: learning about their condition or access tools","{P} for Me: quiet, low-sensory spaces (low noise, light or crowds)","{P} for Me: flexible plans, with canceling never met by guilt","{P} for Me: extra time, reminders or a support person"],kq:["For my {p}: adapting plans so everyone can take part","For my {p}: slowing down or pausing for pain or fatigue","For my {p}: learning about their condition or access tools","For me: quiet, low-sensory spaces (low noise, light or crowds)","For me: flexible plans, with canceling never met by guilt","For me: extra time, reminders or a support person"]},
 {n:"Future & life goals",t:"t",d:"What kind of life do you want to build over the long run? In each pair, which sounds more like you?",q:[["Kids in my future","No kids"],["A settled home base","A life on the move"],["A big business or creative project","A steady, simple life"],["Living near family","Living far from family"],["Spiritual practice woven into daily life","Spirituality kept personal and private"],["Growing old in one place","Growing old exploring"]]},
@@ -141,7 +143,7 @@ var flat = [], keys = [], seen = {};
 S.forEach(function (s, si) { s.q.forEach(function (q, qi) {
   var f = { si: si, qi: qi, t: s.t, q: q, opt: s.o !== undefined && qi >= s.o, skip: s.k !== undefined && qi >= s.k, g: s.g, side: !!s.side }, k = key(f),
       first = norm(s.t === "t" ? q[0] : q);
-  f.dbOk = s.t === "t" && !!dbSet[first]; f.hot = !!hotSet[first];
+  f.dbOk = true; f.hot = !!hotSet[first];
   if (seen[k.id] && window.console) console.warn("Compatibility: two questions share a fingerprint:", q);
   seen[k.id] = 1; flat.push(f); keys.push(k);
 }); });
@@ -199,13 +201,15 @@ function classify(f, a, b, da, db) {
   var x = 2 - a, y = 2 - b;
   if (x === y || x * y > 0) return "al";
   if (!x || !y) return "co";
-  if (f.t === "t" && (da || db)) return "db";
+  if (da || db) return "db";
   if (Math.abs(x - y) === 2) return "ne";
-  if (f.t === "s" && (x === -2 || y === -2)) return "db";
+  if (f.t === "s" && S[f.si].sk !== "imp" && (x === -2 || y === -2)) return "db";
   return "fr";
 }
 function label(f, v) { return scale(f)[v]; }
+/* A hard line: ticked as a dealbreaker, or the far end of a scale whose far end already means one. */
+function isHard(f, v, flag) { if (typeof v !== "number") return false; if (flag && v !== 2) return true; return f.t === "s" && S[f.si].sk !== "imp" && v === 4; }
 
 window.IISCMP = { S: S, SC: SC, TC: TC, MODES: MODES, KIND: KIND, ORDER: ORDER, flat: flat, keys: keys,
-  encode: encode, parse: parse, on: on, scale: scale, meaning: meaning, SCALES: SCALES, shared: shared, canon: canon, toOur: toOur, classify: classify, label: label, GROUPS: GROUPS, GKEYS: GKEYS };
+  encode: encode, parse: parse, on: on, scale: scale, meaning: meaning, SCALES: SCALES, shared: shared, canon: canon, toOur: toOur, classify: classify, label: label, isHard: isHard, GROUPS: GROUPS, GKEYS: GKEYS };
 })();
