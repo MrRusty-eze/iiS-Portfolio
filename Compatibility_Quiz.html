@@ -148,6 +148,7 @@ fieldset.q:last-of-type{border-bottom:0}
 .opt input:focus-visible+span{outline:3px solid var(--peach);outline-offset:2px}
 .opt:hover span{border-color:var(--honey)}
 .hub{display:grid;gap:12px;margin:14px 0}.hubrow{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:14px 18px;border-radius:18px;background:rgba(27,18,32,.5)}.hubrow b{font-family:var(--sub)}.hubrow small{display:block;color:var(--muted)}.opt.skip span{border-style:dashed;color:var(--muted)}
+fieldset.q.miss{border-left:4px solid var(--peach);padding-left:14px}.q.miss legend{color:var(--peach)}
 .note{padding:10px 14px;border-radius:14px;background:rgba(144,187,179,.15);border:1px solid rgba(144,187,179,.4);font-size:.93rem;margin:0 0 18px}
 .err{color:var(--peach);font-weight:700;min-height:1.6em;margin:.6em 0 0}
 .nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px}
@@ -235,8 +236,10 @@ body{font-size:10pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 <a class="report-tab" href="feedback.html"><span class="long">Report an issue / Request a change</span><span class="short">Report / Request</span></a>
 <script>window.addEventListener("error",function(e){var a=document.getElementById("app");if(a&&!a.innerHTML)a.innerHTML='<div class="panel"><h2 style="margin-top:0">The quiz could not load</h2><p>Part of this page is out of date or cached. Refresh the page. If it still shows this, all of these files need to be uploaded together: Compatibility_Quiz.html, compatibility-core.js and iis-save.js.</p><p class="stepl">Technical detail: '+String(e.message).replace(/[<>&]/g,"")+"</p></div>"});</script>
 <script src="iis-save.js?v=4"></script>
-<script src="compatibility-core.js?v=10"></script>
+<script src="compatibility-core.js?v=11"></script>
 <script>
+/* Average seconds per question, used for the time estimate on the first screen. Change it once you have timed a few real people. */
+var SECS_PER_Q=10;
 var IC=window.IISCMP,S=IC.S,MODES=IC.MODES,KEY="iis-compare-v1",KEY2="iis-compare-v2",flat=IC.flat,N=flat.length,
 app=document.getElementById("app"),st={mode:"P",ans:[],view:"intro",cur:0,inc:freshInc(),dbk:{},adult:false,fc:"",msg:""};
 function freshInc(){var o={};IC.GKEYS.forEach(function(g){o[g]=false});return o}
@@ -251,8 +254,12 @@ function skipCount(sis){var n=0;sis.forEach(function(si){secItems(si).forEach(fu
 function firstSkip(sis){for(var k=0;k<sis.length;k++){var it=secItems(sis[k]);for(var j=0;j<it.length;j++)if(st.ans[it[j]]==="x")return it[j]}return -1}
 function allSecs(){var r=core().slice();sides().forEach(function(g){r=r.concat(g.secs)});return r}
 function skipBtn(sis,cls,label){var n=skipCount(sis);return n?'<button class="btn '+(cls||"alt")+'" data-skip="'+sis.join(",")+'">'+(label||"Go to first skipped question")+' ('+n+')</button>':""}
-function secDone(si){return secItems(si).every(function(i){return flat[i].opt||flat[i].skip||typeof st.ans[i]==="number"})}
+function secDone(si){return secItems(si).every(function(i){return flat[i].opt||flat[i].skip||typeof st.ans[i]==="number"||st.ans[i]==="x"})}
 function firstOpen(){var c=core();for(var k=0;k<c.length;k++)if(!secDone(c[k]))return c[k];return -1}
+/* Progress and time estimate count the main sections only (the extra topics are optional). Skipped questions count as done. */
+function mainTotals(){var cs=core(),t=0,d=0;flat.forEach(function(f,i){if(cs.indexOf(f.si)<0)return;t++;if(typeof st.ans[i]==="number"||st.ans[i]==="x")d++});return[d,t]}
+function estText(){var mq=mainTotals()[1],mins=Math.max(5,Math.round(mq*SECS_PER_Q/60/5)*5);return"About "+mins+" minutes for the "+mq+" questions in "+core().length+" sections"+(st.mode==="P"?", plus any extra topics you choose":"")}
+function updProg(){var pr=mainTotals(),pct=pr[1]?Math.round(pr[0]/pr[1]*100):0,q=document.getElementById("pq"),b=document.getElementById("pb");if(q)q.textContent=pr[0]+" of "+pr[1]+" questions done";if(b){b.style.width=pct+"%";if(b.parentNode)b.parentNode.setAttribute("aria-valuenow",pct)}}
 function sideCount(g){var n=0,t=0;g.secs.forEach(function(si){secItems(si).forEach(function(i){t++;if(typeof st.ans[i]==="number")n++})});return[n,t]}
 /* Saved by question fingerprint, not position, so editing or reordering the question bank never scrambles saved answers. */
 function save(){var by={},dby={};flat.forEach(function(f,i){var a=st.ans[i];if(a!==undefined&&a!==null)by[IC.keys[i].id]=a;if(st.dbk[i])dby[IC.keys[i].id]=1});
@@ -276,7 +283,7 @@ if(IISSave.onCode)IISSave.onCode(function(text){var p=IC.parse(text);if(!p)retur
 function soulHash(){var s=IISSave.get("iis-soul-code");return(s&&(/^IISA1-[EIx][SNx][TFx][JPx]-(?:[0-9a-f]{6}|x{6})$/i.test(s)||/^IISA2-[0-9a-fx]{12}-[0-9a-fx]{48}-(?:[0-9a-f]{6}|x{6})$/i.test(s)))?"&sa="+s:""}
 function link(){return location.href.split("#")[0]+"#c="+code()}
 function hashIn(){var m=/[#&]c=([^&]+)/.exec(location.hash);if(m&&IC.parse(decodeURIComponent(m[1])))st.fc=decodeURIComponent(m[1])}
-function go(view,cur){if(view==="res"){st.rs="home";st.rstep=0}st.view=view;if(cur!==undefined)st.cur=cur;st.msg="";st.scroll=1;st.focus=1;draw()}
+function go(view,cur){if(view==="res"){st.rs="home";st.rstep=0}st.view=view;if(cur!==undefined)st.cur=cur;st.msg="";st.miss=false;st.scroll=1;st.focus=1;draw()}
 function after(si){var c=core(),k=c.indexOf(si);
  if(k>=0)return k<c.length-1?["sec",c[k+1]]:["res"];
  var g=sides().filter(function(g){return g.secs.indexOf(si)>=0})[0];if(!g)return["hub"];
@@ -294,10 +301,9 @@ function introBtns(started){var sk=started?skipBtn(allSecs()):"";if(!started)ret
 function intro(){
  var started=st.ans.some(function(a){return a!==undefined&&a!==null});
  var modes=Object.keys(MODES).map(function(k){return'<label class="opt"><input type="radio" name="mode" value="'+k+'"'+(st.mode===k?" checked":"")+'><span>'+esc(MODES[k][0].toUpperCase()+MODES[k].slice(1))+'</span></label>'}).join("");
- var nm=core().length;
  return'<div class="panel"><h2 style="margin-top:0">Who is this for?</h2><p>Pick the kind of relationship you want to check. It changes some wording, and which sections you get. Living together sections come with <b>Roommate</b> and <b>Partner</b>. Intent, timeline and the optional extra topics come with <b>Partner</b>.</p><div class="modes" role="radiogroup" aria-label="Relationship type">'+modes+'</div>'+
  (st.fc?'<p class="note">Someone shared a code with you. Take the quiz, and you can open the comparison at the end.</p>':'')+
- '<p>About '+(st.mode==="P"?"20 minutes for the main sections, plus any extra topics you choose":nm>10?"15 minutes":"10 minutes")+'. There are no right answers, and nothing leaves your device unless you share your code. Most questions have five choices: <b>Need, Want, Fine either way, Rather not, Dealbreaker</b>. Pairs show two sides and ask which sounds more like <b>you</b>, from <b>Strongly A to Strongly B</b>. They describe you, not what you want in someone else. The willingness section asks what you will do and what you won\'t.</p>'+
+ '<p><span id="est">'+estText()+'</span>. There are no right answers, you can skip any question, and nothing leaves your device unless you share your code. Most questions have five choices: <b>Need, Want, Fine either way, Rather not, Dealbreaker</b>. Pairs show two sides and ask which sounds more like <b>you</b>, from <b>Strongly A to Strongly B</b>. They describe you, not what you want in someone else. The willingness section asks what you will do and what you won\'t.</p>'+
  '<p class="note"><b>Your results stay private until you share them.</b> Nobody can see your answers unless you give them your result code or link. If you share it, the compare page can show your answers and theirs side by side, so the two of you can see where you are comfortable and how much room each of you has to compromise. A few private topics, such as the "Partner for Me" questions in Disability &amp; access, stay out of your code unless you tick their include box on the results page. If you do not want them shared, check at the end that those boxes are not ticked.</p>'+
  '<p class="note">This quiz is a tool for reflection and conversation. It is not a scientifically validated assessment and cannot predict whether a relationship will work. A difference is not a verdict, and a match is not a promise. You never have to share your results.</p><div class="btns">'+introBtns(started)+'</div>'+(started?'<p class="stepl" style="margin-top:12px">Your answers are saved on this device as you go.</p>':'')+IISSave.panelHtml({btn:"btn alt"})+'</div>'}
 function dbShow(f,v){return (v===0&&IC.skOf(f)!=="give")||(v===4&&!(f.t==="s"&&!IC.soft(f)))||(v===4&&IC.skOf(f)==="give")}
@@ -305,15 +311,15 @@ function dbText(f,v){if(IC.skOf(f)==="give"&&v===4)return"Dealbreaker: I could n
 function dbBox(f,i,v){return'<label class="check dbk" data-dbw="'+i+'"'+(dbShow(f,v)?"":" hidden")+'><input type="checkbox" data-dbk="'+i+'"'+(st.dbk[i]?" checked":"")+'><span>'+dbText(f,v)+'</span></label>'}
 function section(si){
  var s=S[si],c=core(),k=c.indexOf(si),isSide=!!s.side,h="",
- pct=isSide?0:Math.round(k/c.length*100);
+ pr=mainTotals(),pct=isSide||!pr[1]?0:Math.round(pr[0]/pr[1]*100);
  secItems(si).forEach(function(i){var f=flat[i],v=st.ans[i],opts="";
   IC.scale(f).forEach(function(l,j){opts+='<label class="opt"><input type="radio" name="q'+i+'" value="'+j+'"'+(v===j?" checked":"")+'><span>'+esc(l)+'</span></label>'});
-  if(f.opt||f.skip)opts+='<label class="opt skip"><input type="radio" name="q'+i+'" value="x"'+(v==="x"?" checked":"")+'><span>Skip</span></label>';
-  h+='<fieldset class="q"><legend>'+(f.t==="t"?(f.q[2]?P(f.q[2]):"Which sounds more like you?"):P(f.q))+'</legend>'+(f.t==="t"?'<p class="ab"><b>A</b> '+P(f.q[0])+'<br><b>B</b> '+P(f.q[1])+'</p>':'')+'<div class="opts">'+opts+'</div>'+dbBox(f,i,v)+'</fieldset>'});
- var top=isSide?'<p class="stepl">Extra topic: '+esc(s.side)+'</p>':'<p class="stepl">Section '+(k+1)+' of '+c.length+'</p><div class="bar" role="progressbar" aria-label="Quiz progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pct+'"><i style="width:'+pct+'%"></i></div>',
+  opts+='<label class="opt skip"><input type="radio" name="q'+i+'" value="x"'+(v==="x"?" checked":"")+'><span>Skip</span></label>';
+  h+='<fieldset class="q'+(st.miss&&!(f.opt||f.skip)&&typeof v!=="number"&&v!=="x"?" miss":"")+'"><legend>'+(f.t==="t"?(f.q[2]?P(f.q[2]):P(IC.ask(f))):P(f.q))+'</legend>'+(f.t==="t"?'<p class="ab"><b>A</b> '+P(f.q[0])+'<br><b>B</b> '+P(f.q[1])+'</p>':'')+'<div class="opts">'+opts+'</div>'+dbBox(f,i,v)+'</fieldset>'});
+ var top=isSide?'<p class="stepl">Extra topic: '+esc(s.side)+'</p>':'<p class="stepl">Section '+(k+1)+' of '+c.length+' · <span id="pq">'+pr[0]+' of '+pr[1]+' questions done</span></p><div class="bar" role="progressbar" aria-label="Quiz progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pct+'"><i id="pb" style="width:'+pct+'%"></i></div>',
  nx=after(si),lastLbl=isSide?(nx[0]==="hub"?"Done with this topic":"Next"):(nx[0]==="res"?"See my results":nx[0]==="hub"?"On to extra topics":"Next");
  return'<div class="panel">'+top+'<h2>'+esc(s.n)+'</h2>'+(s.g==="acc"?'<p class="note"><b>Private by default.</b> The "Partner for Me" questions are about your own access needs. They stay out of your result code unless you tick <b>Include my access needs</b> on the results page. If you do not want this part in your results, double-check at the end that this box is not ticked.</p>':'')+'<p class="lead" style="font-size:1rem">'+P(s.d)+'</p>'+
- (s.g&&s.g!=="acc"&&IC.GROUPS[s.g]&&IC.GROUPS[s.g].note?'<p class="note">'+IC.GROUPS[s.g].note+'</p>':'')+(s.t==="s"&&!s.sk?'<p class="stepl">Need means it has to be there. Dealbreaker means you could not accept it.</p>':s.sk==="imp"?'<p class="stepl">Need means it has to be there. Not for me means you would rather not have it at all.</p>':'')+(s.t==="t"?'<p class="note"><b>These are about you.</b> '+P("Each pair describes two ways a person might be. Pick the side that sounds more like you, not the one you would want in a {p}.")+'</p>':'')+(s.sk2==="acc"?'<p class="stepl">Me for Partner: Eager to means you would gladly take this on. Can\'t or won\'t means you cannot or will not do it. Partner for Me: Essential means you need it from your partner. Don\'t want this means you would rather not have it at all.</p>':'')+'<p class="stepl">If an answer is a firm line, a dealbreaker box appears under it. Tick it only if you could not stay in the relationship over it.</p>'+h+
+ (s.g&&s.g!=="acc"&&IC.GROUPS[s.g]&&IC.GROUPS[s.g].note?'<p class="note">'+IC.GROUPS[s.g].note+'</p>':'')+(s.t==="s"&&!s.sk?'<p class="stepl">Need means it has to be there. Dealbreaker means you could not accept it.</p>':s.sk==="imp"?'<p class="stepl">Need means it has to be there. Not for me means you would rather not have it at all.</p>':'')+(s.t==="t"?'<p class="note"><b>These are about you.</b> '+P(s.lg==="pref"?"Pick the side you would choose, even if you expect your {p} to see it differently.":"Each pair describes two ways a person might be. Pick the side that sounds more like you, not the one you would want in a {p}.")+'</p>':'')+(s.sk2==="acc"?'<p class="stepl">Me for Partner: Eager to means you would gladly take this on. Can\'t or won\'t means you cannot or will not do it. Partner for Me: Essential means you need it from your partner. Don\'t want this means you would rather not have it at all.</p>':'')+'<p class="stepl">If an answer is a firm line, a dealbreaker box appears under it. Tick it only if you could not stay in the relationship over it.</p>'+h+
  (!isSide&&nx[0]==="hub"?'<p class="stepl">This is the last section of the main quiz. Next you will see your results.</p>':!isSide&&nx[0]==="res"?'<p class="stepl">This is the last section. Next you will see your results. From there you can send them, compare, or add optional extra topics.</p>':'')+
  '<p class="err" role="alert">'+esc(st.msg)+'</p><div class="nav"><button class="btn alt" data-back="1">'+(isSide?"Back":"Back")+'</button>'+(isSide?'<button class="btn alt" data-go="hub">Save and return to extra topics</button>':'')+'<button class="btn" data-next="1">'+lastLbl+'</button></div></div>'}
 function kidsNo(){var r=false;flat.forEach(function(f,i){if(f.t==="t"&&f.q[0]==="Kids in my future"&&typeof st.ans[i]==="number"&&st.ans[i]>=3)r=true});return r}
@@ -373,13 +379,13 @@ function sheet(){
  '<h3>My hard lines</h3><p class="sd">Things marked Dealbreaker, I won\'t or Hard no, or ticked as a dealbreaker.</p>'+lst(hard)+
  '<h3>How to read the answers</h3><div class="tw"><table class="dt legend"><tbody>'+leg+'</tbody></table></div>'+sec+
  '<h3>Result code</h3><p class="sd">Paste this into the compare page, or into Back up or restore my progress, to use these answers again.</p><code class="big">'+esc(code())+'</code></div>'}
-var SCALES_=[["Need","A must-have. It has to be part of this for it to work for me."],["Want","I would like this and be glad to have it, but I could live without it."],["Fine either way","No strong feeling. I am fine with it or without it."],["Rather not","I would rather avoid this, though I could talk about it."],["Dealbreaker","I cannot accept this. A firm line for me."],["Not for me","I do not want this in my life. It is only a firm line if the dealbreaker box is ticked."],["Dealbreaker box","Ticked when an answer is a firm line: I could not be with someone on the other side."],["Strongly A / Lean A","I lean toward the A side of the pair."],["Either","I am comfortable with both sides."],["Lean B / Strongly B","I lean toward the B side of the pair."]];
+var SCALES_=[["Need","A must-have. It has to be part of this for it to work for me."],["Want","I would like this and be glad to have it, but I could live without it."],["Fine either way","No strong feeling. I am fine with it or without it."],["Rather not","I would rather avoid this, though I could talk about it."],["Dealbreaker","I cannot accept this. A firm line for me."],["Not for me","I do not want this in my life. It is only a firm line if the dealbreaker box is ticked."],["Dealbreaker box","Ticked when an answer is a firm line: I could not be with someone on the other side."],["Strongly A / Lean A","I lean toward the A side of the pair."],["In the middle","I am comfortable with both sides, or it depends."],["Lean B / Strongly B","I lean toward the B side of the pair."]];
 function draw(){app.innerHTML=view();if(st.jump!==undefined&&st.jump!==null){var jq=st.jump;st.jump=null;var jr=app.querySelector('input[name="q'+jq+'"]:checked')||app.querySelector('input[name="q'+jq+'"]');if(jr){var jf=jr.closest("fieldset");if(jf)try{jf.scrollIntoView({block:"center"})}catch(e){}try{jr.focus({preventScroll:true})}catch(e){}}}if(st.focus){st.focus=0;var hh=app.querySelector("h2");if(hh){hh.setAttribute("tabindex","-1");try{hh.focus({preventScroll:true})}catch(e){}}}if(st.scroll){st.scroll=0;try{app.scrollIntoView()}catch(e){}}}
 app.addEventListener("change",function(e){var t=e.target;
- if(t.name==="mode"){st.mode=t.value;save();return}
+ if(t.name==="mode"){st.mode=t.value;save();var es=document.getElementById("est");if(es)es.textContent=estText();return}
  if(t.dataset&&t.dataset.dbk){st.dbk[+t.dataset.dbk]=t.checked;save();return}
  if(t.dataset&&t.dataset.inc){st.inc[t.dataset.inc]=t.checked;save();var ni=document.getElementById("nin");if(ni)ni.textContent=tally().n;var nc=document.getElementById("incl");if(nc)nc.innerHTML=inNote();var v=document.getElementById("code");if(v)v.value=code();var was=document.getElementById("sheet"),on=was&&was.classList.contains("on");if(was){was.outerHTML=sheet();if(on)document.getElementById("sheet").classList.add("on")}return}
- var m=/^q(\d+)$/.exec(t.name||"");if(m){var qi=+m[1],qv=t.value==="x"?"x":+t.value;st.ans[qi]=qv;st.msg="";var w=document.querySelector('[data-dbw="'+qi+'"]');if(w){var sh=dbShow(flat[qi],qv);w.hidden=!sh;if(sh)w.querySelector("span").textContent=dbText(flat[qi],qv);else{st.dbk[qi]=false;w.querySelector("input").checked=false}}save()}});
+ var m=/^q(\d+)$/.exec(t.name||"");if(m){var qi=+m[1],qv=t.value==="x"?"x":+t.value;st.ans[qi]=qv;st.msg="";var w=document.querySelector('[data-dbw="'+qi+'"]');if(w){var sh=dbShow(flat[qi],qv);w.hidden=!sh;if(sh)w.querySelector("span").textContent=dbText(flat[qi],qv);else{st.dbk[qi]=false;w.querySelector("input").checked=false}}var mf=t.closest("fieldset");if(mf)mf.classList.remove("miss");if(!app.querySelector("fieldset.miss")){var er=app.querySelector(".err");if(er)er.textContent=""}save();updProg()}});
 app.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
  if(b.dataset.go){go(b.dataset.go,b.dataset.cur!==undefined?+b.dataset.cur:undefined);save()}
  else if(b.dataset.skip){var fi=firstSkip(b.dataset.skip.split(",").map(Number));if(fi>=0){st.view="sec";st.cur=flat[fi].si;st.msg="";st.jump=fi;st.scroll=0;st.focus=0;draw()}}
@@ -389,7 +395,7 @@ app.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)
  else if(b.dataset.share){var u=link();if(navigator.share){navigator.share({title:"My compatibility results",url:u}).catch(function(){})}else cpy(u)}
  else if(b.dataset.adult){st.adult=true;save();draw()}
  else if(b.dataset.back){var p=before(st.cur);go(p[0],p[1])}
- else if(b.dataset.next){if(!secDone(st.cur)){st.msg="Please answer every question in this section to continue.";draw();var nb=app.querySelector("[data-next]");if(nb)nb.focus();return}
+ else if(b.dataset.next){if(!secDone(st.cur)){var mi=-1;secItems(st.cur).some(function(i){if(!(flat[i].opt||flat[i].skip)&&typeof st.ans[i]!=="number"&&st.ans[i]!=="x"){mi=i;return true}});st.msg="Please answer or skip every question in this section to continue.";st.miss=true;st.jump=mi;draw();return}
   secItems(st.cur).forEach(function(i){if((flat[i].opt||flat[i].skip)&&typeof st.ans[i]!=="number")st.ans[i]="x"});save();var n=after(st.cur);go(n[0],n[1])}
  else if(b.dataset.reset){if(window.confirm("Start over? Your saved answers will be cleared.")){st.ans=[];st.inc=freshInc();st.dbk={};st.fc="";save();go("intro")}}
  else if(b.dataset.sheet){var el=document.getElementById("sheet");if(el){var on=el.classList.toggle("on");b.textContent=on?"Hide my data":"View my data";if(on)el.scrollIntoView()}}

@@ -232,7 +232,7 @@ body{font-size:10pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 <footer class="site-footer"><div class="wrap">&copy; Internal Ink Softworks</div></footer>
 <a class="report-tab" href="feedback.html"><span class="long">Report an issue / Request a change</span><span class="short">Report / Request</span></a>
 <script src="iis-save.js?v=4"></script>
-<script src="compatibility-core.js?v=10"></script>
+<script src="compatibility-core.js?v=11"></script>
 <script src="soul-core.js?v=3"></script>
 <script>
 var SO=window.IISSOUL,I=window.IISCMP,S=I.S,flat=I.flat,keys=I.keys,SC=I.SC,TC=I.TC,MODES=I.MODES,KIND=I.KIND,ORDER=I.ORDER;
@@ -334,7 +334,7 @@ function gapsPanel(){var R=st.res,any=R.cnt.a.gaps.length||R.cnt.b.gaps.length;i
  ["a","b"].forEach(function(w){var g=R.cnt[w].gaps;if(!g.length)return;
   h+='<h3>'+who(w)+'\'s answers ('+g.length+')</h3>';
   g.forEach(function(i){var f=flat[i],n=I.scale(f),opts=n.map(function(l,k){return'<label class="opt"><input type="radio" name="g_'+w+'_'+i+'" value="'+k+'"><span>'+esc(l)+'</span></label>'}).join("");
-   h+='<fieldset class="q"><legend>'+(f.t==="t"?(f.q[2]?esc(fillP(f.q[2],R.mode))+" ("+who(w)+")":"Which sounds more like "+who(w)+"?"):esc(fillP(f.q,R.mode)))+'</legend>'+(f.t==="t"?'<p class="ab"><b>A</b> '+esc(fillP(f.q[0],R.mode))+'<br><b>B</b> '+esc(fillP(f.q[1],R.mode))+'</p>':'')+'<div class="opts">'+opts+'</div></fieldset>'})});
+   h+='<fieldset class="q"><legend>'+(f.t==="t"?(f.q[2]?esc(fillP(f.q[2],R.mode))+" ("+who(w)+")":esc(I.ask(f,nameOf(w)))):esc(fillP(f.q,R.mode)))+'</legend>'+(f.t==="t"?'<p class="ab"><b>A</b> '+esc(fillP(f.q[0],R.mode))+'<br><b>B</b> '+esc(fillP(f.q[1],R.mode))+'</p>':'')+'<div class="opts">'+opts+'</div></fieldset>'})});
  return h+'<div class="btns"><button class="btn" data-fill="1">Add these answers</button></div></div>'}
 
 
