@@ -220,7 +220,11 @@ function encode(mode, ans, inc, dbk) {
 
 /* Reads either code format out of any text. Returns { ver, mode, items:{id:{v,n,o}}, count } or null. */
 function parse(s) {
-  s = s || "";
+  var got = read(s || "");
+  /* A code copied out of a PDF or an email can pick up spaces or line breaks. Try again without them. */
+  return got || read(String(s || "").replace(/\s+/g, ""));
+}
+function read(s) {
   var m = /IIS1-([PFRM])-([0-4x]{60})(?![0-9a-z])/i.exec(s), items = {}, i;
   if (m) {
     m[2].toLowerCase().split("").forEach(function (c, i) { items[LEGACY[i].slice(0, 5)] = { v: c === "x" ? "x" : +c, n: 5, o: +LEGACY[i].charAt(5) }; });

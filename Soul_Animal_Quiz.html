@@ -246,10 +246,10 @@ body{font-size:10pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 </main>
 <footer class="site-footer"><div class="wrap">&copy; Internal Ink Softworks</div></footer>
 <a class="report-tab" href="feedback.html"><span class="long">Report an issue / Request a change</span><span class="short">Report / Request</span></a>
-<script>window.addEventListener("error",function(e){var a=document.getElementById("app");if(a&&!a.innerHTML)a.innerHTML='<div class="panel"><h2 style="margin-top:0">The quiz could not load</h2><p>Part of this page is out of date or cached. Refresh the page. If it still shows this, upload iis-mailer.js, iis-save.js, soul-core.js and this page together.</p></div>'});</script>
-<script src="iis-mailer.js"></script>
+<script>window.addEventListener("error",function(e){var a=document.getElementById("app");if(a&&!a.innerHTML)a.innerHTML='<div class="panel"><h2 style="margin-top:0">The quiz could not load</h2><p>Part of this page is out of date or cached. Refresh the page. If it still shows this, upload iis-save.js, iis-pdf.js, soul-core.js and this page together.</p></div>'});</script>
 <script src="iis-save.js?v=4"></script>
 <script src="soul-core.js?v=3"></script>
+<script src="iis-pdf.js?v=1"></script>
 <script>
 var LQ=[
 [["After a long week, you'd rather...","Make plans with people","Have a quiet evening to yourself"],["At a gathering where you know few people, you...","Start conversations with new people","Stick with who you know, or wait to be approached"],["When you get a new idea, you first...","Talk it out with someone","Think it through on your own"],["You do your best work...","With people around to bounce off","Alone, without interruptions"],["After a few hours in a group, you usually feel...","Energized","Ready to be alone, even if you had fun"],["Waiting next to a friendly stranger, you...","Strike up a chat","Keep to yourself"],["When something good happens, you first...","Want to tell people","Enjoy it privately for a bit"],["In a group discussion, you usually...","Think out loud as you go","Speak once you've worked it out"],["Your ideal celebration is...","A lively party","A few close people, or just you"],["Which wears on you faster?","Too much time alone","Too much time with people"],
@@ -272,8 +272,7 @@ var SO=window.IISSOUL,LET=SO.LETTERS,CTX=SO.CONTEXTS,STY=SO.STYLE,AX=SO.AXES,
 KEY="iis-soul-v3",PREV="iis-soul-prev",CODEK="iis-soul-code",
 CH=["A, strongly","A, leaning","Depends","B, leaning","B, strongly"],
 app=document.getElementById("app"),
-st={view:"intro",cur:0,ans:{},ext:{},ctx:{p:1,f:1,r:1,s:1},rs:"home",msg:"",note:"",sent:false,prev:"",sending:false,gerr:"",under:false,bt:"all",bq:"",lim:40,copied:""},
-contact={name:"",email:"",age:""};
+st={view:"intro",cur:0,ans:{},ext:{},ctx:{p:1,f:1,r:1,s:1},rs:"home",msg:"",note:"",prev:"",bt:"all",bq:"",lim:40,copied:""};
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function secName(si){return si<4?AX[si].name:"Extra credit: "+CTX[si-4].name}
 function core(){return[0,1,2,3]}
@@ -311,9 +310,9 @@ function compute(){var scores=[],flags=[],style=[],l,a,c,x;
  var seed=scores.map(function(r){return r?r.s:"x"}).join(","),rk=SO.rank(scores,style,seed);
  return{scores:scores,flags:flags,style:style,rk:rk,top:rk.list[0],letters:rk.letters}}
 function code(){if(!ready())return"";var R=compute();return SO.encode2(R.scores,R.style,R.top.a.name)}
-function save(){IISSave.set(KEY,JSON.stringify({v:3,saved:Date.now(),ans:st.ans,ext:st.ext,sent:st.sent}));var c=code();if(c)IISSave.set(CODEK,c)}
+function save(){IISSave.set(KEY,JSON.stringify({v:3,saved:Date.now(),ans:st.ans,ext:st.ext}));var c=code();if(c)IISSave.set(CODEK,c)}
 function load(){var d=null;try{d=JSON.parse(IISSave.get(KEY)||"null")}catch(e){}
- if(d&&d.v===3){st.ans=d.ans||{};st.ext=d.ext||{};st.sent=!!d.sent}
+ if(d&&d.v===3){st.ans=d.ans||{};st.ext=d.ext||{}}
  var p=IISSave.get(PREV);if(p&&SO.parse(p))st.prev=p;
  else if(!d){var old=IISSave.get(CODEK);if(old&&SO.parse(old))st.prev=old}}
 if(IISSave.onCode)IISSave.onCode(function(text){var p=SO.parse(text);if(!p)return 0;IISSave.set(PREV,p.code);return 1});
@@ -328,12 +327,12 @@ function bar(ms,pos,neg){var h='<div class="spl"><span>'+esc(pos)+'</span><span>
 function wordsL(i,r){return SO.say(r,AX[i].sides[LET[i][0]]+" ("+LET[i][0]+")",AX[i].sides[LET[i][1]]+" ("+LET[i][1]+")",AX[i].mid)}
 function wordsS(a,r){return SO.say(r,STY[a].pos,STY[a].neg,STY[a].mid)}
 /* ----- views ----- */
-function view(){if(st.view==="intro")return intro();if(st.view==="gate")return gate();if(st.view==="res")return results();if(st.view==="browse")return browse();return section(st.cur)}
+function view(){if(st.view==="intro")return intro();if(st.view==="res")return results();if(st.view==="browse")return browse();return section(st.cur)}
 function modStatus(si){var n=secCount(si);return n[0]===0?"Not started":n[0]>=n[1]?"Done":n[0]+" of "+n[1]+" answered"}
 function modsDone(){return mods().filter(function(si){return secDone(si)}).length}
 function introBtns(started){var sk=started?skipBtn(core()):"",c=core();if(!started)return'<button class="btn" data-go="sec" data-cur="0">Start the quiz</button><button class="btn alt" data-go="browse">Browse the animals</button>';
  var fo=firstOpen();
- if(fo<0)return'<button class="btn" data-go="'+(st.sent?"res":"gate")+'">View my results</button><button class="btn alt" data-go="sec" data-cur="0">Review or change my answers</button>'+sk+'<button class="btn alt" data-go="browse">Browse the animals</button><button class="btn alt" data-reset="1">Start over</button>';
+ if(fo<0)return'<button class="btn" data-go="res">View my results</button><button class="btn alt" data-go="sec" data-cur="0">Review or change my answers</button>'+sk+'<button class="btn alt" data-go="browse">Browse the animals</button><button class="btn alt" data-reset="1">Start over</button>';
  return'<button class="btn" data-go="sec" data-cur="'+fo+'">Continue (section '+(c.indexOf(fo)+1)+' of '+c.length+')</button>'+sk+'<button class="btn alt" data-go="browse">Browse the animals</button><button class="btn alt" data-reset="1">Start over</button>'}
 function intro(){
  var started=Object.keys(st.ans).length>0,c=core(),
@@ -344,7 +343,7 @@ function intro(){
  '<p>Instead of putting you in one box, this quiz places you on <b>spectrums</b>. Each question has two statements, <b>A</b> and <b>B</b>, and five answers: <b>A, strongly</b>, <b>A, leaning</b>, <b>Depends</b>, <b>B, leaning</b>, <b>B, strongly</b>. The sides swap around on purpose, so read each one.</p>'+
  '<ol class="steps"><li><b>The main quiz</b> is 40 questions about you in general, on four spectrums: social energy, facts or ideas, head or heart, plan or open door. It gives your type and a pool of 30 animals, with one best guess.</li><li><b>Extra credit modules</b> come after your results, one each for your partner, family, friends and strangers. They are optional. Each one adds how you act in that kind of relationship, and narrows your animal and your results. Do as many as you like.</li></ol>'+
  '<p>If your answers on a spectrum are too mixed to read, the quiz asks 10 more on that one. Clear ones stay short.</p>'+pv+
- '<p>About 8 to 12 minutes for the main quiz, and about 5 minutes for each module. Nothing leaves your device unless you share your code. After the main quiz you are asked for your name and email so the studio can see who took it; the result code itself never holds them.</p>'+
+ '<p>About 8 to 12 minutes for the main quiz, and about 5 minutes for each module. Nothing leaves your device unless you share your code. You see your results as soon as you finish, with no name or email needed.</p>'+
  '<p class="note">This is a tool for reflection and conversation. It describes how you tend to act, not who you are, and it is not a scientifically validated assessment. A difference is not a verdict, and a match is not a promise.</p><div class="btns">'+introBtns(started)+'</div>'+rows+IISSave.panelHtml({btn:"btn alt"})+'</div>'}
 function section(si){
  var isMod=si>3,c=core(),k=c.indexOf(si),qs=qsFor(si),h="",pct=isMod?0:Math.round(k/c.length*100),curA=-1;
@@ -360,12 +359,6 @@ function section(si){
  '<p>'+(si<4?esc(LDESC[si]):"How you act with "+CTX[si-4].who+". Every question here is about this one kind of relationship. Skip anything that does not apply to you.")+'</p>'+
  '<p class="stepl">'+(si<4?"A and B are two ways people are. Pick how much each sounds like you. Depends means it honestly goes both ways.":"These narrow your animal and add detail to your results. You can leave and finish later.")+'</p>'+note+h+
  '<p class="err" role="alert">'+esc(st.msg)+'</p><div class="nav"><button class="btn alt" data-back="1">'+(isMod?"Back to results":"Back")+'</button><button class="btn" data-next="1">'+last+'</button></div></div>'}
-function gate(){var c=contact;
- return'<div class="panel"><p class="stepl">Last step</p><h2 style="margin-top:0">Your soul animal is ready</h2><p>Enter your name and email to see it. Your age is optional.</p>'+
- '<form id="gate-form" novalidate><div style="display:grid;gap:12px;max-width:460px"><label>Name<input id="g-name" type="text" autocomplete="name" maxlength="80" value="'+esc(c.name)+'"></label><label>Email<input id="g-email" type="text" inputmode="email" autocomplete="email" maxlength="120" value="'+esc(c.email)+'"></label><label>Age (optional)<input id="g-age" type="text" inputmode="numeric" maxlength="3" value="'+esc(c.age)+'"></label>'+
- '<div style="position:absolute;left:-9999px" aria-hidden="true"><label>Leave this empty <input id="g-bot" type="text" tabindex="-1" autocomplete="off"></label></div></div>'+
- '<p class="stepl">Your name, email and age (if you add it) are sent to Internal Ink Softworks, with your result, through '+esc((window.iisMailService&&window.iisMailService())||"a form service")+'. Your result code itself holds none of these details. This quiz is for ages 13 and up: if you enter an age under 13, nothing is sent and your result is shown anyway.</p>'+
- '<p class="err" role="alert" id="g-err">'+esc(st.gerr)+'</p><div class="nav"><button class="btn alt" type="button" data-back="1">Back</button><button class="btn" type="submit" id="g-send">Show my soul animal</button></div></form></div>'}
 function tbl(r){return r}
 function conf(R){var t=R.rk.list,n=t.length;
  if(!R.rk.used)return'<p class="note"><b>Provisional.</b> This is one of '+n+' animals that fit your personality. Personality alone cannot pick between them, so this one is a best guess. The extra credit modules below narrow it down.</p>';
@@ -380,6 +373,7 @@ function results(){
   h='<div class="panel"><h2 style="margin-top:0">Send my results</h2><p>Your code holds your four personality readings, your sixteen style readings and your animal. It holds no name, email or age. Nothing is stored on a server.</p><button class="btn wide" data-share="1">Send my link</button><button class="btn alt wide" data-copy="link">Copy link</button><button class="btn alt wide" data-copy="code">Copy code</button><details><summary>Show my code</summary><input type="text" id="code" readonly value="'+esc(cd)+'"></details><p class="stepl" id="cm" role="status">'+esc(st.copied)+'</p></div>'+bb(back)}
  else if(rs==="compare"){
   h='<div class="panel"><h2 style="margin-top:0">Compare with theirs</h2><p>Paste the Soul Animal code or link they sent you. The compare page opens with both filled in, and your Compatibility Quiz result comes along if it is saved on this device.</p><label for="fc"><b>Their code or link</b></label><input type="text" id="fc" placeholder="IISA2-…" autocomplete="off" spellcheck="false"><p class="err" role="alert">'+esc(st.msg)+'</p><button class="btn wide" data-compare="1">Open the comparison</button></div>'+bb(back)}
+ else if(rs==="mail"){h=IISPDF.panel()+bb(back)}
  else if(rs==="why"){h=why(R)+bb(back)}
  else if(rs==="then"){h=then(R)+bb(back)}
  else{
@@ -394,7 +388,7 @@ function results(){
    return'<div class="row"><b>'+esc(ax.name)+'</b>'+bar(ms,ax.pos,ax.neg)+'<small>'+(tx.length?esc(tx.join(" · ")):"No contexts answered")+(sp>=60?" · this shifts a lot depending on who it is with":"")+'</small></div>'}).join("")+'</div>':'')+modPanel()+
   (st.prev?'<div class="panel"><h2 style="margin-top:0">Earlier result</h2><p>You have an earlier result saved. See what moved.</p><button class="act" data-rs="then"><b>Then and now</b><small>Compare this result with the earlier one.</small></button></div>':"")+
   '<div class="panel"><h2 style="margin-top:0">What would you like to do next?</h2>'+
-  act("why","Why this animal","How your style lines up with it, and the next closest animals.")+act("send","Send mine to someone","Copy your code or link.")+act("compare","Compare with theirs","Paste the code or link they sent you.")+
+  act("why","Why this animal","How your style lines up with it, and the next closest animals.")+act("mail","Email my results to myself","A PDF of your results and answers, sent from your own email.")+act("send","Send mine to someone","Copy your code or link.")+act("compare","Compare with theirs","Paste the code or link they sent you.")+
   act("sheet","View my data","Every answer, and exactly how each score was worked out.")+act("browse","Browse the animals","Look through all 480 animals and where each sits.")+
   '<div class="btns noprint"><button class="btn alt" data-go="intro">Back to the start</button><button class="btn alt" data-go="sec" data-cur="0">Review or change my answers</button><button class="btn alt" data-reset="1">Start over</button></div>'+IISSave.panelHtml({btn:"btn alt"})+'</div>'}
  return h+sheet(R)}
@@ -448,32 +442,40 @@ app.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)
  else if(b.dataset.rs){st.rs=b.dataset.rs==="sheet"?"home":b.dataset.rs;st.msg="";if(b.dataset.rs==="sheet"){draw();var el=document.getElementById("sheet");if(el){el.classList.add("on");el.scrollIntoView()}return}st.scroll=1;draw()}
  else if(b.dataset.more){st.lim=1000;draw()}
  else if(b.dataset.share){var u=link();if(navigator.share){navigator.share({title:"My soul animal",url:u}).catch(function(){})}else cpy(u)}
- else if(b.dataset.back){var c=core(),k=c.indexOf(st.cur);if(st.view==="gate")go("sec",c[c.length-1]);else if(st.cur>3){st.rs="home";go(ready()&&st.sent?"res":"intro")}else if(k>0)go("sec",c[k-1]);else go("intro")}
+ else if(b.dataset.back){var c=core(),k=c.indexOf(st.cur);if(st.cur>3){st.rs="home";go(ready()?"res":"intro")}else if(k>0)go("sec",c[k-1]);else go("intro")}
  else if(b.dataset.next){
   if(!secDone(st.cur)){st.msg="Please answer every question in this section to continue.";draw();var nb=app.querySelector("[data-next]");if(nb)nb.focus();return}
   var add=newExt(st.cur);save();
   if(add.length){st.note=st.cur<4?"Your answers pointed in more than one direction, so here are 10 more on this one.":"A few more on: "+add.join(", ")+". Your answers there were too mixed to place yet.";st.msg="";st.scroll=0;draw();window.scrollTo(0,0);return}
-  var c2=core(),k2=c2.indexOf(st.cur);st.note="";if(st.cur>3){st.rs="home";go("res");st.note="Module saved. Your results below now include it.";draw();save();return}if(k2<c2.length-1)go("sec",c2[k2+1]);else go(st.sent?"res":"gate");save()}
- else if(b.dataset.reset){if(window.confirm("Start over? Your saved answers will be cleared. Your last result is kept so you can compare.")){var cc=code();if(cc){IISSave.set(PREV,cc);st.prev=cc}st.ans={};st.ext={};st.sent=false;save();go("intro")}}
+  var c2=core(),k2=c2.indexOf(st.cur);st.note="";if(st.cur>3){st.rs="home";go("res");st.note="Module saved. Your results below now include it.";draw();save();return}if(k2<c2.length-1)go("sec",c2[k2+1]);else go("res");save()}
+ else if(b.dataset.reset){if(window.confirm("Start over? Your saved answers will be cleared. Your last result is kept so you can compare.")){var cc=code();if(cc){IISSave.set(PREV,cc);st.prev=cc}st.ans={};st.ext={};save();go("intro")}}
  else if(b.dataset.copy){cpy(b.dataset.copy==="code"?code():link())}
  else if(b.dataset.compare){var raw=document.getElementById("fc").value.trim(),p=SO.parse(raw);
   if(p){var cc=IISSave.get("iis-compat-code");location.href="Compatibility_Compare.html#sa="+encodeURIComponent(code())+"&sb="+encodeURIComponent(p.code)+(cc&&/IIS[12]-/.test(cc)?"&a="+encodeURIComponent(cc):"")}
   else{st.msg="That does not look like a Soul Animal code. It should start with IISA2- (or IISA1-).";draw()}}});
-app.addEventListener("submit",function(e){if(e.target.id!=="gate-form")return;e.preventDefault();if(st.sending)return;
- var name=document.getElementById("g-name").value.trim(),email=document.getElementById("g-email").value.trim(),ageRaw=document.getElementById("g-age").value.trim();
- contact.name=name;contact.email=email;contact.age=ageRaw;
- function fail(m,id){st.gerr=m;draw();var el=document.getElementById(id);if(el)el.focus()}
- if(document.getElementById("g-bot").value){st.sent=true;save();go("res");return}
- st.under=false;
- if(/^\d{1,3}$/.test(ageRaw)&&+ageRaw>=1&&+ageRaw<13){contact.name=contact.email=contact.age="";st.sent=true;st.under=true;save();go("res");return}
- if(!name)return fail("Please enter your name.","g-name");
- if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return fail("Please enter a valid email address.","g-email");
- if(ageRaw!==""&&!(/^\d{1,3}$/.test(ageRaw)&&+ageRaw>=1&&+ageRaw<=120))return fail("Age should be a number from 1 to 120, or leave it empty.","g-age");
- var R=compute();st.sending=true;st.gerr="";var btn=document.getElementById("g-send");btn.disabled=true;btn.textContent="Sending…";
- var fin=function(ok){st.sending=false;st.sent=true;st.gerr="";save();go("res")};
- if(window.iisSend){window.iisSend({subject:"Soul Animal Quiz completed: "+name,name:name,email:email,age:ageRaw||"Not given",quiz:"Soul Animal Quiz",result_code:code(),soul_animal:R.top.a.name,animal_type:R.top.a.type,type_letters:R.letters.join(""),completed_at:new Date().toISOString(),page:location.href.split("#")[0]}).then(function(r){fin(!!(r&&r.ok))},function(){fin(false)})}else fin(false)});
+/* ----- "Email my results to myself": what goes in the PDF ----- */
+IISPDF.provide(function(){
+ var R=compute(),a=R.top.a,cd=code(),url=link(),b=[];
+ b.push({h1:"My soul animal: "+a.name},{small:"Soul Animal Quiz · "+new Date().toLocaleDateString()},{p:a.desc},
+  {p:"Type letters: "+R.letters.join("")+" · Animal type: "+a.type},
+  {small:"These are tendencies from your own answers. They describe how you act in a setting, not who you are, and they change over time."},
+  {h2:"Your four spectrums"});
+ R.scores.forEach(function(r,i){b.push({h3:AX[i].name},{bar:{left:AX[i].sides[LET[i][0]]+" ("+LET[i][0]+")",right:AX[i].sides[LET[i][1]]+" ("+LET[i][1]+")",marks:r?[{s:r.s,w:r.w,l:""}]:[]}},{small:wordsL(i,r)})});
+ if(R.rk.used){b.push({h2:"Your relationship style"},{small:"Markers: "+CTX.map(function(x){return x.short+" = "+x.name}).join(", ")});
+  STY.forEach(function(ax,k){var ms=[],tx=[];CTX.forEach(function(x,c){var r=R.style[k][c];if(r){ms.push({s:r.s,w:r.w,l:x.short});tx.push(x.name+": "+wordsS(k,r))}});
+   b.push({h3:ax.name},{bar:{left:ax.pos,right:ax.neg,marks:ms}},{small:tx.length?tx.join(" · "):"No contexts answered"})})}
+ b.push({h2:"Next closest animals"});
+ R.rk.list.slice(1,5).forEach(function(x){b.push({h3:x.a.name+" ("+x.a.type+")"},{small:x.a.desc})});
+ b.push({h2:"Your result code"},{code:cd},{link:{text:"Open this result on the compare page",url:url}});
+ [0,1,2,3].concat(mods()).forEach(function(si){var qs=qsFor(si);
+  if(si>3&&!qs.some(function(q){return st.ans[q.id]!==undefined}))return;
+  b.push({h2:"My answers: "+secName(si)});
+  qs.forEach(function(q,i){var v=st.ans[q.id],t=qText(q),sd=sidesOf(q);
+   b.push({p:(i+1)+". "+(q.kind==="S"?"With "+CTX[q.c].who+": ":"")+t[0]},{small:"A: "+sd.A+"   B: "+sd.B},{small:"My answer: "+(typeof v==="number"?CH[v]:v==="x"?"Skipped":"Not answered")})})});
+ return{file:"soul-animal-results.pdf",subject:"My Soul Animal Quiz results: "+a.name,
+  summary:"My soul animal: "+a.name+"\nType letters: "+R.letters.join("")+"\nResult code: "+cd+"\nCompare page: "+url,blocks:b}});
 load();
-if(ready()&&st.sent)st.view="res";
+if(ready())st.view="res";
 draw();
 
 </script>

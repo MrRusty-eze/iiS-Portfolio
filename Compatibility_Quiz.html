@@ -234,9 +234,10 @@ body{font-size:10pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 </main>
 <footer class="site-footer"><div class="wrap">&copy; Internal Ink Softworks</div></footer>
 <a class="report-tab" href="feedback.html"><span class="long">Report an issue / Request a change</span><span class="short">Report / Request</span></a>
-<script>window.addEventListener("error",function(e){var a=document.getElementById("app");if(a&&!a.innerHTML)a.innerHTML='<div class="panel"><h2 style="margin-top:0">The quiz could not load</h2><p>Part of this page is out of date or cached. Refresh the page. If it still shows this, all of these files need to be uploaded together: Compatibility_Quiz.html, compatibility-core.js and iis-save.js.</p><p class="stepl">Technical detail: '+String(e.message).replace(/[<>&]/g,"")+"</p></div>"});</script>
+<script>window.addEventListener("error",function(e){var a=document.getElementById("app");if(a&&!a.innerHTML)a.innerHTML='<div class="panel"><h2 style="margin-top:0">The quiz could not load</h2><p>Part of this page is out of date or cached. Refresh the page. If it still shows this, all of these files need to be uploaded together: Compatibility_Quiz.html, compatibility-core.js, iis-pdf.js and iis-save.js.</p><p class="stepl">Technical detail: '+String(e.message).replace(/[<>&]/g,"")+"</p></div>"});</script>
 <script src="iis-save.js?v=4"></script>
-<script src="compatibility-core.js?v=11"></script>
+<script src="compatibility-core.js?v=12"></script>
+<script src="iis-pdf.js?v=1"></script>
 <script>
 /* Average seconds per question, used for the time estimate on the first screen. Change it once you have timed a few real people. */
 var SECS_PER_Q=10;
@@ -348,12 +349,14 @@ function results(){
   var inner=s1?'<h2>Send my results</h2><p>They open your link and can compare right away. Nothing is stored on a server.</p><button class="btn wide" data-share="1">Send my link</button><button class="btn alt wide" data-copy="link">Copy link</button><details><summary>Show my code</summary><input type="text" id="code" readonly value="'+esc(code())+'" aria-label="Your result code" onfocus="this.select()"><div class="btns"><button class="btn alt" data-copy="code">Copy code</button></div><p class="stepl">The code is long because it carries every question you answered. It also works as a bookmark: paste it into Back up or restore my progress on any device and your answers come back.</p></details><p class="note"><b>Anyone with this code or link can read every answer in it.</b> You never have to share it, and nobody should pressure you to.</p>'+IISSave.panelHtml({btn:"btn alt"})+'<p class="err" id="cm" role="status"></p><button class="btn alt wide" data-rs="compare">Compare with theirs next</button>'+(sd.length?'<button class="btn alt wide" data-go="hub">Add extra topics first</button>':'')
   :'<h2>Check what you share</h2><p>Private topics stay out of your code unless you switch them on.</p>'+snap(t)+'<p class="note" id="incl">'+inNote()+'</p>'+(IC.GKEYS.map(function(g){return incBox(g,esc(IC.GROUPS[g].inc))}).join("")||'<p class="stepl">You have no private answers to include.</p>');
   h='<div class="panel"><p class="stepl">Send my results</p><ol class="rdots"><li class="'+(s1?"ok":"on")+'"><b>'+(s1?"✓":"1")+'</b>Check</li><li class="'+(s1?"on":"")+'"><b>2</b>Send</li></ol>'+inner+'</div>'+bar(s1?'<button class="btn alt" data-rsb="1">Back</button><button class="btn" data-rs="home">Done</button>':back+'<button class="btn" data-rsn="1">Looks right</button>');
+ }else if(rs==="mail"){
+  h=IISPDF.panel()+bar(back);
  }else if(rs==="compare"){
   h='<div class="panel" id="res-compare"><h2 style="margin-top:0">Compare with theirs</h2><p>Paste the code or link they sent you. The comparison opens on the compare page with your code already filled in. If you have taken the <a href="Soul_Animal_Quiz.html">Soul Animal Quiz</a> on this device, that result comes along too.</p><label for="fc">Their code or link</label><input type="text" id="fc" value="'+esc(st.fc||"")+'" placeholder="IIS2-P-…" autocomplete="off" autocapitalize="off" spellcheck="false"><p class="err" role="alert">'+esc(st.msg)+'</p><div class="btns"><button class="btn" data-compare="1">Compare</button></div><p class="stepl" style="margin-top:14px">Don’t have theirs yet? Send them yours and ask for theirs. You can also <a href="Compatibility_Compare.html#a='+pc+soulHash()+'">open the compare page</a> and add their code there.</p></div>'+bar(back);
  }else if(rs==="read"){
   h='<div class="panel"><h2 style="margin-top:0">My results</h2>'+snap(t)+'<h3>My needs</h3><p class="sd">Things marked Need. These have to be met.</p>'+ulist(t.needs)+'<h3>My hard lines</h3><p class="sd">Things marked Dealbreaker, I won’t or Hard no, or ticked as a dealbreaker.</p>'+ulist(t.hard)+'<div class="btns noprint"><button class="btn" data-sheet="1">View every answer</button><button class="btn alt" data-print="1">Save data sheet as PDF</button></div></div>'+bar(back);
  }else{
-  h='<div class="panel"><h2 style="margin-top:0">Your results are ready</h2><p>Saved on this device. Nothing leaves it unless you share it. What would you like to do next?</p>'+act("send","Send mine to someone","Check what is shared, then send a link.")+act("compare","Compare with theirs","Paste the code or link they sent you.")+(sd.length?act("hub","Add extra topics","Optional. "+sn+" of "+sd.length+" started. More sections of this same quiz, and your code updates.",1):"")+(skipCount(allSecs())?'<button class="act" data-skip="'+allSecs().join(",")+'"><b>Go to first skipped question</b><small>'+skipCount(allSecs())+' skipped. Jump straight to the first one to answer it.</small></button>':"")+act("read","Just read my results","Your needs, your hard lines and every answer.")+'</div><div class="nav noprint"><button class="btn alt" data-go="sec" data-cur="'+core()[0]+'">Edit my answers</button><button class="btn alt" data-reset="1">Start over</button></div>';
+  h='<div class="panel"><h2 style="margin-top:0">Your results are ready</h2><p>Saved on this device. Nothing leaves it unless you share it. What would you like to do next?</p>'+act("send","Send mine to someone","Check what is shared, then send a link.")+act("compare","Compare with theirs","Paste the code or link they sent you.")+(sd.length?act("hub","Add extra topics","Optional. "+sn+" of "+sd.length+" started. More sections of this same quiz, and your code updates.",1):"")+(skipCount(allSecs())?'<button class="act" data-skip="'+allSecs().join(",")+'"><b>Go to first skipped question</b><small>'+skipCount(allSecs())+' skipped. Jump straight to the first one to answer it.</small></button>':"")+act("read","Just read my results","Your needs, your hard lines and every answer.")+act("mail","Email my results to myself","A PDF of your results and answers, sent from your own email.")+'</div><div class="nav noprint"><button class="btn alt" data-go="sec" data-cur="'+core()[0]+'">Edit my answers</button><button class="btn alt" data-reset="1">Start over</button></div>';
  }
  return h+sheet()}
 
@@ -402,9 +405,31 @@ app.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)
  else if(b.dataset.print)window.print();
  else if(b.dataset.jump){var jt=document.getElementById(b.dataset.jump);if(jt){jt.scrollIntoView();var jh=jt.querySelector("h2");if(jh){jh.setAttribute("tabindex","-1");try{jh.focus({preventScroll:true})}catch(x){}}}}
  else if(b.dataset.copy){cpy(b.dataset.copy==="code"?code():link())}
- else if(b.dataset.compare){var raw=document.getElementById("fc").value.trim(),m=/IIS[12]-[PFRM]-[0-9a-fx]+/i.exec(raw.replace(/^.*[#&]c=/,""));
+ else if(b.dataset.compare){var raw=document.getElementById("fc").value.trim(),cut=raw.replace(/^.*[#&]c=/,""),m=/IIS[12]-[PFRM]-[0-9a-fx]+/i.exec(cut);
+  if(!m||!IC.parse(m[0]))m=/IIS[12]-[PFRM]-[0-9a-fx]+/i.exec(cut.replace(/\s+/g,""));
   if(m&&IC.parse(m[0])){location.href="Compatibility_Compare.html#a="+encodeURIComponent(code())+"&b="+encodeURIComponent(m[0])+soulHash()}
   else{st.fc=raw;st.msg="That does not look like a valid code. It should start with IIS2- (or IIS1-) followed by a mode letter.";draw()}}});
+/* "Email my results to myself": what goes in the PDF. Private answers follow the include boxes, like the data sheet. */
+IISPDF.provide(function(){
+ var m=MODES[st.mode],Pt=function(t){return t.replace(/\{P\}/g,m.charAt(0).toUpperCase()+m.slice(1)).replace(/\{p\}/g,m)},
+ title=function(f){return f.t==="t"?Pt(f.q[0])+" / "+Pt(f.q[1]):Pt(f.q)},needs=[],hard=[],rows=[],done=0,hidden=0;
+ S.forEach(function(s,si){if(!IC.on(s,st.mode))return;var list=[];
+  secItems(si).forEach(function(i){var f=flat[i],v=st.ans[i],has=typeof v==="number";
+   if(f.opt&&!IC.shared(f,st.inc)){if(has)hidden++;return}
+   if(has){done++;if(f.t==="s"&&v===0)needs.push(f);if(IC.isHard(f,v,st.dbk[i]))hard.push(f)}
+   if(v===undefined||v===null)return;
+   if(f.t==="t")list.push({p:(f.q[2]?Pt(f.q[2])+" ":"")+"A: "+Pt(f.q[0])+"   B: "+Pt(f.q[1])});else list.push({p:Pt(f.q)});
+   list.push({small:"My answer: "+(has?IC.label(f,v):"Skipped")+(f.dbOk&&st.dbk[i]&&v!==2?" (dealbreaker for me)":"")})});
+  if(list.length)rows=rows.concat({h2:s.n},list)});
+ var url=link(),b=[{h1:"My compatibility results"},{small:"Compatibility Quiz · "+m+" · "+new Date().toLocaleDateString()+" · "+done+" questions answered"},
+  {small:"A tool for reflection and conversation. It is not a scientifically validated assessment."}];
+ if(hidden)b.push({small:hidden+" private answer"+(hidden>1?"s are":" is")+" left out. To include private topics, tick their boxes under Send my results."});
+ b.push({h2:"My needs"});if(needs.length)needs.forEach(function(f){b.push({p:"• "+title(f)})});else b.push({p:"None."});
+ b.push({h2:"My hard lines"});if(hard.length)hard.forEach(function(f){b.push({p:"• "+title(f)})});else b.push({p:"None."});
+ b=b.concat(rows,{h2:"My result code"},{small:"Anyone with this code or link can read every answer in it."},{link:{text:"Open this result on the compare page",url:url.replace(/Compatibility_Quiz\.html#c=/,"Compatibility_Compare.html#a=")}},{code:code()});
+ var list=function(a){return a.length?a.slice(0,5).map(function(f){return"- "+title(f)}).join("\n")+(a.length>5?"\n- and "+(a.length-5)+" more in the PDF":""):"None"};
+ return{file:"compatibility-results.pdf",subject:"My Compatibility Quiz results",
+  summary:"My needs:\n"+list(needs)+"\n\nMy hard lines:\n"+list(hard)+"\n\nEvery answer and my result code are in the PDF.",blocks:b}});
 load();hashIn();draw();
 </script>
 </body>
