@@ -234,7 +234,7 @@ body{font-size:10pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 <footer class="site-footer"><div class="wrap">&copy; Internal Ink Softworks</div></footer>
 <a class="report-tab" href="feedback.html"><span class="long">Report an issue / Request a change</span><span class="short">Report / Request</span></a>
 <script src="iis-save.js?v=4"></script>
-<script src="compatibility-core.js?v=13"></script>
+<script src="compatibility-core.js?v=14"></script>
 <script src="soul-core.js?v=3"></script>
 <script>
 var SO=window.IISSOUL,I=window.IISCMP,S=I.S,flat=I.flat,keys=I.keys,SC=I.SC,TC=I.TC,MODES=I.MODES,KIND=I.KIND,ORDER=I.ORDER;
@@ -259,7 +259,7 @@ function ready(){return !!((I.parse(st.a)&&I.parse(st.b))||(SO.parse(st.sa)&&SO.
 function run(){
  var A=I.parse(st.a),B=I.parse(st.b),SA=SO.parse(st.sa),SB=SO.parse(st.sb),
   anyC=!!(st.a.trim()||st.b.trim()),anyS=!!(st.sa.trim()||st.sb.trim()),msgs=[],
-  bad="It should start with IIS1- or IIS2- and be copied in full.",sbad="It should start with IISA2- (or IISA1-) and be copied in full.";
+  bad="It should start with IIS3- (or IIS2-, IIS1-) and be copied in full.",sbad="It should start with IISA2- (or IISA1-) and be copied in full.";
  st.res=null;st.soul=null;st.msg="";st.info="";
  if(!anyC&&!anyS){st.msg="Paste a pair of codes to compare.";return}
  if(anyS){
@@ -319,9 +319,9 @@ function form(){
  return'<div class="panel"><h2 style="margin-top:0">Paste two codes</h2>'+
  '<p>Codes, share links and results files saved from the quiz all work, from this version of the quiz or another. Compatibility codes and Soul Animal codes are each optional, so you can compare one, the other, or both. Names are optional and only appear on this page.</p>'+
  '<div class="pair"><div class="who"><label class="l" for="na">First person\'s name</label><input class="nm" type="text" id="na" maxlength="40" placeholder="Person 1" autocomplete="off" value="'+esc(st.na)+'">'+
- '<label class="l" for="ca">First code</label><input type="text" id="ca" placeholder="IIS2-P-…" autocomplete="off" spellcheck="false" value="'+esc(st.a)+'">'+fileIn("a")+soulIn("sa","First",st.sa)+'</div>'+
+ '<label class="l" for="ca">First code</label><input type="text" id="ca" placeholder="IIS3-P-…" autocomplete="off" spellcheck="false" value="'+esc(st.a)+'">'+fileIn("a")+soulIn("sa","First",st.sa)+'</div>'+
  '<div class="who"><label class="l" for="nb">Second person\'s name</label><input class="nm" type="text" id="nb" maxlength="40" placeholder="Person 2" autocomplete="off" value="'+esc(st.nb)+'">'+
- '<label class="l" for="cb">Second code</label><input type="text" id="cb" placeholder="IIS2-P-…" autocomplete="off" spellcheck="false" value="'+esc(st.b)+'">'+fileIn("b")+soulIn("sb","Second",st.sb)+'</div></div>'+
+ '<label class="l" for="cb">Second code</label><input type="text" id="cb" placeholder="IIS3-P-…" autocomplete="off" spellcheck="false" value="'+esc(st.b)+'">'+fileIn("b")+soulIn("sb","Second",st.sb)+'</div></div>'+
  '<p class="err" role="alert">'+esc(st.msg)+'</p>'+(st.info?'<p class="note" role="status">'+esc(st.info)+'</p>':'')+
  '<div class="btns"><button class="btn" data-compare="1">Compare</button><button class="btn alt" data-mine="1">Use my saved results</button>'+((st.res||st.soul)?'<button class="btn alt" data-clear="1">Clear</button>':'')+'</div>'+
  '<p class="note">Nothing is sent anywhere. The comparison is worked out in this browser from the two codes. What you type is saved on this device as you go.</p><p class="note">This comparison is a tool for conversation. It is not a scientifically validated assessment and cannot predict whether a relationship will work. A difference is not a verdict, and a match is not a promise.</p>'+IISSave.panelHtml({btn:"btn alt"})+'</div>'}
@@ -420,7 +420,7 @@ function loadDraft(){try{var d=JSON.parse(IISSave.get(DK)||"null");
 function draw(){app.innerHTML=form()+(st.soul?soulHtml():"")+(st.res?results():"")}
 function read(){var g=function(id){var e=document.getElementById(id);return e?e.value:""};
  if(document.getElementById("ca")){st.a=g("ca");st.b=g("cb");st.sa=g("sa");st.sb=g("sb");st.na=g("na");st.nb=g("nb")}}
-/* Share links carry converted IIS2 codes, so answers added here travel with the link. */
+/* Share links carry converted IIS3 codes, so answers added here travel with the link. */
 function shareLink(){if(!st.res&&!st.soul)return"";
  var p=[];if(st.res){p.push("a="+convCode("a"));p.push("b="+convCode("b"))}
  if(st.soul){p.push("sa="+st.soul.A.code);p.push("sb="+st.soul.B.code)}

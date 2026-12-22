@@ -4,7 +4,7 @@
    scale; "t" sections show two sides, A and B. About 6 per section. {p} becomes partner / friend / roommate /
    family member. "o" = index where optional private items start (skippable, and left out of the shared code unless the person includes them; "g" names the group). "k" = index where skippable items start that ARE shared when answered.
 
-   PORTABLE CODES (IIS2): every answer carries a short fingerprint of its question's wording, the number of
+   PORTABLE CODES: the result code now written is IIS3 (short; see the block marked IIS3 below, and MASTER, the list of question ids that must only ever grow). IIS2 and IIS1 codes are still read. In IIS2 every answer carries a short fingerprint of its question's wording, the number of
    answer options, and which side was A. Two people on different versions of the quiz can then be compared on
    the questions they share, even if the order, the other questions or the number of answer options differ.
    Changing the wording of a question gives it a new fingerprint, so it counts as a new question.
@@ -208,30 +208,202 @@ function meaning(f, v) {
   if (f.t === "t") return ["Strongly toward A: " + f.q[0] + ".", "Leans toward A: " + f.q[0] + ".", "No lean either way. Comfortable with both sides.", "Leans toward B: " + f.q[1] + ".", "Strongly toward B: " + f.q[1] + "."][v];
   return SCALES[skOf(f) || "def"].d[v];
 }
-/* Only questions that this kind of relationship asks go into the code, whatever else is saved on the device. The code leaves out
-   what it has nothing to say about: questions this kind of relationship does not ask, extra-topic or private questions that were not
-   answered, and private groups that were not included. A main question that is on but unanswered is written as skipped ("x"), so a reader can
-   tell "not answered yet" from "this version never asked it".
-   dbk[i] = the person ticked "dealbreaker for me" on a pair question; it travels as +2 on the orientation digit. */
+/* ---------- IIS3: the short code ----------
+   A question is named by its POSITION in MASTER, the list of question ids in the order they were first published, so the code carries no ids.
+   MASTER ONLY EVER GROWS. Never reorder it and never delete from it. When you add a question, add its id to the END of the list (the browser
+   console prints the exact ids to add if you forget). A question that is missing from MASTER is not lost: it travels in the code's "loose" part, at about 6 characters instead of half a character.
+   Layout, all in lower-case 0-9a-z (so it survives being typed or upper-cased):
+     IIS3-<mode>-<body><check>
+     body  = which questions are present  (run lengths, or a bit map when that is shorter)
+           + the answers, two to a character (each answer is one of 6: 0-4 or skipped, and 6 x 6 = 36)
+           + one flag character, then the dealbreaker list and the loose list when the flag says they exist
+     check = two characters, so a code that was cut short, mistyped or merged with other text is refused rather than misread.
+   Every answer is written the way the alphabetically-first side of a pair would read it, so no orientation is stored. */
+var B36 = "0123456789abcdefghijklmnopqrstuvwxyz";
+var MASTER = [
+  "8ebb7 c8232 98000 175e7 7ec5d 2b7f3 fa324 cdc24 9946b 09b45 355c9 8cea4",
+  "872c1 6a272 ef176 f5284 6b10b acd43 aea91 3115c e1a84 a9d12 ba174 b8bb9",
+  "7a8a0 47bae d07d6 383f4 5cf4b f0459 aa1dd 5dffb 77502 acbdb 9542c cfb6f",
+  "8f0d1 2c998 c9029 fb221 3c9de 3edfd 0101b 47186 64ecd 974bd df9c6 2e3b6",
+  "fce66 2d1e8 0a83e 53efa d14a2 2015b 23e49 69eb8 0810a f0fc9 233c9 117ff",
+  "58c4b cb6e1 49701 f5999 3592b 805e5 06eea 0ffc4 3a569 024ae b21c5 70fef",
+  "d6259 690ca bd4fa 23238 a7b0e 3d8a0 31653 18d7c 386a8 ff3fe b9d17 39e8d",
+  "7d86a b2cb5 10b7a fae14 98d5c b2ed4 ff93a 6d425 4c5dc b6d1b e29ce e5da6",
+  "6ffdd 9affb 7b75a 66df0 db0fd adea1 2b546 93f5f d894f 64f9f 82577 80dfa",
+  "2bc33 011dc 86cca e77df e3615 64a2a 4f53e 42325 02b59 3bd70 22920 a7de5",
+  "7d845 f828c 459eb 6fd47 4a0d3 f1e3d c2db7 93d67 57687 6fdbc 7ae8e 3092c",
+  "257dc 241dc 1714d cda70 53432 61431 a9c54 03328 76645 29ddc feb21 9ff86",
+  "1ef0a 09e9b 972a2 330f4 99329 363f8 630ef 701ad fd137 a4c10 c5c14 8a518",
+  "574ac e3ff3 b3f82 3d9ce fb482 35588 d67c3 8dbae 6483a 0e1a5 87c07 86f85",
+  "dd64a dd9d0 86f92 bf363 3754a 67f70 35aa8 98781 d8e69 d4063 1210e 6a615",
+  "6d0f0 bac2a c7be7 f740d 98eda 8af64 e7e6a 7bb32 0e2a9 3a861 1ae40 59044",
+  "e970d aed43 9fa8b bbcff a3652 3c1ff 3019f e27f4 c8094 888f0 0c63a ea3ff",
+  "f9ea6 d0d02 851b3 bfb05 009b8 fbab2 f33e0 42789 1c775 10fb1 9ff2c 99c90",
+  "b81ec 50ca9 0b51a 3adc1 93d3b 20779 156a1 eca56 43237 f66c7 eed65 c8d97",
+  "2b292 2a154 b4ba7 397c9 e1909 23472 80e10 93cc0 bf368 42b73 bd664 f7dd1",
+  "b7d27 e0d78 d6581 8a454 e720e 7ee1f 5aac5 fe6a9 05335 c7f57 c0722 b4fd8",
+  "62a8e de883 03487 296e1 bb0b8 f0232 86cbb faca9 c4cb8 27043 cc662 da0b2",
+  "38479 b76f8 36e3d 8468c 660e5 eff10 9c574 efc98 0c0c5 9cd36 3f3cf 521f7",
+  "0c778 e99c1 9d03a ca95a e0b29 aedf5 c3fd4 7d6df febcb 74d68 4d22f 0caa8",
+  "2e5af 5f320 a3fda 03d84 193cb 10b26 0a051 faf60 abb75 0a28a 47edd 20974",
+  "fee35 51057 b2396 9ea09 f1aac 1d1f8 42a9e b5cda e1078 7d7c8 d3bcf 8acda",
+  "57186 68bd7 a44a4 5f1b7 ef478 ba8c2 03eb3 d2348 a431d dd84e 53502 702ad",
+  "7940d e83eb 07a9a b4625 5f9c9 33895 7368d b1075 72307 851f5 6028a 10105",
+  "b932f 31b88 1b86f cadf9 0b6ba 192e3 cc1ef 7cf57 27a25 2a5fc 6f38e 99cfc",
+  "96bd5 c692e 2ff88 b833f 79e5e 79793 d035a d85ee eb71e 3d6cf df2d6 26933",
+  "b31ae 45f61 1d4f8 5a38e 8115d 90243 2846b d7204 67907 51c61 0b7ca 62de4",
+  "1b6d0 e014e 0ae89 be308 f873c 50061 f9813 5fca7 3b657 d7bee 7a2b1 bd166",
+  "2c0c8 d988f 2b101 1dd26 20371 e4fae 34f00 359c8 a8099 6ccc0 a3dfb 799f3",
+  "9e2ce 1b9a9 96f1b 62b3a f934e afdc2 d2c67 e5793 cc04b e2d0f c5487 befa5",
+  "a6448 d443a 3fa99 8ea96 77946 04101 0dc13 5f63e 81906 b06f0 5bd29 24cee",
+  "c1cc8 8c655 e38ce 6f741 e0806 43dc8 6682a b6f77 7bbea e22e0 526cb 12871",
+  "27e44 8c6c1 d9bd4 08f15 c921f 3cbb1 af88c"
+].join(" ").split(" ");
+var mpos = {}, posIdx = [];
+MASTER.forEach(function (id, p) { if (mpos[id] !== undefined && window.console) console.warn("Compatibility: MASTER lists an id twice:", id); mpos[id] = p; });
+var loose = [];
+flat.forEach(function (f, i) { var p = mpos[keys[i].id]; if (p === undefined) loose.push(i); else posIdx[p] = i; });
+if (window.console) {
+  if (loose.length) console.warn("Compatibility: " + loose.length + " question(s) are not in MASTER, so their answers are carried the long way. Add these ids to the END of MASTER (in compatibility-core.js), in this order:\n" + loose.map(function (i) { return keys[i].id; }).join(" "));
+  flat.forEach(function (f) { if (scale(f).length !== 5) console.warn("Compatibility: the short code assumes 5 answer options, but this question has " + scale(f).length + ":", f.q); });
+}
+/* Whole numbers as base-18 digits: a character 0-h ends the number, i-z says another character follows. 0-17 take one character, up to 323 take two. */
+function wv(n) {
+  var out = B36.charAt(n % 18);
+  n = Math.floor(n / 18);
+  while (n > 0) { out = B36.charAt(18 + n % 18) + out; n = Math.floor(n / 18); }
+  return out;
+}
+function rv(r) {
+  var v = 0, k = 0, c;
+  while (r.i < r.s.length && k < 4) {
+    c = B36.indexOf(r.s.charAt(r.i++)); k++;
+    if (c < 0) return -1;
+    if (c < 18) return v * 18 + c;
+    v = v * 18 + (c - 18);
+  }
+  return -1;
+}
+/* Two check characters over the mode letter and the body. Any single wrong character, and any two neighbouring characters swapped, changes them. */
+function check3(mode, body) {
+  var s1 = 0, s2 = 0, t = (mode + body).toLowerCase(), i;
+  for (i = 0; i < t.length; i++) { s1 = (s1 + B36.indexOf(t.charAt(i))) % 36; s2 = (s2 + s1) % 36; }
+  return B36.charAt(s1) + B36.charAt(s2);
+}
+/* What goes in the code for one question, or null. This is the one place that decides it, for both code versions: only questions this kind of
+   relationship asks, only private ones that were included, and an unanswered extra-topic or private question is left out, while an unanswered main
+   question is written as skipped. s = 0-4 as the alphabetically-first side reads it, or 5 for skipped. d = ticked "dealbreaker for me". */
+function wanted(mode, ans, inc, dbk, i) {
+  var f = flat[i], a = ans[i], s;
+  if (!on(S[f.si], mode) || !shared(f, inc)) return null;
+  if (a === undefined || a === null) { if (f.side || f.opt) return null; a = "x"; }
+  s = (typeof a === "number" && a >= 0 && a <= 4) ? (keys[i].o ? 4 - a : a) : 5;
+  return { s: s, d: (f.dbOk && dbk && dbk[i] && s !== 5 && s !== 2) ? 1 : 0 };
+}
 function encode(mode, ans, inc, dbk) {
+  var at = [], lo = [], K = 0, p, i, j, w, last = -1;
+  for (p = 0; p < MASTER.length; p++) if (posIdx[p] !== undefined) { w = wanted(mode, ans, inc, dbk, posIdx[p]); if (w) { at[p] = w; K++; last = p; } }
+  loose.forEach(function (i) { var w = wanted(mode, ans, inc, dbk, i); if (w) lo.push({ id: keys[i].id, w: w }); });
+  /* which questions are present: run lengths, or a bit map, whichever is shorter */
+  var runs = "", nr = 0, a = 0, b;
+  for (p = 0; p <= last;) {
+    for (a = 0; !at[p]; p++) a++;
+    for (b = 0; p <= last && at[p]; p++) b++;
+    runs += wv(a) + wv(b); nr++;
+  }
+  var pres = wv(nr * 2) + runs, bits = wv((last + 1) * 2 + 1), c, v;
+  for (p = 0; p <= last; p += 5) { for (v = 0, j = 0; j < 5; j++) if (at[p + j]) v |= 1 << j; bits += B36.charAt(v); }
+  if (last < 0) pres = wv(0);
+  var body = bits.length < pres.length ? bits : pres, syms = [], dbs = [];
+  at.forEach(function (x) { if (x) { if (x.d) dbs.push(syms.length); syms.push(x.s); } });
+  for (i = 0; i < syms.length; i += 2) body += B36.charAt(syms[i] * 6 + (i + 1 < syms.length ? syms[i + 1] : 0));
+  body += B36.charAt((dbs.length ? 1 : 0) + (lo.length ? 2 : 0));
+  if (dbs.length) { body += wv(dbs.length); dbs.forEach(function (x, n) { body += wv(n ? x - dbs[n - 1] - 1 : x); }); }
+  if (lo.length) { body += wv(lo.length); lo.forEach(function (x) { body += x.id + B36.charAt(x.w.s + 6 * x.w.d); }); }
+  return "IIS3-" + mode + "-" + body + check3(mode, body);
+}
+/* Reads one IIS3 code out of text. Returns the same shape as the older formats (plus "code", the clean code text), or null if it is damaged in any way.
+   The code says how long it is, so the check characters are found by reading it, not by counting back from the end. strict = the code must end exactly where the
+   letters and digits stop. Not strict = ignore whatever follows it, for a code copied with line breaks that ran into the next word once they were removed. */
+function readV3(s, strict) {
+  var m = /IIS3-([PFRM])-([0-9a-z]+)/i.exec(s), mode, all, body, r, first, cnt, list = [], K, p, i, j, syms = [], x, items = {}, dbs = {}, n = 0, id, g, t;
+  if (!m) return null;
+  mode = m[1].toUpperCase(); all = m[2].toLowerCase(); body = all;
+  r = { s: body, i: 0 };
+  first = rv(r); if (first < 0) return null;
+  cnt = Math.floor(first / 2);
+  if (cnt > 3000) return null;
+  if (first % 2) {
+    for (p = 0; p < cnt; p += 5) {
+      if (r.i >= body.length) return null;
+      x = B36.indexOf(body.charAt(r.i++)); if (x < 0 || x > 31) return null;
+      for (j = 0; j < 5 && p + j < cnt; j++) if (x >> j & 1) list.push(p + j);
+      if (p + 5 > cnt && (x >> (cnt - p)) !== 0) return null;
+    }
+  } else {
+    p = 0;
+    for (i = 0; i < cnt; i++) {
+      var a = rv(r), b = rv(r);
+      if (a < 0 || b < 1 || p + a + b > 3000) return null;
+      p += a; for (j = 0; j < b; j++) list.push(p++);
+    }
+  }
+  K = list.length;
+  if (!K) return null;
+  for (i = 0; i < K; i += 2) {
+    if (r.i >= body.length) return null;
+    x = B36.indexOf(body.charAt(r.i++)); if (x < 0) return null;
+    syms.push(Math.floor(x / 6));
+    if (i + 1 < K) syms.push(x % 6); else if (x % 6) return null;
+  }
+  if (r.i >= body.length) return null;
+  x = B36.indexOf(body.charAt(r.i++)); if (x < 0 || x > 3) return null;
+  if (x & 1) {
+    t = rv(r); if (t < 1 || t > K) return null;
+    for (g = -1, i = 0; i < t; i++) { j = rv(r); if (j < 0) return null; g = g + 1 + j; if (g >= K) return null; dbs[g] = 1; }
+  }
+  for (i = 0; i < K; i++) {
+    id = MASTER[list[i]] || ("?" + list[i]);
+    items[id] = { v: syms[i] === 5 ? "x" : syms[i], n: 5, o: 0, d: (dbs[i] && syms[i] < 5) ? 1 : 0 }; n++;
+  }
+  if (x & 2) {
+    t = rv(r); if (t < 1 || t > 3000) return null;
+    for (i = 0; i < t; i++) {
+      if (r.i + 6 > body.length) return null;
+      id = body.substr(r.i, 5); r.i += 5;
+      if (!/^[0-9a-f]{5}$/.test(id)) return null;
+      j = B36.indexOf(body.charAt(r.i++)); if (j < 0 || j > 11) return null;
+      if (!items[id]) { items[id] = { v: j % 6 === 5 ? "x" : j % 6, n: 5, o: 0, d: (j > 5 && j % 6 < 5) ? 1 : 0 }; n++; }
+    }
+  }
+  if (r.i + 2 > body.length || (strict && r.i + 2 !== body.length)) return null;
+  if (body.substr(r.i, 2) !== check3(mode, body.slice(0, r.i))) return null;
+  return { ver: "IIS3", mode: mode, items: items, count: n, code: "IIS3-" + mode + "-" + body.slice(0, r.i + 2) };
+}
+/* The older code, kept so it can still be written (a page that has not been refreshed only reads this one) and for testing. IIS2 item = 5 hex (question) + options count + orientation + answer = 8 characters. */
+function encode2(mode, ans, inc, dbk) {
   var out = [];
   flat.forEach(function (f, i) {
-    if (!on(S[f.si], mode) || !shared(f, inc)) return;
-    var a = ans[i], v;
-    if (a === undefined || a === null) { if (f.side || f.opt) return; v = "x"; } else v = a;
-    var o = keys[i].o + ((f.dbOk && dbk && dbk[i] && typeof v === "number" && v !== 2) ? 2 : 0);
-    out.push(keys[i].id + "5" + o + v);
+    var w = wanted(mode, ans, inc, dbk, i);
+    if (!w) return;
+    var v = w.s === 5 ? "x" : (keys[i].o ? 4 - w.s : w.s);
+    out.push(keys[i].id + "5" + (keys[i].o + 2 * w.d) + v);
   });
   return "IIS2-" + mode + "-" + out.join("");
 }
 
-/* Reads either code format out of any text. Returns { ver, mode, items:{id:{v,n,o}}, count } or null. */
+/* Reads any of the three code formats out of any text. Returns { ver, mode, items:{id:{v,n,o}}, count } or null. */
 function parse(s) {
-  var got = read(s || "");
+  var got = read(s || ""), flat1;
   /* A code copied out of a PDF or an email can pick up spaces or line breaks. Try again without them. */
-  return got || read(String(s || "").replace(/\s+/g, ""));
+  if (got) return got;
+  flat1 = String(s || "").replace(/\s+/g, "");
+  /* Last resort: without the line breaks, the code may now run straight into the next word. An IIS3 code knows where it ends. */
+  return read(flat1) || readV3(flat1, false);
 }
 function read(s) {
+  var v3 = readV3(s, true);
+  if (v3) return v3;
   var m = /IIS1-([PFRM])-([0-4x]{60})(?![0-9a-z])/i.exec(s), items = {}, i;
   if (m) {
     m[2].toLowerCase().split("").forEach(function (c, i) { items[LEGACY[i].slice(0, 5)] = { v: c === "x" ? "x" : +c, n: 5, o: +LEGACY[i].charAt(5) }; });
@@ -253,10 +425,10 @@ function read(s) {
    Like parse(), it tries again with spaces and line breaks removed, since a code copied out of a PDF or an email can pick them up. */
 function fromText(t) {
   t = String(t || "");
-  var re = /IIS[12]-[PFRM]-[0-9a-fx]+/i, m = null, j, tries, i;
+  var re = /IIS3-[PFRM]-[0-9a-z]+|IIS[12]-[PFRM]-[0-9a-fx]+/i, m = null, j, tries, i, p;
   try { j = JSON.parse(t); if (j && typeof j.code === "string") t = j.code; } catch (e) {}
   tries = [t, t.replace(/\s+/g, "")];
-  for (i = 0; i < tries.length; i++) { m = re.exec(tries[i]); if (m && parse(m[0])) return m[0]; }
+  for (i = 0; i < tries.length; i++) { m = re.exec(tries[i]); p = m && parse(m[0]); if (p) return p.code || m[0]; }
   return "";
 }
 
@@ -283,5 +455,5 @@ function label(f, v) { return scale(f)[v]; }
 function isHard(f, v, flag) { if (typeof v !== "number") return false; if (flag && v !== 2) return true; return f.t === "s" && !soft(f) && v === 4; }
 
 window.IISCMP = { S: S, SC: SC, TC: TC, MODES: MODES, KIND: KIND, ORDER: ORDER, flat: flat, keys: keys, legacy: legacyIdx,
-  encode: encode, parse: parse, fromText: fromText, on: on, scale: scale, ask: ask, skOf: skOf, soft: soft, meaning: meaning, SCALES: SCALES, shared: shared, canon: canon, toOur: toOur, classify: classify, label: label, isHard: isHard, GROUPS: GROUPS, GKEYS: GKEYS };
+  encode: encode, encode2: encode2, MASTER: MASTER, parse: parse, fromText: fromText, on: on, scale: scale, ask: ask, skOf: skOf, soft: soft, meaning: meaning, SCALES: SCALES, shared: shared, canon: canon, toOur: toOur, classify: classify, label: label, isHard: isHard, GROUPS: GROUPS, GKEYS: GKEYS };
 })();
