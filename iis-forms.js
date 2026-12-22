@@ -5,6 +5,7 @@
    - autosave on this device (through IISSave, so it is also in "Back up or restore my progress"),
    - "Save as .txt" and "Open a saved file" (readable, editable text; the lines that start with @@ are the keys),
    - undo for imports, clears and deletes, print / save as PDF, copy as plain text,
+   - "Email this to myself" (through IISPDF in iis-pdf.js): a PDF the visitor sends from their own email,
    - repeatable items (recipes, characters, check-ins) that can be saved one at a time.
 
    Field types: text, area, date, chk, sel, num, note, tbl (a list of rows). Never delete saved data on a format change:
@@ -193,12 +194,12 @@ function create(cfg) {
   function topHtml() {
     return '<div class="panel noprint" style="margin-top:0">' + (cfg.notice ? '<p class="note">' + cfg.notice + "</p>" : "") +
       '<p style="margin:14px 0 0"><b>Private by design.</b> What you type stays in this browser on this device and nothing is sent anywhere. You can save it as a <b>.txt file</b> and open it here later, on any device, to carry on. Those files hold what you wrote, so keep them somewhere safe.</p>' +
-      '<div class="toolbar"><button type="button" class="btn" data-dlall="1">Save as .txt</button><label class="btn alt" style="cursor:pointer">Open a saved file<input type="file" id="importFile" accept=".txt,text/plain"></label>' +
+      '<div class="toolbar"><button type="button" class="btn" data-dlall="1">Save as .txt</button>' + (window.IISPDF ? '<button type="button" class="btn" data-toemail="1">Email to myself</button>' : "") + '<label class="btn alt" style="cursor:pointer">Open a saved file<input type="file" id="importFile" accept=".txt,text/plain"></label>' +
       '<button type="button" class="btn sm alt" data-copytext="1">Copy as plain text</button><button type="button" class="btn sm alt" data-print="1">Print or save as PDF</button><button type="button" class="btn sm alt" data-clear="1">Clear everything</button><button type="button" class="btn sm" id="undoBtn" data-undo="1" hidden>Undo last import or clear</button></div>' +
       '<p class="stepl" id="totals" style="margin-top:8px"></p><div id="importBox" class="imp" role="status" aria-live="polite"></div></div>';
   }
   function renderAll() {
-    app.innerHTML = topHtml() + extraHtml("top") + secs.map(secHtml).join("") + colls.map(collHtml).join("") + extraHtml("bottom") + '<div class="panel noprint" id="backupPanel"><h2>Back up or restore everything</h2><p class="legal">This backs up every questionnaire on this site that saves on your device, in one file, and brings it all back on another device. The .txt file above is for just this one.</p>' + IISSave.panelHtml({ btn: "btn alt" }) + "</div>";
+    app.innerHTML = topHtml() + extraHtml("top") + secs.map(secHtml).join("") + colls.map(collHtml).join("") + extraHtml("bottom") + mailPanel() + '<div class="panel noprint" id="backupPanel"><h2>Back up or restore everything</h2><p class="legal">This backs up every questionnaire on this site that saves on your device, in one file, and brings it all back on another device. The .txt file above is for just this one.</p>' + IISSave.panelHtml({ btn: "btn alt" }) + "</div>";
     app.querySelectorAll("textarea").forEach(grow);
     var f = $("#importFile"); if (f) f.addEventListener("change", onFile);
     updateUndo(); refresh();
@@ -309,6 +310,42 @@ function create(cfg) {
     });
     return out.replace(/\n{3,}/g, "\n\n");
   }
+  /* ---------- PDF for "Email this to myself" ---------- */
+  function pdfDoc() {
+    var out = [], n = 0, L = IISPDF.lines;
+    secs.forEach(function (s) {
+      var b = [];
+      s.fields.forEach(function (f) {
+        if (f.t === "note") return;
+        if (f.t === "tbl") {
+          var rows = [], r, max = rowCount(f);
+          for (r = 1; r <= max; r++) {
+            var cells = f.cols.map(function (c) { var x = getv(f.fid + "." + r + "." + c.k).trim(); return x ? c.l + ": " + x : ""; }).filter(Boolean);
+            if (cells.length) { n += cells.length; rows.push({ p: (f.item || "Row") + " " + r + ". " + cells.join("; ") }); }
+          }
+          if (rows.length) b = b.concat({ h3: f.l }, rows);
+        } else { var v = getv(f.fid); if (v.trim()) { n++; b.push({ h3: f.l }); L(b, f.t === "chk" ? "Yes" : v); } }
+      });
+      if (b.length) out = out.concat({ h2: s.t }, b);
+    });
+    colls.forEach(function (c) {
+      var us = itemList(c.id); if (!us.length) return;
+      out.push({ h2: c.t });
+      us.forEach(function (u, i) {
+        out.push({ h3: itemTitle(c, u, i) });
+        c.f.forEach(function (f) { if (f.t === "note") return; var x = getv(itemId(c.id, u, f.id)); if (x.trim()) { n++; L(out, f.t === "chk" ? "Yes" : x, f.l); } });
+      });
+    });
+    if (!n) return null;
+    var head = [{ h1: cfg.title }, { small: "Saved on " + today() + ". Internal Ink Softworks." }];
+    return { file: fileBase() + "-" + today() + ".pdf", subject: "My " + cfg.title,
+      summary: cfg.title + ", saved on " + today() + ". The answers are in the attached PDF.",
+      blocks: head.concat(cfg.results ? cfg.results(ctx) : [], out) };
+  }
+  var mailPanel = function () {
+    return window.IISPDF ? IISPDF.panel({ title: "Email this to myself", intro: "This makes a PDF of what you have written here, on this device. You send it from your own email, so your address and answers do not go to Internal Ink Softworks. The PDF holds everything you typed, so only send it to an inbox you trust." }) : "";
+  };
+
   function copyText(text) {
     var done = function () { toast("Copied. You can paste it into a message or a document."); };
     var fb = function () { var t = document.createElement("textarea"); t.value = text; t.style.position = "fixed"; t.style.opacity = "0"; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); done(); } catch (e) { toast("Could not copy. Use Save as .txt instead."); } t.remove(); };
@@ -411,6 +448,7 @@ function create(cfg) {
     var b = e.target.closest("button"); if (!b) return;
     var d = b.dataset;
     if (d.act && cfg.actions && cfg.actions[d.act]) { cfg.actions[d.act](ctx, b); return; }
+    if (d.toemail) { $("#email-panel").scrollIntoView(); return; }
     if (d.dlall) { saveFile(null, fileBase() + "-" + today() + ".txt"); return; }
     if (d.copytext) { copyText(readable()); return; }
     if (d.print) { window.print(); return; }
@@ -454,6 +492,7 @@ function create(cfg) {
   window.addEventListener("beforeprint", function () { beforeOpen = []; app.querySelectorAll("details").forEach(function (d) { beforeOpen.push([d, d.open]); d.open = true; }); app.querySelectorAll("textarea").forEach(grow); });
   window.addEventListener("afterprint", function () { if (beforeOpen) beforeOpen.forEach(function (x) { x[0].open = x[1]; }); beforeOpen = null; });
 
+  if (window.IISPDF) IISPDF.provide(pdfDoc);
   renderAll();
   return { ctx: ctx, render: renderAll, readable: readable };
 }

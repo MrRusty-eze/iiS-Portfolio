@@ -197,6 +197,12 @@ label.btn input{display:none}
 .legal{font-size:.9rem;color:var(--muted)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 
+/* "Email this to myself" box (iis-pdf.js) */
+.iis-pdf label{display:block;margin-top:6px}
+.iis-pdf input{display:block;width:100%;max-width:420px;margin:6px 0 4px;font:inherit;color:var(--cream);background:var(--deep);border:2px solid var(--line);border-radius:14px;padding:10px 14px}
+.iis-pdf button.btn{display:block;margin-top:14px}
+.iis-pdf .err{color:var(--peach);font-weight:700;margin:12px 0 0}
+
 /* Printing: only the open document, plain black on white */
 @media print{
   html{padding-top:0!important;background:#fff!important}
@@ -235,12 +241,14 @@ label.btn input{display:none}
 <p style="margin:14px 0 0"><b>Private by design.</b> What you type stays in this browser on this device. Nothing is sent anywhere. Each tool can be saved as a <b>.txt file</b> and opened again here later, on any device, to carry on where you stopped. Those files hold private details, so keep them somewhere safe.</p>
 <div class="toolbar">
 <button type="button" class="btn" data-dlall="1">Save everything (.txt)</button>
+<button type="button" class="btn" data-toemail="1">Email to myself</button>
 <label class="btn alt" style="cursor:pointer">Open a saved file (.txt)<input type="file" id="importFile" accept=".txt,text/plain"></label>
 <button type="button" class="btn sm alt" id="undoBtn" data-undo="1" hidden>Undo last import or clear</button>
 </div>
 <div id="importBox" class="imp" role="status" aria-live="polite"></div>
 </div>
 <div id="app" aria-live="polite"></div>
+<div id="mailbox"></div>
 <div class="panel noprint" id="backupPanel"></div>
 <a class="back noprint" href="questionnaires.html">&larr; Back to questionnaires</a>
 </div></section>
@@ -248,8 +256,9 @@ label.btn input{display:none}
 <footer class="site-footer"><div class="wrap">&copy; Internal Ink Softworks</div></footer>
 <a class="report-tab" href="feedback.html"><span class="long">Report an issue / Request a change</span><span class="short">Report / Request</span></a>
 <div class="toast" id="toast" role="status" hidden></div>
-<script>window.addEventListener("error",function(e){var a=document.getElementById("app");if(a&&!a.innerHTML)a.innerHTML='<div class="panel"><h2>The planner could not load</h2><p>Refresh the page. If it still shows this, make sure legacy-planner.html and iis-save.js are uploaded together.</p><p class="stepl">Technical detail: '+String(e.message).replace(/[<>&]/g,"")+"</p></div>"});</script>
+<script>window.addEventListener("error",function(e){var a=document.getElementById("app");if(a&&!a.innerHTML)a.innerHTML='<div class="panel"><h2>The planner could not load</h2><p>Refresh the page. If it still shows this, make sure legacy-planner.html, iis-pdf.js and iis-save.js are uploaded together.</p><p class="stepl">Technical detail: '+String(e.message).replace(/[<>&]/g,"")+"</p></div>"});</script>
 <script src="iis-save.js?v=4"></script>
+<script src="iis-pdf.js?v=2"></script>
 <script>
 (function () {
 "use strict";
@@ -783,6 +792,40 @@ function saveDocs(keys, label, name, onlyUid) {
   toast("Saved " + n + (n === 1 ? " answer" : " answers") + " to a .txt file (" + label + "). Keep it somewhere safe.");
 }
 
+/* ---------- PDF for "Email this to myself": the tool that is open ---------- */
+function pdfDoc() {
+  var d = DOC[active], out = [], n = 0, L = IISPDF.lines;
+  d.secs.forEach(function (s) {
+    var b = [];
+    s.fields.forEach(function (f) {
+      if (f.t === "note") return;
+      if (f.t === "tbl") {
+        var rows = [], r, max = rowCount(f);
+        for (r = 1; r <= max; r++) {
+          var cells = f.cols.map(function (c) { var x = getv(f.fid + "." + r + "." + c.k).trim(); return x ? c.l + ": " + x : ""; }).filter(Boolean);
+          if (cells.length) { n += cells.length; rows.push({ p: (f.item || "Row") + " " + r + ". " + cells.join("; ") }); }
+        }
+        if (rows.length) b = b.concat({ h3: f.l }, rows);
+      } else { var v = getv(f.fid); if (v.trim()) { n++; b.push({ h3: f.l }); L(b, f.t === "chk" ? "Yes" : v); } }
+    });
+    if (b.length) out = out.concat({ h2: s.t }, b);
+  });
+  if (d.key === "letters") {
+    letterUids().forEach(function (u) {
+      if (!getv("let." + u + ".body").trim()) return;
+      var to = getv("let." + u + ".to");
+      n++; if (out.length) out.push({ br: true });
+      out.push({ h2: getv("let." + u + ".title") || (to ? "A letter to " + to : "A letter") });
+      LORDER.forEach(function (x) { var k = x[0], v = getv("let." + u + "." + k); if (k !== "body" && k !== "title" && k !== "created" && v.trim()) out.push({ small: x[1] + ": " + v }); });
+      L(out, getv("let." + u + ".body"));
+    });
+  }
+  if (!n) return null;
+  return { file: "legacy-planner-" + d.slug + "-" + today() + ".pdf", subject: "My " + d.title,
+    summary: d.title + ", saved on " + today() + ". It is in the attached PDF.",
+    blocks: [{ h1: d.title }, { small: "Saved on " + today() + ". Internal Ink Softworks. This is a worksheet and is not a legal or medical document by itself." }].concat(out) };
+}
+
 /* ---------- Import (.txt) ---------- */
 function resolve(id) {
   if (FIELD[id]) return FIELD[id];
@@ -901,6 +944,7 @@ document.addEventListener("click", function (e) {
   var b = e.target.closest("button"); if (!b) return;
   var d = b.dataset;
   if (d.tab) { showTab(d.tab); return; }
+  if (d.toemail) { $("#email-panel").scrollIntoView(); return; }
   if (d.dlall) { saveDocs(["will", "lw", "letters"], "everything", "legacy-planner-all-" + today() + ".txt"); return; }
   if (d.dl) { var dd = DOC[d.dl]; saveDocs([d.dl], dd.title, "legacy-planner-" + dd.slug + "-" + today() + ".txt"); return; }
   if (d.dlletter) { saveDocs(["letters"], "one letter", "legacy-letter-" + safe(getv("let." + d.dlletter + ".to")) + "-" + today() + ".txt", d.dlletter); return; }
@@ -987,6 +1031,8 @@ renderAll();
 window.addEventListener("hashchange", function () { var d = DOCS.filter(function (x) { return x.slug === (location.hash || "").slice(1); })[0]; if (d) showTab(d.key); });
 $("#backupPanel").innerHTML = "<h2>Back up or restore everything</h2><p class=\"legal\">This one backs up every tool on this site that saves on your device, in a single file, and brings it all back on another device. The .txt files above are for each planning tool on its own.</p>" + IISSave.panelHtml({ btn: "btn alt" });
 updateUndo();
+$("#mailbox").innerHTML = IISPDF.panel({ title: "Email this to myself", intro: "This makes a PDF of the planning tool you have open above (the Will, the Living Will or your letters), on this device. You send it from your own email, so your address and answers do not go to Internal Ink Softworks. These are private details, so only send it to an inbox you trust." });
+IISPDF.provide(pdfDoc);
 })();
 </script>
 </body>

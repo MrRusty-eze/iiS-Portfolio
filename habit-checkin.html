@@ -132,7 +132,7 @@ h3{font-family:var(--sub);font-weight:700}
 @media(max-width:380px){.lb-btn{font-size:.66rem;padding:6px 10px}}
 
 </style>
-<link rel="stylesheet" href="iis-forms.css?v=1">
+<link rel="stylesheet" href="iis-forms.css?v=2">
 <link rel="stylesheet" href="report-tab.css">
 </head>
 <body style="background-color:#2A1E30;color:#F1E2C6">
@@ -153,9 +153,10 @@ h3{font-family:var(--sub);font-weight:700}
 </main>
 <footer class="site-footer"><div class="wrap">&copy; Internal Ink Softworks</div></footer>
 <a class="report-tab" href="feedback.html"><span class="long">Report an issue / Request a change</span><span class="short">Report / Request</span></a>
-<script>window.addEventListener("error",function(e){var a=document.getElementById("app");if(a&&!a.innerHTML)a.innerHTML='<div class="panel"><h2>This page could not load</h2><p>Refresh the page. If it still shows this, make sure habit-checkin.html, iis-forms.js, iis-forms.css and iis-save.js are all uploaded together.</p><p class="stepl">Technical detail: '+String(e.message).replace(/[<>&]/g,"")+"</p></div>"});</script>
+<script>window.addEventListener("error",function(e){var a=document.getElementById("app");if(a&&!a.innerHTML)a.innerHTML='<div class="panel"><h2>This page could not load</h2><p>Refresh the page. If it still shows this, make sure habit-checkin.html, iis-forms.js, iis-forms.css, iis-pdf.js and iis-save.js are all uploaded together.</p><p class="stepl">Technical detail: '+String(e.message).replace(/[<>&]/g,"")+"</p></div>"});</script>
 <script src="iis-save.js?v=4"></script>
-<script src="iis-forms.js?v=1"></script>
+<script src="iis-pdf.js?v=2"></script>
+<script src="iis-forms.js?v=2"></script>
 <script>
 (function () {
 var I = IISFORM, T = I.T, A = I.A, D = I.D, C = I.C, S = I.S, N = I.N, TB = I.TB, H = I.H, NUM = I.NUM, U = I.util;
@@ -212,6 +213,14 @@ I.create({
       NUM("qty", "How much I did today", H.half), T("trig", "Triggers", H.half),
       A("help", "What helped"), A("hard", "What was hard"), A("next", "My next step"), A("win", "A win, however small")
     ] }],
+  results: function (ctx) {
+    var d = daysSince(ctx.get("h.start")), cost = ctx.num("h.cost"), amt = ctx.num("h.amount");
+    if (d === null) return [];
+    var out = [{ h2: "Progress" }, { p: "Days since day one: " + d }];
+    if (cost !== null && cost > 0) out.push({ p: "Not spent: $" + (cost * d).toFixed(2) });
+    if (amt !== null && amt > 0) out.push({ p: (ctx.get("h.unit") || "units") + " not done, at the old pace: " + Math.round(amt * d) });
+    return out;
+  },
   extras: [{ at: "top",
     html: function () { return '<div class="panel"><h2 style="margin-top:0">My progress</h2><div data-stats></div><div data-chart></div></div>'; },
     update: function (el, ctx) {
