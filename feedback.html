@@ -232,7 +232,7 @@ h3{font-family:var(--sub);font-weight:700}
       ['Potions & Fletching Expansion', '007-potions-fletching.html'], ['Ent Expansion', '008-ent-expansion.html'] ] },
     quiz: { label: 'Questionnaires', file: 'questionnaires.html', items: [
       ['The questionnaires page in general', 'questionnaires.html'], ['Soul Animal Quiz', 'Soul_Animal_Quiz.html'],
-      ['Compatibility Quiz', 'Compatibility_Quiz.html'], ['Story Journals: Mom & Dad', 'hear-your-story.html'], ['Legacy Planner', 'legacy-planner.html'], ['Love Me How I\'d Appreciate It', 'love-me-manual.html'], ['Caregiver Handoff', 'caregiver-handoff.html'], ['Life Inventory', 'life-inventory.html'], ['Family Recipe & Tradition Keeper', 'family-recipes.html'], ['Worldbuilding Questionnaire', 'worldbuilding.html'], ['Quit / Habit Check-in', 'habit-checkin.html'] ] },
+      ['Compatibility Quiz', 'Compatibility_Quiz.html'], ['Compare Two Codes', 'Compatibility_Compare.html'], ['Story Journals: Mom & Dad', 'hear-your-story.html'], ['Legacy Planner', 'legacy-planner.html'], ['Love Me How I\'d Appreciate It', 'love-me-manual.html'], ['Caregiver Handoff', 'caregiver-handoff.html'], ['Life Inventory', 'life-inventory.html'], ['Family Recipe & Tradition Keeper', 'family-recipes.html'], ['Worldbuilding Questionnaire', 'worldbuilding.html'], ['Quit / Habit Check-in', 'habit-checkin.html'] ] },
     work: { label: 'Other projects', file: '', items: [
       ['Cold Crossings Universe', 'cold-crossings.html'], ['Unordinary Genes', 'unordinary-genes.html'],
       ['The Unorthodox Game Projects', 'unorthodox-games.html'] ] },
@@ -256,10 +256,19 @@ h3{font-family:var(--sub);font-weight:700}
   pageSel.addEventListener('change', function () { fillItems(pageSel.value); });
   fillItems(pageSel.value);
 
-  // Preselect the page and item the visitor came from, when it is one of ours.
+  // A link can name the page and section it came from: feedback.html?f=Compatibility_Quiz.html&sec=Core%20values
+  var qs = {};
+  try {
+    location.search.slice(1).split('&').forEach(function (p) {
+      var i = p.indexOf('=');
+      if (i > 0) qs[p.slice(0, i)] = decodeURIComponent(p.slice(i + 1).replace(/\+/g, ' '));
+    });
+  } catch (e) {}
+
+  // Preselect the page and item the visitor came from, when it is one of ours. A page named in the link wins over the referrer.
   var refHit = false;
   try {
-    var ref = (document.referrer || '').split('?')[0].split('#')[0].split('/').pop();
+    var ref = (qs.f || document.referrer || '').split('?')[0].split('#')[0].split('/').pop();
     if (ref) {
       Object.keys(PAGES).some(function (k) {
         var hit = PAGES[k].file === ref || PAGES[k].items.some(function (it) { return it[1] === ref; });
@@ -279,6 +288,14 @@ h3{font-family:var(--sub);font-weight:700}
     }
   } catch (e) {}
   form.addEventListener('input', saveDraft); form.addEventListener('change', saveDraft);
+
+  // Coming from a section link: start the message with that section's name, ahead of any draft, and put the cursor there.
+  if (qs.sec) {
+    var pre = 'About the section "' + qs.sec.replace(/["\r\n]+/g, ' ').slice(0, 80) + '": ', msgBox = $('f-msg');
+    if (msgBox.value.indexOf(pre) !== 0) msgBox.value = msgBox.value ? pre + '\n' + msgBox.value : pre;
+    saveDraft();
+    try { msgBox.focus(); msgBox.setSelectionRange(pre.length, pre.length); } catch (e) {}
+  }
 
   function show(kind, text) {
     status.className = 'status on ' + kind;

@@ -1,10 +1,9 @@
-/* Internal Ink Softworks: "Email my results to myself", shared by the quizzes, questionnaires and journals.
+/* Internal Ink Softworks: "Email my results to myself", shared by the quizzes.
 
    Builds a PDF in the visitor's browser and hands it to their own email app or share sheet. Nothing is sent to the studio
-   or to any server, and the email address is not saved. This is the only place these pages ask for the visitor's email.
+   or to any server, and the email address is not saved. This is the only place a quiz asks for an email.
 
-   A page calls IISPDF.provide(fn). fn() returns { file, subject, summary, blocks }, or null when nothing is filled in yet.
-   panel() takes optional { title, intro } to replace the quiz wording. {br:true} starts a new page.
+   A page calls IISPDF.provide(fn). fn() returns { file, subject, summary, blocks }.
    Blocks: {h1} {h2} {h3} {p} {small} {code} {bar:{left,right,marks:[{s,w,l}]}} {link:{text,url}}   (s runs from 100, left, to -100, right) */
 (function () {
   "use strict";
@@ -75,7 +74,6 @@
       else if (b.small !== undefined) para(b.small, 9, false, 0.35, 0, 3, 0);
       else if (b.code !== undefined) para(b.code, 8, false, 0.2, 2, 4, 0);
       else if (b.bar) bar(b.bar);
-      else if (b.br) { if (page.ops.length) newPage(); }
       else if (b.link) {
         need(20); y -= 16;
         var t = clean(b.link.text);
@@ -114,29 +112,16 @@
   function canShareFiles() {
     try { return !!(navigator.canShare && navigator.share && navigator.canShare({ files: [new File(["x"], "x.pdf", { type: "application/pdf" })] })); } catch (e) { return false; }
   }
-  function panel(o) {
-    o = o || {};
+  function panel() {
     var share = canShareFiles();
-    return '<div class="panel noprint iis-pdf" id="email-panel"><h2 style="margin-top:0">' + (o.title || "Email my results to myself") + "</h2>" +
-      "<p>" + (o.intro || "This makes a PDF of your results on this device. You send it from your own email, so your address and results do not go to Internal Ink Softworks.") + "</p>" +
+    return '<div class="panel noprint"><h2 style="margin-top:0">Email my results to myself</h2>' +
+      "<p>This makes a PDF of your results on this device. You send it from your own email, so your address and results do not go to Internal Ink Softworks.</p>" +
       (share ? '<p><b>Quickest way:</b> attach the PDF, choose your email app, and type your own address in the To line.</p><button type="button" class="btn wide" data-pdf="share">Attach the PDF and share</button><p style="margin-top:22px"><b>Or</b> start an email to your address:</p>' : "") +
       '<label for="pdf-to"><b>Your email</b></label><input type="text" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" id="pdf-to" maxlength="120">' +
       '<button type="button" class="btn wide" data-pdf="mail">Download the PDF and start my email</button>' +
       '<p class="stepl" style="margin-top:8px">Your email app opens with your address and a short summary filled in. A web page cannot attach files to that draft, so add the downloaded PDF before you press send.</p>' +
       '<button type="button" class="btn alt wide" data-pdf="save">Just download the PDF</button>' +
       '<p class="err" id="pdf-msg" role="status"></p></div>';
-  }
-  /* Adds one paragraph per line, so the line breaks in long answers are kept. */
-  function lines(blocks, text, label) {
-    String(text).split(/\r?\n/).filter(function (l) { return l.trim(); }).forEach(function (l, i) { blocks.push({ p: (i === 0 && label ? label + ": " : "") + l }); });
-  }
-  /* True when some text would come out as "?" because the built-in PDF fonts do not have it. */
-  function unsupported(blocks) {
-    return blocks.some(function (b) {
-      var s = String(b.h1 || b.h2 || b.h3 || b.p || b.small || "").replace(/\s+/g, " ");
-      for (var i = 0; i < s.length; i++) { var c = s.charCodeAt(i); if (!((c >= 32 && c <= 126) || (c >= 160 && c <= 255) || WIN.hasOwnProperty(s[i]))) return true; }
-      return false;
-    });
   }
   function save(name, bytes) {
     var a = document.createElement("a");
@@ -151,16 +136,15 @@
     var kind = b.getAttribute("data-pdf"), input = document.getElementById("pdf-to"), to = input ? input.value.trim() : "";
     if (kind === "mail" && !/^[^\s@?&#,;]+@[^\s@?&#,;]+\.[^\s@?&#,;]+$/.test(to)) { say("Please enter a valid email address."); if (input) input.focus(); return; }
     var d, bytes;
-    try { d = provider(); if (!d) { say("There is nothing to send yet. Fill in a few answers first."); return; } bytes = make(d.blocks); } catch (x) { say("The PDF could not be made. Refresh the page and try again."); return; }
-    var warn = unsupported(d.blocks) ? " Some characters in your writing cannot be shown in this PDF and appear as ?. Use Print or save as PDF to keep them." : "";
+    try { d = provider(); bytes = make(d.blocks); } catch (x) { say("The PDF could not be made. Refresh the page and try again."); return; }
     if (kind === "share") {
       navigator.share({ files: [new File([bytes], d.file, { type: "application/pdf" })], title: d.subject, text: d.summary })
-        .then(function () { say("Shared." + warn); }, function (x) { if (!x || x.name !== "AbortError") say("Sharing did not work here. Use one of the other buttons."); });
+        .then(function () { say("Shared."); }, function (x) { if (!x || x.name !== "AbortError") say("Sharing did not work here. Use one of the other buttons."); });
       return;
     }
     save(d.file, bytes);
-    if (kind === "save") { say("Saved " + d.file + " to your downloads." + warn); return; }
-    say("Saved " + d.file + ". Attach it to the email that opens. If no email opens, attach it to a new message yourself." + warn);
+    if (kind === "save") { say("Saved " + d.file + " to your downloads."); return; }
+    say("Saved " + d.file + ". Attach it to the email that opens. If no email opens, attach it to a new message yourself.");
     var body = "Attach the file " + d.file + " from your downloads before sending.\n\n" + d.summary;
     location.href = "mailto:" + encodeURIComponent(to).replace(/%40/g, "@") + "?subject=" + encodeURIComponent(d.subject) + "&body=" + encodeURIComponent(body);
   });
@@ -168,5 +152,5 @@
     if (e.key === "Enter" && e.target && e.target.id === "pdf-to") { e.preventDefault(); var b = document.querySelector('[data-pdf="mail"]'); if (b) b.click(); }
   });
 
-  window.IISPDF = { make: make, lines: lines, panel: panel, provide: function (fn) { provider = fn; } };
+  window.IISPDF = { make: make, panel: panel, provide: function (fn) { provider = fn; } };
 })();

@@ -175,6 +175,8 @@ fieldset.q:last-of-type{border-bottom:0}
 .opt input:focus-visible+span{outline:3px solid var(--peach);outline-offset:2px}
 .opt:hover span{border-color:var(--honey)}
 .codebox{display:grid;gap:6px;margin:10px 0}
+.lf{position:relative;display:inline-block;margin:8px 0 0;padding:8px 18px;border-radius:999px;border:2px solid var(--line);color:var(--cream);font:600 .85rem var(--accent-font);cursor:pointer;text-align:center}
+.lf:hover,.lf:focus-within{border-color:var(--honey)}.lf input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.lf input:focus-visible{outline:0}.lf:focus-within{outline:3px solid var(--peach);outline-offset:3px}
 .acard{padding:16px 18px;border-radius:20px;background:rgba(27,18,32,.5)}.acard h3{margin:.1em 0 .3em}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 .skip-link{position:absolute;left:-9999px;top:0;z-index:100;padding:10px 16px;background:#F1E2C6;color:#2A1E30;font-weight:700}.skip-link:focus{left:8px;top:8px}
@@ -232,11 +234,11 @@ body{font-size:10pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 <footer class="site-footer"><div class="wrap">&copy; Internal Ink Softworks</div></footer>
 <a class="report-tab" href="feedback.html"><span class="long">Report an issue / Request a change</span><span class="short">Report / Request</span></a>
 <script src="iis-save.js?v=4"></script>
-<script src="compatibility-core.js?v=12"></script>
+<script src="compatibility-core.js?v=13"></script>
 <script src="soul-core.js?v=3"></script>
 <script>
 var SO=window.IISSOUL,I=window.IISCMP,S=I.S,flat=I.flat,keys=I.keys,SC=I.SC,TC=I.TC,MODES=I.MODES,KIND=I.KIND,ORDER=I.ORDER;
-var app=document.getElementById("app"),st={a:"",b:"",sa:"",sb:"",na:"",nb:"",msg:"",res:null,soul:null,fill:{a:{},b:{}},last:""};
+var app=document.getElementById("app"),st={a:"",b:"",sa:"",sb:"",na:"",nb:"",msg:"",info:"",res:null,soul:null,fill:{a:{},b:{}},last:""};
 
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function fillP(t,mode){return mode?t.replace(/\{P\}/g,MODES[mode][0].toUpperCase()+MODES[mode].slice(1)).replace(/\{p\}/g,MODES[mode]):t.replace(/\{P\}/g,"Other person").replace(/my \{p\}/g,"the other person").replace(/\{p\}/g,"other person")}
@@ -244,18 +246,21 @@ function nameOf(w){return (w==="a"?st.na:st.nb).trim()||(w==="a"?"Person 1":"Per
 function plural(n,w){return n+" "+w+(n===1?"":"s")}
 
 /* What one person's code says about one question of this page's bank. */
+/* A code only lists what the person was asked. So a question that is missing means one of three things: their kind of relationship
+   never asks it (na), it is an extra or private topic they left out (abs), or their version of the quiz did not have it (gap). */
 function cell(P,i,w){var k=keys[i],it=P.items[k.id],fv;
  if(it){if(it.v==="x")return{s:"skip"};var c=I.canon(it);return{s:"v",c:c.c,approx:c.approx,d:!!it.d}}
  fv=st.fill[w][k.id];
  if(fv!==undefined)return{s:"v",c:k.o?4-fv:fv,approx:false,filled:true};
- return{s:(flat[i].opt||flat[i].side)?"skip":"gap"}}
+ if(!I.on(S[flat[i].si],P.mode))return{s:"skip",na:true,abs:true};
+ return(flat[i].opt||flat[i].side)?{s:"skip",abs:true}:{s:"gap",abs:true}}
 
 function ready(){return !!((I.parse(st.a)&&I.parse(st.b))||(SO.parse(st.sa)&&SO.parse(st.sb)))}
 function run(){
  var A=I.parse(st.a),B=I.parse(st.b),SA=SO.parse(st.sa),SB=SO.parse(st.sb),
   anyC=!!(st.a.trim()||st.b.trim()),anyS=!!(st.sa.trim()||st.sb.trim()),msgs=[],
   bad="It should start with IIS1- or IIS2- and be copied in full.",sbad="It should start with IISA2- (or IISA1-) and be copied in full.";
- st.res=null;st.soul=null;st.msg="";
+ st.res=null;st.soul=null;st.msg="";st.info="";
  if(!anyC&&!anyS){st.msg="Paste a pair of codes to compare.";return}
  if(anyS){
   if(SA&&SB)st.soul={A:SA,B:SB,cmp:SO.compare(SA,SB)};
@@ -273,13 +278,14 @@ function runCompat(A,B){
  var P={a:A,b:B},mode=A.mode===B.mode?A.mode:null,
  live=function(f){var s=S[f.si];return I.on(s,A.mode)||I.on(s,B.mode)},total=0,T={al:0,co:0,ne:0,fr:0,db:0,sk:0},
  by=S.map(function(){return{al:0,co:0,ne:0,fr:0,db:0,rows:[]}}),start=[],
- cnt={a:{present:0,gaps:[],filled:0,approx:0,extra:0},b:{present:0,gaps:[],filled:0,approx:0,extra:0}},cells={a:[],b:[]};
+ cnt={a:{present:0,gaps:[],filled:0,approx:0,extra:0,na:0,left:0},b:{present:0,gaps:[],filled:0,approx:0,extra:0,na:0,left:0}},cells={a:[],b:[]};
  ["a","b"].forEach(function(w){var ids={};
   keys.forEach(function(k){ids[k.id]=1});
   Object.keys(P[w].items).forEach(function(id){if(!ids[id])cnt[w].extra++});
   flat.forEach(function(f,i){var c=cell(P[w],i,w);cells[w].push(c);if(!live(f))return;
    if(P[w].items[keys[i].id])cnt[w].present++;
-   if(c.s==="gap")cnt[w].gaps.push(i);if(c.filled)cnt[w].filled++;if(c.approx)cnt[w].approx++})});
+   if(c.s==="gap")cnt[w].gaps.push(i);if(c.filled)cnt[w].filled++;if(c.approx)cnt[w].approx++;
+   if(c.na)cnt[w].na++;else if(c.abs&&c.s==="skip")cnt[w].left++})});
  flat.forEach(function(f,i){var ca=cells.a[i],cb=cells.b[i],r,k;if(!live(f))return;total++;
   if(ca.s!=="v"||cb.s!=="v"){T.sk++;r={f:f,i:i,k:"sk",ca:ca,cb:cb};by[f.si].rows.push(r);return}
   k=I.classify(f,ca.c,cb.c,ca.d,cb.d);r={f:f,i:i,ca:ca,cb:cb,down:false};
@@ -288,7 +294,7 @@ function runCompat(A,B){
  start.sort(function(x,y){return(y.k==="db")-(x.k==="db")||(y.f.hot?1:0)-(x.f.hot?1:0)});
  st.res={total:total,mode:mode,T:T,by:by,start:start,P:P,cnt:cnt,cells:cells}}
 
-function convCode(w){var R=st.res,ans=flat.map(function(f,i){var c=R.cells[w][i];return c.s==="v"?I.toOur(c.c,i):"x"});
+function convCode(w){var R=st.res,ans=flat.map(function(f,i){var c=R.cells[w][i];return c.s==="v"?I.toOur(c.c,i):(c.abs?undefined:"x")});
  var dk={};flat.forEach(function(f,i){var c=R.cells[w][i];if(c.s==="v"&&c.d)dk[i]=true});return I.encode(R.P[w].mode,ans,true,dk)}
 
 function chips(o){return ORDER.map(function(k){return o[k]?'<span class="chip '+k+'">'+o[k]+" "+KIND[k]+'</span>':""}).join("")}
@@ -299,7 +305,7 @@ function whyLine(r){var f=r.f,sk=f.t==="t"?"t":(I.skOf(f)||"def"),va=I.toOur(r.c
  if(r.ca.d)s+=a+" marked this as a dealbreaker. ";if(r.cb.d)s+=b+" marked this as a dealbreaker. ";return s+KDESC[r.k]}
 function rowHtml(r,mode){var f=r.f,t=f.t==="t"?(f.q[2]?esc(fillP(f.q[2],mode))+" ":"")+"A: "+esc(fillP(f.q[0],mode))+" / B: "+esc(fillP(f.q[1],mode)):esc(fillP(f.q,mode)),sm;
  if(r.k==="sk"){var why=[];
-  [["a",r.ca],["b",r.cb]].forEach(function(x){if(x[1].s==="gap")why.push(who(x[0])+"'s version did not ask this");else if(x[1].s==="skip")why.push(who(x[0])+" skipped it")});
+  [["a",r.ca],["b",r.cb]].forEach(function(x){if(x[1].na)why.push(who(x[0])+" was not asked this (not part of their kind of relationship)");else if(x[1].s==="gap")why.push(who(x[0])+"'s version did not ask this");else if(x[1].s==="skip")why.push(who(x[0])+(x[1].abs?" did not answer it":" skipped it"))});
   sm="Not compared: "+why.join("; ")}
  else{var va=I.toOur(r.ca.c,r.i),vb=I.toOur(r.cb.c,r.i);
   sm=who("a")+": "+I.label(f,va)+(r.ca.d?" (dealbreaker for them)":"")+(r.ca.approx?" ≈":"")+(r.ca.filled?" (answered here)":"")+" · "+who("b")+": "+I.label(f,vb)+(r.cb.d?" (dealbreaker for them)":"")+(r.cb.approx?" ≈":"")+(r.cb.filled?" (answered here)":"");
@@ -308,14 +314,15 @@ function rowHtml(r,mode){var f=r.f,t=f.t==="t"?(f.q[2]?esc(fillP(f.q[2],mode))+"
  return'<div class="row">'+t+'<small>'+sm+'</small> <span class="tag '+r.k+'">'+(r.k==="sk"?"Skipped":KIND[r.k])+'</span></div>'}
 
 function soulIn(id,who,v){return'<label class="l" for="'+id+'">'+who+' Soul Animal code <span class="stepl">(optional)</span></label><input type="text" id="'+id+'" placeholder="IISA2-…" autocomplete="off" spellcheck="false" value="'+esc(v)+'">'}
+function fileIn(w){return'<label class="lf">Or open a results file<input type="file" accept=".json,.txt,application/json,text/plain" data-lf="'+w+'" aria-label="Open a results file for '+esc(nameOf(w))+'"></label>'}
 function form(){
  return'<div class="panel"><h2 style="margin-top:0">Paste two codes</h2>'+
- '<p>Codes or share links both work, from this version of the quiz or another. Compatibility codes and Soul Animal codes are each optional, so you can compare one, the other, or both. Names are optional and only appear on this page.</p>'+
+ '<p>Codes, share links and results files saved from the quiz all work, from this version of the quiz or another. Compatibility codes and Soul Animal codes are each optional, so you can compare one, the other, or both. Names are optional and only appear on this page.</p>'+
  '<div class="pair"><div class="who"><label class="l" for="na">First person\'s name</label><input class="nm" type="text" id="na" maxlength="40" placeholder="Person 1" autocomplete="off" value="'+esc(st.na)+'">'+
- '<label class="l" for="ca">First code</label><input type="text" id="ca" placeholder="IIS2-P-…" autocomplete="off" spellcheck="false" value="'+esc(st.a)+'">'+soulIn("sa","First",st.sa)+'</div>'+
+ '<label class="l" for="ca">First code</label><input type="text" id="ca" placeholder="IIS2-P-…" autocomplete="off" spellcheck="false" value="'+esc(st.a)+'">'+fileIn("a")+soulIn("sa","First",st.sa)+'</div>'+
  '<div class="who"><label class="l" for="nb">Second person\'s name</label><input class="nm" type="text" id="nb" maxlength="40" placeholder="Person 2" autocomplete="off" value="'+esc(st.nb)+'">'+
- '<label class="l" for="cb">Second code</label><input type="text" id="cb" placeholder="IIS2-P-…" autocomplete="off" spellcheck="false" value="'+esc(st.b)+'">'+soulIn("sb","Second",st.sb)+'</div></div>'+
- '<p class="err" role="alert">'+esc(st.msg)+'</p>'+
+ '<label class="l" for="cb">Second code</label><input type="text" id="cb" placeholder="IIS2-P-…" autocomplete="off" spellcheck="false" value="'+esc(st.b)+'">'+fileIn("b")+soulIn("sb","Second",st.sb)+'</div></div>'+
+ '<p class="err" role="alert">'+esc(st.msg)+'</p>'+(st.info?'<p class="note" role="status">'+esc(st.info)+'</p>':'')+
  '<div class="btns"><button class="btn" data-compare="1">Compare</button><button class="btn alt" data-mine="1">Use my saved results</button>'+((st.res||st.soul)?'<button class="btn alt" data-clear="1">Clear</button>':'')+'</div>'+
  '<p class="note">Nothing is sent anywhere. The comparison is worked out in this browser from the two codes. What you type is saved on this device as you go.</p><p class="note">This comparison is a tool for conversation. It is not a scientifically validated assessment and cannot predict whether a relationship will work. A difference is not a verdict, and a match is not a promise.</p>'+IISSave.panelHtml({btn:"btn alt"})+'</div>'}
 
@@ -324,6 +331,8 @@ function notes(){var R=st.res,h='<div class="panel notes"><h2 style="margin-top:
   bits.push(c.present+" of "+R.total+" questions found");
   if(c.filled)bits.push(plural(c.filled,"answer")+" added here");
   if(c.gaps.length)bits.push(c.gaps.length+" not asked in their version");
+  if(c.na)bits.push(plural(c.na,"question")+" not part of their kind of relationship");
+  if(c.left)bits.push(plural(c.left,"extra-topic or private question")+" not answered or not shared");
   if(c.approx)bits.push(plural(c.approx,"answer")+" converted from a different number of options (approximate)");
   if(c.extra)bits.push(plural(c.extra,"extra question")+" in their code that this page does not have, left out");
   h+='<div class="row"><b>'+who(w)+'</b> <span class="stepl">('+P.ver+' code)</span><small>'+esc(bits.join(" · "))+'.</small></div>'});
@@ -347,8 +356,9 @@ function sheetHtml(){
  S.forEach(function(s,si){var d=R.by[si];if(!d.rows.length)return;var n=0;
   var rows=d.rows.map(function(r){var f=r.f;n++;
    var q=f.t==="t"?(f.q[2]?"<i>"+esc(fillP(f.q[2],mode))+"</i><br>":"")+"<b>A</b> "+esc(fillP(f.q[0],mode))+"<br><b>B</b> "+esc(fillP(f.q[1],mode)):esc(fillP(f.q,mode));
-   if(r.k==="sk"){var why=[];[["a",r.ca],["b",r.cb]].forEach(function(x){if(x[1].s==="gap")why.push(who(x[0])+" was not asked this");else if(x[1].s==="skip")why.push(who(x[0])+" skipped it")});
-    return'<tr><td class="n">'+n+'</td><td>'+q+'</td><td><span class="ans a-sk">'+(r.ca.s==="v"?esc(I.label(f,I.toOur(r.ca.c,r.i))):"Skipped")+'</span></td><td><span class="ans a-sk">'+(r.cb.s==="v"?esc(I.label(f,I.toOur(r.cb.c,r.i))):"Skipped")+'</span></td><td><span class="tag sk">Not compared</span></td><td class="why">'+esc(why.join("; "))+'.</td></tr>'}
+   if(r.k==="sk"){var why=[];[["a",r.ca],["b",r.cb]].forEach(function(x){if(x[1].na)why.push(who(x[0])+" was not asked this (not part of their kind of relationship)");else if(x[1].s==="gap")why.push(who(x[0])+" was not asked this");else if(x[1].s==="skip")why.push(who(x[0])+(x[1].abs?" did not answer it":" skipped it"))});
+    var chip=function(c){return c.s==="v"?esc(I.label(f,I.toOur(c.c,r.i))):c.na?"Not asked":c.abs&&c.s==="skip"?"No answer":c.s==="gap"?"Not asked":"Skipped"};
+    return'<tr><td class="n">'+n+'</td><td>'+q+'</td><td><span class="ans a-sk">'+chip(r.ca)+'</span></td><td><span class="ans a-sk">'+chip(r.cb)+'</span></td><td><span class="tag sk">Not compared</span></td><td class="why">'+esc(why.join("; "))+'.</td></tr>'}
    var va=I.toOur(r.ca.c,r.i),vb=I.toOur(r.cb.c,r.i);
    return'<tr><td class="n">'+n+'</td><td>'+q+'</td><td>'+schip(f,va,r.ca.approx)+'</td><td>'+schip(f,vb,r.cb.approx)+'</td><td><span class="tag '+r.k+'">'+KIND[r.k]+'</span></td><td class="why">'+esc(KDESC[r.k])+'<br>'+who("a")+": "+smean(f,va,mode)+'<br>'+who("b")+": "+smean(f,vb,mode)+'</td></tr>'}).join("");
   sec+='<h3>'+esc(s.n)+(s.side?' <span class="ans a2">Extra topic</span>':'')+' '+chips(d)+'</h3><p class="sd">'+esc(fillP(s.d,mode))+'</p><div class="tw"><table class="dt"><thead><tr><th>#</th><th>Question</th><th>'+A+'</th><th>'+B+'</th><th>Result</th><th>What it means</th></tr></thead><tbody>'+rows+'</tbody></table></div>'});
@@ -376,7 +386,7 @@ function results(){
  var conv=["a","b"].filter(function(w){return R.cnt[w].filled||R.cnt[w].approx});
  if(conv.length){h+='<div class="panel noprint"><h2 style="margin-top:0">Converted codes</h2><p>These are the same answers rewritten for this version of the quiz, including anything added here.</p>'+
   conv.map(function(w){return'<div class="codebox"><label class="l" for="cc_'+w+'">'+who(w)+'</label><input type="text" id="cc_'+w+'" readonly value="'+esc(convCode(w))+'" onfocus="this.select()"></div>'}).join("")+'</div>'}
- return h+'<div class="btns noprint"><button class="btn" data-copy="1">Copy link to this comparison</button><button class="btn alt" data-sheet="1">View full data</button><button class="btn alt" data-print="1">Save data sheet as PDF</button></div><p class="err" id="cm" role="status"></p>'}
+ return h+'<div class="btns noprint"><button class="btn" data-copy="1">Copy link to this comparison</button><button class="btn alt" data-sheet="1">View full data</button><button class="btn alt" data-print="1">Save data sheet as PDF</button></div><p class="err" id="cm" role="status"></p><p class="stepl noprint"><a href="feedback.html?f=Compatibility_Compare.html&amp;sec=Comparison%20results">Something confusing or missing in these results? Tell us.</a></p>'}
 
 /* soul animal section */
 var SK={same:["al","Alike"],flex:["co","Flexible"],diff:["ne","Different"],near:["al","Near each other"],some:["ne","Some distance"],far:["fr","Far apart"]};
@@ -433,11 +443,25 @@ app.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)
   Array.prototype.forEach.call(app.querySelectorAll('input[type=radio]:checked'),function(r){var m=/^g_([ab])_(\d+)$/.exec(r.name);if(m){st.fill[m[1]][keys[+m[2]].id]=+r.value;n++}});
   run();saveDraft();draw();window.scrollTo(0,y);
   try{history.replaceState(null,"",shareLink().replace(/^[^#]*/,""))}catch(x){}}
- else if(b.dataset.clear){st.a=st.b=st.sa=st.sb=st.na=st.nb=st.msg="";st.res=null;st.soul=null;st.fill={a:{},b:{}};st.last="";IISSave.del(DK);try{history.replaceState(null,"",location.pathname+location.search)}catch(x){}draw()}
+ else if(b.dataset.clear){st.a=st.b=st.sa=st.sb=st.na=st.nb=st.msg=st.info="";st.res=null;st.soul=null;st.fill={a:{},b:{}};st.last="";IISSave.del(DK);try{history.replaceState(null,"",location.pathname+location.search)}catch(x){}draw()}
  else if(b.dataset.sheet){var el=document.getElementById("sheet");if(el){var on=el.classList.toggle("on");Array.prototype.forEach.call(app.querySelectorAll("[data-sheet]"),function(x){x.textContent=on?"Hide full data":"View full data"});if(on)el.scrollIntoView()}}
  else if(b.dataset.print)window.print();
  else if(b.dataset.copy){var cm=document.getElementById("cm"),v=shareLink();
   try{navigator.clipboard.writeText(v).then(function(){cm.textContent="Link copied."},function(){cm.textContent="Copy the address from your browser bar."})}catch(x){cm.textContent="Copy the address from your browser bar."}}});
+/* "Open a results file": reads the code out of a file saved from the quiz, fills that person's box, and compares as soon as both are there. */
+app.addEventListener("change",function(e){var t=e.target;if(!(t.dataset&&t.dataset.lf))return;
+ var w=t.dataset.lf,fl=t.files&&t.files[0];if(!fl)return;read();
+ var fail=function(m){st.msg=m;st.info="";draw()};
+ if(fl.size>2097152){fail("That file is too large to be a results file. Choose a compatibility-results file saved from the quiz.");return}
+ var rd=new FileReader();rd.onerror=function(){fail("That file could not be read.")};
+ rd.onload=function(){var c=I.fromText(String(rd.result||""));
+  if(!c){fail("That file does not hold a result code. Choose a file saved with “Save results as a file” in the quiz.");return}
+  st[w]=c;st.msg="";st.res=null;st.soul=null;
+  var both=!!(I.parse(st.a)&&I.parse(st.b));
+  st.info=both?"":nameOf(w)+"'s results were loaded from "+fl.name+". Add the other person's code or file, then press Compare.";
+  saveDraft();draw();
+  if(both){var b=app.querySelector("[data-compare]");if(b)b.click()}};
+ rd.readAsText(fl)});
 app.addEventListener("input",function(e){if(e.target.tagName==="INPUT"&&e.target.type==="text"&&!e.target.readOnly){read();saveDraft()}});
 app.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.tagName==="INPUT"&&e.target.type==="text"&&!e.target.readOnly){e.preventDefault();var b=app.querySelector("[data-compare]");b&&b.click()}});
 if(hashIn()){if(ready())run()}else if(loadDraft()&&ready())run();draw();

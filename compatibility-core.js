@@ -208,14 +208,21 @@ function meaning(f, v) {
   if (f.t === "t") return ["Strongly toward A: " + f.q[0] + ".", "Leans toward A: " + f.q[0] + ".", "No lean either way. Comfortable with both sides.", "Leans toward B: " + f.q[1] + ".", "Strongly toward B: " + f.q[1] + "."][v];
   return SCALES[skOf(f) || "def"].d[v];
 }
-/* Only questions that this kind of relationship asks go into the code, whatever else is saved on the device.
+/* Only questions that this kind of relationship asks go into the code, whatever else is saved on the device. The code leaves out
+   what it has nothing to say about: questions this kind of relationship does not ask, extra-topic or private questions that were not
+   answered, and private groups that were not included. A main question that is on but unanswered is written as skipped ("x"), so a reader can
+   tell "not answered yet" from "this version never asked it".
    dbk[i] = the person ticked "dealbreaker for me" on a pair question; it travels as +2 on the orientation digit. */
 function encode(mode, ans, inc, dbk) {
-  return "IIS2-" + mode + "-" + flat.map(function (f, i) {
-    var a = ans[i], v = (!on(S[f.si], mode) || a === undefined || a === null || a === "x" || !shared(f, inc)) ? "x" : a,
-        o = keys[i].o + ((f.dbOk && dbk && dbk[i] && typeof v === "number" && v !== 2) ? 2 : 0);
-    return keys[i].id + "5" + o + v;
-  }).join("");
+  var out = [];
+  flat.forEach(function (f, i) {
+    if (!on(S[f.si], mode) || !shared(f, inc)) return;
+    var a = ans[i], v;
+    if (a === undefined || a === null) { if (f.side || f.opt) return; v = "x"; } else v = a;
+    var o = keys[i].o + ((f.dbOk && dbk && dbk[i] && typeof v === "number" && v !== 2) ? 2 : 0);
+    out.push(keys[i].id + "5" + o + v);
+  });
+  return "IIS2-" + mode + "-" + out.join("");
 }
 
 /* Reads either code format out of any text. Returns { ver, mode, items:{id:{v,n,o}}, count } or null. */
@@ -242,6 +249,17 @@ function read(s) {
   return { ver: "IIS2", mode: m[1].toUpperCase(), items: items, count: n };
 }
 
+/* Finds one readable result code in pasted text, a share link, or a saved results file ({ ..., "code": "IIS2-…" }). Returns it, or "" if there is none.
+   Like parse(), it tries again with spaces and line breaks removed, since a code copied out of a PDF or an email can pick them up. */
+function fromText(t) {
+  t = String(t || "");
+  var re = /IIS[12]-[PFRM]-[0-9a-fx]+/i, m = null, j, tries, i;
+  try { j = JSON.parse(t); if (j && typeof j.code === "string") t = j.code; } catch (e) {}
+  tries = [t, t.replace(/\s+/g, "")];
+  for (i = 0; i < tries.length; i++) { m = re.exec(tries[i]); if (m && parse(m[0])) return m[0]; }
+  return "";
+}
+
 /* Answer -> common scale: 0..4 counted from the alphabetically-first side, with fewer options spread across it. */
 function canon(it) {
   var raw = it.o ? it.n - 1 - it.v : it.v;
@@ -265,5 +283,5 @@ function label(f, v) { return scale(f)[v]; }
 function isHard(f, v, flag) { if (typeof v !== "number") return false; if (flag && v !== 2) return true; return f.t === "s" && !soft(f) && v === 4; }
 
 window.IISCMP = { S: S, SC: SC, TC: TC, MODES: MODES, KIND: KIND, ORDER: ORDER, flat: flat, keys: keys, legacy: legacyIdx,
-  encode: encode, parse: parse, on: on, scale: scale, ask: ask, skOf: skOf, soft: soft, meaning: meaning, SCALES: SCALES, shared: shared, canon: canon, toOur: toOur, classify: classify, label: label, isHard: isHard, GROUPS: GROUPS, GKEYS: GKEYS };
+  encode: encode, parse: parse, fromText: fromText, on: on, scale: scale, ask: ask, skOf: skOf, soft: soft, meaning: meaning, SCALES: SCALES, shared: shared, canon: canon, toOur: toOur, classify: classify, label: label, isHard: isHard, GROUPS: GROUPS, GKEYS: GKEYS };
 })();
