@@ -166,8 +166,8 @@ textarea{min-height:70px}button.btn{border:0;cursor:pointer;font-family:var(--ac
 </main>
 <footer class="site-footer"><div class="wrap">&copy; Internal Ink Softworks</div></footer>
 <a class="report-tab" href="feedback.html"><span class="long">Report an issue / Request a change</span><span class="short">Report / Request</span></a>
-<script src="iis-pdf.js?v=1"></script>
-<script src="iis-extra-core.js?v=1"></script>
+<script src="iis-pdf.js?v=2"></script>
+<script src="iis-extra-core.js?v=2"></script>
 <script>
 "use strict";
 var app=document.getElementById("app");
@@ -175,7 +175,7 @@ function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;
 function load(k,d){try{return Object.assign(d,JSON.parse(localStorage.getItem(k)||"{}"))}catch(e){return d}}
 function store(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function dl(name,obj){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(obj,null,1)],{type:"application/json"}));a.download=name;document.body.appendChild(a);a.click();a.remove()}
-var X=window.IISX,DATA=X.DATA;
+var X=window.IISX,DATA=X.SECS.map(function(s){return[s[0],s[1].map(function(i){return[i[1],i[2]]})]});
 var KEY="iis-desires-v1",KIND="desires-limits",FILE="desires-and-limits.json";
 var A=[["tl","Tried and liked"],["td","Tried, did not like"],["ly","Not tried, like the idea"],["ln","Not tried, do not like the idea"],["no","Absolutely not / turn-off"]];
 function blank(){return{adult:false,a:{},want:{},adapt:{},note:{},mine:""}}
@@ -188,7 +188,7 @@ function item(i,id){var k=i[0],v=st.a[k],show=v&&v!=="no";
 var IDX=[];DATA.forEach(function(s){s[1].forEach(function(i){IDX.push(i)})});
 function draw(){
  if(!st.adult){app.innerHTML='<div class="panel"><h2 style="margin-top:0">Adults only (18+)</h2><p>This quiz asks about sex, kinks and fetishes in direct language. Continue only if you are 18 or older.</p><div class="btns"><button class="btn" data-act="adult">I am 18 or older</button><a class="btn alt" href="questionnaires.html">Take me back</a></div></div>';return}
- var n=0;app.innerHTML='<div class="panel"><p class="note"><b>Private.</b> Answers are saved only in this browser and are not part of the site-wide backup. On a shared device, erase them when you finish. A saved file or PDF holds everything, so keep it somewhere safe.</p><p class="note"><b>Consent comes first.</b> A "like" here is never permission. Agree on each activity with each partner, use a safeword or stop signal, and anyone can stop at any time. Learn safety from a trusted source before anything marked <span class="risk">Higher risk</span>.</p><p>Answer only what you want to. "Want to try" marks your to-try list. "Want to adapt" notes a variation of what is listed.</p></div>'+
+ var n=0;app.innerHTML='<div class="panel"><p class="note"><b>Private.</b> Answers are saved only in this browser and are not part of the site-wide backup. On a shared device, erase them when you finish. A saved file or PDF holds everything, so keep it somewhere safe.</p><p class="note"><b>Consent comes first.</b> A "like" here is never permission. Agree on each activity with each partner, use a safeword or stop signal, and anyone can stop at any time. Learn safety from a trusted source before anything marked <span class="risk">Higher risk</span>.</p></div><div class="panel"><h2 style="margin-top:0">How this works</h2><ol><li>Open one section.</li><li>Pick the answer that is true today. Skip anything.</li><li>Tick a box if it applies.</li><li>Press <b>See my results</b> near the bottom.</li></ol><ul><li><b>Tried and liked:</b> you have done it and enjoyed it.</li><li><b>Tried, did not like:</b> you have done it and it was not for you.</li><li><b>Not tried, like the idea:</b> it appeals to you.</li><li><b>Not tried, do not like the idea:</b> it does not appeal right now.</li><li><b>Absolutely not:</b> a hard limit. Nobody should ask you to change it.</li><li><b>Want to try:</b> you would like to do it, not only think about it.</li><li><b>Want to adapt:</b> yes, but changed in some way. Type how.</li></ul></div>'+
  DATA.map(function(s,si){return'<details data-s="'+si+'"><summary>'+s[0]+'<small>'+count(s[1])+' of '+s[1].length+'</small></summary>'+s[1].map(function(i){return item(i,"k"+(n++))}).join("")+'</details>'}).join("")+
  '<div class="panel"><h2 style="margin-top:0">Anything missing?</h2><textarea id="mine" aria-label="Your own additions" placeholder="Add your own interests or limits">'+esc(st.mine)+'</textarea></div>'+tools()+'<div id="res"></div>'+IISPDF.panel()}
 function groups(){var keys=IDX.map(function(i){return i[0]});function f(t){return keys.filter(t)}
