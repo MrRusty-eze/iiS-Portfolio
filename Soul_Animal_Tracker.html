@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en" style="background-color:#2A1E30">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Soul Animal Rarity Tracker | Internal Ink Softworks</title>
+<meta name="description" content="Which soul animals turn up least? A running, anonymous count of the animals people get from the Soul Animal Quiz.">
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Fraunces:wght@500;700&family=Montserrat:wght@400;600;700&family=Unbounded:wght@500;600&display=swap" rel="stylesheet">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#2D1036">
+<style>
+/* Internal Ink Softworks - shared theme. Palette: Honeycomb, Lotus, Dusk Blue, Japanese Indigo, Bleached Cedar. */
+:root{
+--cedar:#302337; --thorn:#2D1036; --indigo:#2A4241; --dusk:#206289; --honey:#DD9B51; --lotus:#BF6475;
+--opal:#6850AD; --fae:#D97352; --sage:#6DA37F; --turq:#90BBB3; --peach:#F5BCA4;
+--cream:#F1E2C6; --muted:#CDB9A7; --ink:#1F1226; --deep:#1B1220; --line:rgba(241,226,198,.18);
+--accent:var(--honey);
+--radius:28px;
+--display:"Chelsea Market","Trebuchet MS","Segoe UI",system-ui,sans-serif;
+--body:"Montserrat","Segoe UI",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+html{color-scheme:dark;scroll-behavior:smooth;background:#2A1E30}
+body{
+margin:0;min-height:100vh;color:var(--cream);font-family:var(--body);font-size:17px;line-height:1.65;
+background:
+radial-gradient(900px 520px at 88% -4%, rgba(32,98,137,.38), transparent 70%),
+radial-gradient(760px 520px at -6% 104%, rgba(191,100,117,.26), transparent 70%),
+linear-gradient(180deg,var(--thorn) 0%, var(--cedar) 48%, #251B2C 100%);
+}
+::selection{background:var(--honey);color:var(--ink)}
+a{color:var(--accent);text-underline-offset:3px}
+a:hover{color:var(--peach)}
+img,video{max-width:100%}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px}
+/* accents per page */
+.a-honey{--accent:var(--honey)} .a-lotus{--accent:#D98A99} .a-dusk{--accent:#6DB0D6}
+.a-opal{--accent:#A593E6} .a-sage{--accent:var(--sage)} .a-fae{--accent:var(--fae)} .a-turq{--accent:var(--turq)}
+/* header */
+.site-header{position:sticky;top:0;z-index:20;background:rgba(45,16,54,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.site-header .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 18px;padding-top:10px;padding-bottom:10px}
+.brand{font-family:var(--display);font-size:1.15rem;color:var(--honey);text-decoration:none}
+.site-nav{display:flex;flex-wrap:wrap;gap:4px 6px;list-style:none;margin:0;padding:0}
+.site-nav a{display:block;padding:6px 12px;border-radius:999px;color:var(--cream);text-decoration:none;font-size:.92rem;font-weight:600}
+.site-nav a:hover,.site-nav a[aria-current]{background:rgba(221,155,81,.2);color:var(--honey)}
+/* headings */
+h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.15;margin:0 0 .5em}
+h1{font-size:clamp(2.1rem,7vw,3.4rem);color:var(--honey);text-shadow:3px 3px 0 rgba(0,0,0,.28)}
+h2{font-size:clamp(1.5rem,4.6vw,2rem);color:var(--accent);margin-top:2.2em}
+h2::after{content:"";display:block;height:3px;width:64px;margin-top:.35em;border-radius:3px;background:var(--lotus)}
+h3{font-size:1.25rem;color:var(--honey)}
+.lead{font-size:1.15rem;color:var(--muted);max-width:44rem}
+.pull{margin:0 0 1.1em;max-width:44rem;padding:.2em 0 .2em 18px;border-left:4px solid var(--honey);font-family:var(--sub);font-size:1.2rem;font-style:italic;line-height:1.5;color:var(--cream)}
+hr{border:0;height:1px;background:var(--line);margin:1.6em 0}
+/* buttons */
+.btn,.get-it a{display:inline-block;padding:12px 22px;border-radius:999px;background:var(--honey);color:var(--ink);
+font-weight:700;text-decoration:none;box-shadow:0 5px 0 #9A6830;transition:transform .12s,box-shadow .12s}
+.btn:hover,.get-it a:hover{transform:translateY(2px);box-shadow:0 3px 0 #9A6830;color:var(--ink);background:#E8A964}
+.btn.alt{background:var(--lotus);box-shadow:0 5px 0 #7E3F4D}
+.btn.alt:hover{background:#CC7383;box-shadow:0 3px 0 #7E3F4D}
+.btns{display:flex;flex-wrap:wrap;gap:14px;margin-top:1.4rem}
+.get-it{margin:1.2rem 0 0}
+/* hero */
+.hero{padding:56px 0 24px}
+.hero .wrap{display:grid;gap:28px;align-items:center}
+@media(min-width:760px){.hero .wrap{grid-template-columns:1.25fr .75fr}}
+.hero h1{word-break:break-word}
+.logo-frame{background:var(--indigo);border-radius:34px;padding:16px;box-shadow:0 10px 0 rgba(0,0,0,.25),0 0 0 2px rgba(221,155,81,.28);justify-self:center;max-width:300px}
+.logo-frame img{display:block;width:100%;height:auto;border-radius:22px}
+/* sections and cards */
+section{padding:6px 0 18px}
+.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
+.card{position:relative;display:block;border-radius:var(--radius);padding:22px 24px;text-decoration:none;
+box-shadow:0 8px 0 rgba(0,0,0,.28);transition:transform .15s,box-shadow .15s;background:var(--indigo);color:var(--cream)}
+.card:hover{transform:translateY(-3px);box-shadow:0 11px 0 rgba(0,0,0,.28)}
+.card h3{margin:0 0 .3em;font-size:1.45rem}
+.card p{margin:.2em 0 0}
+.card .go{display:block;margin-top:.9em;font-weight:700}
+.grid>.card:nth-child(5n+1){background:var(--honey);color:var(--ink)} .grid>.card:nth-child(5n+1) h3{color:var(--cedar)}
+.grid>.card:nth-child(5n+2){background:var(--lotus);color:var(--ink)} .grid>.card:nth-child(5n+2) h3{color:#2A1530}
+.grid>.card:nth-child(5n+3){background:var(--dusk);color:var(--cream)} .grid>.card:nth-child(5n+3) h3{color:#F6C27F}
+.grid>.card:nth-child(5n+4){background:var(--indigo);color:var(--cream)} .grid>.card:nth-child(5n+4) h3{color:var(--honey)}
+.grid>.card:nth-child(5n+5){background:#40304B;color:var(--cream)} .grid>.card:nth-child(5n+5) h3{color:#7FB8DE}
+.card .go{color:inherit}
+/* mod list cards with icons */
+.mod{display:flex;gap:18px;align-items:center}
+.mod img.ico{flex:0 0 auto;width:84px;height:84px;border-radius:20px;object-fit:cover;background:var(--deep);box-shadow:0 0 0 3px rgba(0,0,0,.25)}
+.mod .body{min-width:0}
+.badge{display:inline-block;margin-bottom:.35em;padding:2px 11px;border-radius:999px;font-size:.74rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:var(--ink);color:var(--honey)}
+/* mod page */
+.crumbs{padding:22px 0 0}
+.crumbs a{font-weight:700;text-decoration:none}
+.mod-head{display:flex;gap:20px;align-items:center;margin:18px 0 10px}
+.mod-head img{width:104px;height:104px;border-radius:24px;object-fit:cover;background:var(--deep);box-shadow:0 8px 0 rgba(0,0,0,.28),0 0 0 3px var(--accent)}
+.mod-head h1{margin:0;color:var(--accent)}
+.notice{display:inline-block;margin:.2em 0 .4em;padding:6px 14px;border-radius:14px;background:rgba(191,100,117,.22);border:1px solid rgba(191,100,117,.5);color:var(--cream)}
+.notice strong{color:var(--peach)}
+ul.feat{list-style:none;padding:0;margin:0 0 1em}
+ul.feat li{position:relative;padding:8px 0 8px 30px;border-bottom:1px dashed var(--line)}
+ul.feat li::before{content:"";position:absolute;left:4px;top:1.05em;width:12px;height:12px;border-radius:4px;background:var(--accent);transform:rotate(45deg)}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em;padding:2px 7px;border-radius:8px;background:var(--deep);color:var(--peach)}
+.ver{color:var(--muted)}
+/* gallery */
+.gallery{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}
+.tile{margin:0;background:var(--deep);border-radius:22px;overflow:hidden;box-shadow:0 8px 0 rgba(0,0,0,.28)}
+.tile img,.tile video{display:block;width:100%;height:auto;max-height:420px;object-fit:contain;background:var(--deep)}
+.tile img{cursor:zoom-in}
+.tile video{aspect-ratio:16/9;object-fit:contain}
+.tile figcaption{padding:12px 16px 16px;color:var(--muted);font-size:.93rem;line-height:1.45}
+.tile figcaption .d{opacity:.7;white-space:nowrap}
+.empty{padding:18px 22px;border-radius:20px;background:rgba(27,18,32,.7);color:var(--muted);border:1px dashed var(--line)}
+.lightbox{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(27,18,32,.95);padding:16px;cursor:zoom-out}
+.lightbox.on{display:flex}
+.lightbox img{max-width:100%;max-height:100%;border-radius:14px}
+/* page footer nav */
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:2.6em 0 0;padding-top:1.2em;border-top:1px solid var(--line)}
+.pager a{font-weight:700}
+.back{display:inline-block;margin-top:1.4em;font-weight:700}
+.soon{margin:30px 0 10px;padding:26px 28px;border-radius:var(--radius);background:var(--indigo);box-shadow:0 8px 0 rgba(0,0,0,.28)}
+.soon h3{color:var(--honey)}
+footer.site-footer{margin-top:56px;padding:26px 0 40px;text-align:center;color:var(--muted);font-size:.9rem;border-top:1px solid var(--line);background:rgba(27,18,32,.45)}
+/* fonts: Caprasimo = headings, Fraunces = subheadings, Montserrat = body, Unbounded = buttons and accents */
+:root{--display:"Caprasimo","Trebuchet MS","Segoe UI",system-ui,sans-serif;--sub:"Fraunces",Georgia,"Times New Roman",serif;--accent-font:"Unbounded","Montserrat","Segoe UI",system-ui,sans-serif}
+h3{font-family:var(--sub);font-weight:700}
+.btn,.get-it a,.badge,.lb-btn{font-family:var(--accent-font)}
+.btn,.get-it a{font-size:.85rem;font-weight:600}
+.badge{font-size:.68rem;font-weight:600}
+.lb-btn{font-size:.72rem;font-weight:600}
+.lb-btn small{font-family:var(--body);font-size:.78rem}
+@media(max-width:380px){.lb-btn{font-size:.66rem;padding:6px 10px}}
+
+/* Compatibility Quiz */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+.panel{background:var(--indigo);border-radius:var(--radius);padding:24px;box-shadow:0 8px 0 rgba(0,0,0,.28);margin:18px 0}
+.bar{height:10px;border-radius:99px;background:rgba(0,0,0,.3);overflow:hidden;margin:6px 0 4px}.bar i{display:block;height:100%;background:var(--honey);border-radius:99px;transition:width .3s}
+.stepl{font-size:.85rem;color:var(--muted);margin:0}
+fieldset.q{border:0;margin:0 0 22px;padding:0 0 18px;border-bottom:1px dashed var(--line)}
+fieldset.q:last-of-type{border-bottom:0}
+.q legend{padding:0;font-weight:600;font-size:1.05rem;margin-bottom:10px;float:left;width:100%}
+.q .ab{clear:both;margin:0 0 10px;color:var(--muted);font-size:.95rem}.q .ab b{color:var(--honey)}
+.opts{display:flex;flex-wrap:wrap;gap:8px;clear:both}
+.opt{position:relative}.opt input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.opt span{display:block;padding:8px 14px;border-radius:999px;border:2px solid var(--line);font-size:.85rem;font-weight:600;background:rgba(27,18,32,.45);cursor:pointer}
+.opt input:checked+span{background:var(--honey);border-color:var(--honey);color:var(--ink)}
+.opt input:focus-visible+span{outline:3px solid var(--peach);outline-offset:2px}
+.opt:hover span{border-color:var(--honey)}
+.hub{display:grid;gap:12px;margin:14px 0}.hubrow{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:14px 18px;border-radius:18px;background:rgba(27,18,32,.5)}.hubrow b{font-family:var(--sub)}.hubrow small{display:block;color:var(--muted)}.opt.skip span{border-style:dashed;color:var(--muted)}
+.note{padding:10px 14px;border-radius:14px;background:rgba(144,187,179,.15);border:1px solid rgba(144,187,179,.4);font-size:.93rem;margin:0 0 18px}
+.err{color:var(--peach);font-weight:700;min-height:1.6em;margin:.6em 0 0}
+.nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px}
+button.btn{border:0;cursor:pointer;font-family:var(--accent-font)}button.btn:disabled{opacity:.5;cursor:not-allowed}
+button.btn:focus-visible,.panel input:focus-visible,.panel summary:focus-visible{outline:3px solid var(--peach);outline-offset:3px}
+.modes{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));margin:14px 0}
+.panel input[type=text]{width:100%;padding:11px 14px;border-radius:14px;border:2px solid var(--line);background:var(--deep);color:var(--cream);font:inherit;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip,.tag{display:inline-block;padding:3px 12px;border-radius:999px;font-size:.78rem;font-weight:700;color:var(--ink)}
+.al{background:var(--sage)}.co{background:var(--turq)}.ne{background:var(--honey)}.fr{background:var(--fae)}.db{background:var(--lotus)}.sk{background:var(--muted)}
+details{margin:10px 0;border-radius:18px;background:rgba(27,18,32,.5);padding:2px 16px}
+summary{cursor:pointer;padding:12px 0;font-weight:700}summary .chip{margin-left:6px}
+.row{padding:10px 0;border-top:1px dashed var(--line);font-size:.93rem}.row small{display:block;color:var(--muted)}
+.check{display:flex;gap:10px;align-items:flex-start;margin:12px 0}.check input{margin-top:.35em;width:18px;height:18px;accent-color:var(--honey)}
+.act{display:block;width:100%;text-align:left;color:var(--cream);font:inherit;background:rgba(27,18,32,.5);border:2px solid var(--line);border-radius:22px;padding:16px 46px 16px 18px;margin:12px 0;cursor:pointer;position:relative}
+.act b{display:block;font-family:var(--sub);font-size:1.15rem}.act small{display:block;color:var(--muted);font-size:.9rem;line-height:1.4}
+.act::after{content:"\203A";position:absolute;right:18px;top:50%;transform:translateY(-50%);font:700 1.8rem var(--sub);color:var(--honey)}
+.act.x,.act:hover{border-color:var(--honey)}.act:focus-visible{outline:3px solid var(--peach);outline-offset:2px}
+.rdots{display:flex;gap:8px;list-style:none;padding:0;margin:10px 0 14px}.rdots li{flex:1;text-align:center;font-size:.82rem;color:var(--muted)}
+.rdots b{display:grid;place-items:center;width:34px;height:34px;margin:0 auto 4px;border-radius:50%;border:2px solid var(--line);font-family:var(--sub)}
+.rdots .on{color:var(--cream)}.rdots .on b{background:var(--honey);border-color:var(--honey);color:var(--ink)}.rdots .ok b{background:var(--sage);border-color:var(--sage);color:var(--ink)}
+.rbar{position:sticky;bottom:0;z-index:5;display:flex;gap:10px;padding:22px 0 calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,#251B2C 45%)}.rbar .btn{flex:1;text-align:center}
+.btn.wide{width:100%;margin-top:12px;text-align:center}
+@media(max-width:640px){.panel input[type=text]{font-size:16px}.btns .btn{flex:1 1 100%;text-align:center}}
+@media print{.rbar{display:none!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+.skip-link{position:absolute;left:-9999px;top:0;z-index:100;padding:10px 16px;background:#F1E2C6;color:#2A1E30;font-weight:700}.skip-link:focus{left:8px;top:8px}
+@media(max-width:640px){.site-header{position:static}}
+#app h2:focus{outline:none}.check.dbk{margin:10px 0 0;font-size:.92rem}ol.steps{margin:.2em 0 .6em;padding-left:1.3em}ol.steps li{margin:.55em 0}.panel.next{box-shadow:0 8px 0 rgba(0,0,0,.28),0 0 0 2px rgba(221,155,81,.5)}
+@media print{body{background:#fff!important;color:#000!important}.site-header,.nav,.report-tab,.noprint,footer{display:none!important}.panel,details{background:#fff!important;box-shadow:none;border:1px solid #999}details{display:block}h1,h2,h3{color:#000!important;text-shadow:none}}
+
+/* Data sheet: a big, labelled table of every answer. Shown with "View data", and it is the only thing that prints. */
+.sheet{display:none;margin:18px 0;padding:22px 24px;border-radius:var(--radius);background:var(--indigo);box-shadow:0 8px 0 rgba(0,0,0,.28)}
+.sheet.on{display:block}
+.sheet h2{margin-top:0}.sheet h3{margin:1.7em 0 .2em;color:var(--honey)}
+.sheet .sd{margin:.2em 0 .6em;color:var(--muted);font-size:.93rem}.sheet .sub{color:var(--muted);margin:.2em 0 1em}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.dt{width:100%;min-width:660px;border-collapse:collapse;font-size:.86rem;line-height:1.4}
+.dt th{text-align:left;font-size:.8rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding:6px 10px}
+.dt td{padding:9px 10px;border-top:1px solid var(--line);vertical-align:top}
+.dt td.n{width:2.4em;color:var(--muted)}.dt .why{color:var(--muted);font-size:.82rem}
+.ans{display:inline-block;padding:2px 10px;border-radius:999px;font-weight:700;font-size:.78rem;color:var(--ink);white-space:nowrap}
+.a0{background:#6DA37F}.a1{background:#90BBB3}.a2{background:#CDB9A7}.a3{background:#D97352}.a4{background:#BF6475}
+.t0{background:#A593E6}.t1{background:#C9BEF0}.t2{background:#CDB9A7}.t3{background:#F5BCA4}.t4{background:#DD9B51}
+.a-sk{background:rgba(205,185,167,.35);color:var(--cream)}
+.snap{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));margin:12px 0}
+.snap div{padding:10px 12px;border-radius:14px;background:rgba(27,18,32,.5);font-size:.85rem}.snap b{display:block;font-size:1.5rem;font-family:var(--sub)}
+.sheet code.big{display:block;word-break:break-all;padding:10px;border-radius:10px;font-size:.8rem;line-height:1.35}
+.sheet ul.lst{margin:.3em 0 0;padding-left:1.2em;font-size:.9rem}.sheet ul.lst li{margin:.25em 0}
+.legend td:first-child{white-space:nowrap}
+@media print{
+@page{size:landscape;margin:10mm}
+body{font-size:10pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#app>*:not(.sheet){display:none!important}
+.hero,.site-header,.report-tab,footer,.crumbs{display:none!important}
+.sheet{display:block!important;background:#fff!important;box-shadow:none!important;padding:0!important;color:#000!important;margin:0}
+.sheet h2,.sheet h3{color:#000!important}.sheet h3{page-break-after:avoid}
+.sheet .sd,.sheet .sub,.dt th,.dt .why,.dt td.n{color:#333!important}
+.dt{min-width:0;font-size:8.5pt}.dt tr{page-break-inside:avoid}.dt thead{display:table-header-group}.dt td{border-top:1px solid #bbb}
+.tw{overflow:visible}.snap div{background:#f0f0f0!important}.sheet code.big{background:#f0f0f0!important;color:#000!important}
+.a-sk{color:#000!important}
+}
+
+/* Soul Animal Quiz: spectrum bars */
+:root{--m0:var(--honey);--m1:var(--turq);--m2:var(--lotus);--m3:var(--sage)}
+.spl{display:flex;justify-content:space-between;gap:10px;font-size:.8rem;color:var(--muted);margin-top:8px}
+.spec{position:relative;height:30px;margin:4px 14px 6px;border-radius:99px;background:rgba(0,0,0,.3)}
+.spec .mid{position:absolute;left:50%;top:5px;bottom:5px;width:2px;margin-left:-1px;background:var(--line)}
+.spec .rg{position:absolute;top:9px;height:12px;border-radius:99px;opacity:.4}
+.spec .mk{position:absolute;top:3px;margin-left:-12px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:700 .7rem var(--sub);font-style:normal;color:var(--ink);box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.m0,.g0{background:var(--m0)}.m1,.g1{background:var(--m1)}.m2,.g2{background:var(--m2)}.m3,.g3{background:var(--m3)}
+.panel select{padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--deep);color:var(--cream);font:inherit}
+.panel label>input[type=text]{margin-top:4px}
+.lead{font-size:1.05rem}.sd{color:var(--muted);font-size:.93rem}
+
+/* tracker */
+.stats{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:8px 0 4px}
+.stat{background:rgba(0,0,0,.22);border-radius:18px;padding:14px 16px}
+.stat b{display:block;font-family:var(--display);font-size:1.9rem;font-weight:400;color:var(--honey);line-height:1.1;overflow-wrap:anywhere}
+.stat span{font-size:.85rem;color:var(--muted)}
+.ctl{display:grid;gap:10px 14px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin:10px 0 6px}
+.ctl label{display:block;font-size:.85rem;color:var(--muted)}
+.ctl select,.ctl input{width:100%;margin-top:4px}
+.panel .ctl input[type=text]{font-family:inherit;font-size:1rem}
+.arow{display:grid;grid-template-columns:1fr auto;gap:2px 14px;align-items:baseline;padding:12px 0;border-top:1px dashed var(--line)}
+.arow .nm{font-weight:700;overflow-wrap:anywhere}
+.arow .ct{text-align:right;font-weight:700;white-space:nowrap}
+.arow .bar,.arow small{grid-column:1/-1}
+.arow small{color:var(--muted);font-size:.85rem}
+.arow.me{background:rgba(221,155,81,.12);border-radius:14px;padding-left:10px;padding-right:10px}
+.tt{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.74rem;font-weight:700;color:var(--ink);background:var(--muted);vertical-align:middle}
+.tier{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.74rem;font-weight:700;color:var(--ink);vertical-align:middle}
+.t0{background:var(--turq)}.t1{background:var(--honey)}.t2{background:var(--peach)}.t3{background:var(--sage)}
+.bar.thin{height:8px;margin:4px 0 2px}
+.bar.thin i.z{background:transparent}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.85rem;color:var(--muted);margin:6px 0 0}
+.mine{border:2px solid var(--honey)}
+.ghost{color:var(--muted)}
+.rfr{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:10px}
+.rfr small{color:var(--muted)}
+details.how summary{cursor:pointer;font-weight:700}
+details.how p,details.how li{font-size:.93rem}
+@media print{.ctl,.rfr{display:none!important}}
+</style>
+<link rel="stylesheet" href="report-tab.css">
+</head>
+<body style="background-color:#2A1E30;color:#F1E2C6"><a class="skip-link" href="#app">Skip to the tracker</a>
+<header class="site-header"><div class="wrap">
+<a class="brand" href="index.html">Internal Ink Softworks</a>
+<nav aria-label="Main"><ul class="site-nav"><li><a href="index.html">Home</a></li><li><a href="index.html#about">About</a></li><li><a href="index.html#work">Our work</a></li><li><a href="minecraft.html">Minecraft mods</a></li><li><a href="questionnaires.html" aria-current="page">Questionnaires</a></li></ul></nav>
+</div></header>
+<main>
+<section class="hero"><div class="wrap"><div>
+<p class="crumbs" style="padding:0"><a href="Soul_Animal_Quiz.html">&larr; Soul Animal Quiz</a></p>
+<h1>Soul Animal Rarity Tracker</h1>
+<p class="lead">Every time someone finishes the Soul Animal Quiz, the animal they got is counted. Here is which of the 480 animals turn up least, and which nobody has been given yet.</p>
+<p>Only the animal and its personality type are counted, anonymously. No answers, no names, no emails and no result codes leave anyone's device. People can leave themselves out with the tick box on the quiz's first screen.</p>
+<p class="btns" style="margin-top:1rem"><a class="btn" href="Soul_Animal_Quiz.html">Find my soul animal</a></p>
+</div></div></section>
+<section><div class="wrap"><div id="app" aria-live="polite"></div></div></section>
+</main>
+<footer class="site-footer"><div class="wrap">&copy; Internal Ink Softworks</div></footer>
+<a class="report-tab" href="feedback.html?f=Soul_Animal_Tracker.html"><span class="long">Report an issue / Request a change</span><span class="short">Report / Request</span></a>
+<script>window.addEventListener("error",function(e){var a=document.getElementById("app");if(a&&!a.innerHTML)a.innerHTML='<div class="panel"><h2 style="margin-top:0">The tracker could not load</h2><p>Part of this page is out of date or cached. Refresh the page. If it still shows this, upload iis-save.js, iis-tally.js, soul-core.js and this page together.</p></div>'});</script>
+<script src="iis-save.js?v=4"></script>
+<script src="soul-core.js?v=3"></script>
+<script src="iis-tally.js?v=1"></script>
+<script>
+(function(){
+var SO=window.IISSOUL,TL=window.IISTALLY,AN=SO.ANIMALS,TYPES=SO.TYPE_LIST,CODEK="iis-soul-code",
+app=document.getElementById("app"),TN=["Not found yet","Rare","Uncommon","Common"],
+st={state:"load",list:[],byName:{},total:0,other:0,found:0,max:0,q1:0,q2:0,tc:{},sort:"rare",type:"all",tier:"all",q:"",lim:40,at:null,busy:false};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function plural(n,w){return n+" "+w+(n===1?"":"s")}
+function pct(n,t){if(!t)return"0%";var p=n/t*100;return p>0&&p<0.1?"under 0.1%":(p<10?p.toFixed(1):String(Math.round(p)))+"%"}
+function clock(d){var h=d.getHours(),m=d.getMinutes();return(h%12||12)+":"+(m<10?"0":"")+m+(h<12?" am":" pm")}
+function tier(n){return n<=0?0:n<=st.q1?1:n<=st.q2?2:3}
+
+/* turn the totals from Supabase into one record per animal in the roster */
+function build(rows){
+ var by={},other=0,total=0,i,f=[];
+ AN.forEach(function(a){by[a.name]={name:a.name,type:a.type,desc:a.desc,n:0}});
+ rows.forEach(function(r){
+  if(!r||r.stage!=="animal"||!r.animal)return;
+  var n=Number(r.n)||0;total+=n;
+  if(by[r.animal])by[r.animal].n+=n;else other+=n});
+ st.list=AN.map(function(a){return by[a.name]});st.byName=by;st.total=total;st.other=other;
+ st.list.forEach(function(x){if(x.n>0)f.push(x.n)});
+ f.sort(function(a,b){return a-b});
+ st.found=f.length;st.max=f.length?f[f.length-1]:0;
+ st.q1=f.length?f[Math.floor((f.length-1)*0.33)]:0;st.q2=f.length?f[Math.floor((f.length-1)*0.66)]:0;
+ st.tc={};TYPES.forEach(function(t){st.tc[t]={n:0,found:0,of:0}});
+ st.list.forEach(function(x){var c=st.tc[x.type];if(!c)return;c.of++;c.n+=x.n;if(x.n>0)c.found++});
+ st.at=new Date()}
+
+function mine(){var c=window.IISSave&&IISSave.get(CODEK),p=c&&SO.parse(c);return p&&p.animal?p.animal:null}
+
+/* ----- pieces ----- */
+function row(x,isMe){var t=tier(x.n),share=x.n?"about 1 in "+Math.max(1,Math.round(st.total/x.n))+" results":"nobody has been given this one yet";
+ return'<div class="arow'+(isMe?" me":"")+'"><div><span class="nm">'+esc(x.name)+'</span> <span class="tt">'+esc(x.type)+'</span> <span class="tier t'+t+'">'+TN[t]+'</span>'+(isMe?' <span class="tt" style="background:var(--honey)">You</span>':"")+'</div>'+
+  '<div class="ct">'+x.n+'<span class="ghost" style="font-weight:400"> '+(x.n===1?"result":"results")+'</span></div>'+
+  '<div class="bar thin" aria-hidden="true"><i class="'+(x.n?"":"z")+'" style="width:'+(st.max?Math.max(x.n?2:0,Math.round(x.n/st.max*100)):0)+'%"></i></div>'+
+  '<small>'+esc(x.desc)+' · '+share+(x.n?" ("+pct(x.n,st.total)+")":"")+'</small></div>'}
+
+function filtered(){var q=st.q.trim().toLowerCase(),r=st.list.filter(function(x){
+  return(st.type==="all"||x.type===st.type)&&(st.tier==="all"||tier(x.n)===+st.tier)&&(!q||x.name.toLowerCase().indexOf(q)>=0)});
+ r.sort(function(a,b){var d=st.sort==="common"?b.n-a.n:st.sort==="rare"?a.n-b.n:0;return d||(a.name<b.name?-1:a.name>b.name?1:0)});
+ return r}
+
+function renderList(){var el=document.getElementById("alist");if(!el)return;
+ var all=filtered(),show=all.slice(0,st.lim),my=mine(),h="";
+ h+='<p class="stepl" role="status">Showing '+show.length+' of '+all.length+' animals</p>';
+ h+=show.map(function(x){return row(x,!!my&&my.name===x.name)}).join("");
+ if(!all.length)h+='<p class="sd">No animals match. Clear the search or the filters.</p>';
+ if(all.length>show.length)h+='<button class="btn alt wide" data-more="1">Show '+Math.min(40,all.length-show.length)+' more</button>';
+ el.innerHTML=h}
+
+function sel(id,label,opts,val){return'<label for="'+id+'">'+label+'<select id="'+id+'">'+opts.map(function(o){return'<option value="'+o[0]+'"'+(String(o[0])===String(val)?" selected":"")+'>'+esc(o[1])+'</option>'}).join("")+'</select></label>'}
+
+function minePanel(){var a=mine(),x=a&&st.byName[a.name];if(!x)return"";
+ var t=tier(x.n);
+ return'<div class="panel mine"><p class="stepl">Where your animal sits</p><h2 style="margin-top:0">'+esc(x.name)+'</h2>'+
+  '<p><span class="tt">'+esc(x.type)+'</span> <span class="tier t'+t+'">'+TN[t]+'</span></p>'+
+  '<p>'+(x.n?plural(x.n,"person")+" so far "+(x.n===1?"has":"have")+" been given this animal, about 1 in "+Math.max(1,Math.round(st.total/x.n))+" results ("+pct(x.n,st.total)+").":"The tracker has no results for this animal yet.")+'</p>'+
+  '<p class="sd">This is the animal saved on this device. If you finished the quiz before the tracker started, or chose not to be counted, yours is not in the totals.</p></div>'}
+
+function typePanel(){var mx=0;TYPES.forEach(function(t){if(st.tc[t].n>mx)mx=st.tc[t].n});
+ return'<div class="panel"><h2 style="margin-top:0">By personality type</h2><p class="sd">How many results landed on an animal of each type. Each type has 30 animals, so the totals show where people land, and the "animals found" line shows how much of each type has been discovered.</p>'+
+  TYPES.map(function(t){var c=st.tc[t];return'<div class="row"><b>'+esc(t)+'</b> <span class="ghost">'+plural(c.n,"result")+(st.total?" ("+pct(c.n,st.total)+")":"")+'</span>'+
+   '<div class="bar thin" aria-hidden="true"><i style="width:'+(mx?Math.round(c.n/mx*100):0)+'%"></i></div><small>'+c.found+' of '+c.of+' animals found</small></div>'}).join("")+'</div>'}
+
+function howPanel(){return'<div class="panel"><details class="how"><summary>How rarity is worked out</summary>'+
+ '<ul class="lst"><li>One result is counted each time someone finishes the quiz and sees their animal. Retaking the quiz counts again.</li>'+
+ '<li><b>Not found yet</b> means nobody has been given that animal. Those are the rarest of all.</li>'+
+ '<li>The animals that have turned up are ranked against each other: the lowest third of counts is <b>Rare</b>, the middle third is <b>Uncommon</b> and the top third is <b>Common</b>. Animals with the same count share a tier.</li>'+
+ '<li>If an animal is narrowed by the extra credit modules after the first result, it is not counted a second time. The count is for the animal the person was first shown.</li>'+
+ '<li>The counts are open to anyone who knows how to send one, so treat small differences as luck, not as a finding.</li></ul></details></div>'}
+
+function ownerHelp(){return'<details class="how"><summary>Site owner: how to switch it on</summary><ol class="steps"><li>In Supabase, open SQL Editor, paste <b>supabase-setup.sql</b> and press Run.</li><li>Open <b>iis-tally.js</b> and paste your Project URL and public anon key between the quotes at the top.</li><li>Upload <b>iis-tally.js</b> again. The quiz starts counting and this page fills in.</li></ol></details>'}
+
+function head(){var s=st.state;
+ if(s==="off")return'<div class="panel"><h2 style="margin-top:0">The tracker is not switched on yet</h2><p>Counting has not started, so there is nothing to show. Check back soon.</p>'+ownerHelp()+'</div>';
+ if(s==="load")return'<div class="panel"><p class="stepl" role="status">Loading the counts…</p></div>';
+ if(s==="err")return'<div class="panel"><h2 style="margin-top:0">The counts could not be loaded</h2><p>Check your connection and try again.</p><button class="btn" data-refresh="1">Try again</button>'+ownerHelp()+'</div>';
+ if(s==="empty")return'<div class="panel"><h2 style="margin-top:0">Nothing counted yet</h2><p>The first animal will appear here as soon as someone finishes the quiz. It could be yours.</p><p class="btns"><a class="btn" href="Soul_Animal_Quiz.html">Find my soul animal</a></p></div>';
+ var mt=st.list.reduce(function(m,x){return x.n>m.n?x:m},{n:-1}),ties=st.list.filter(function(x){return x.n===mt.n}).length;
+ return'<div class="panel"><div class="stats"><div class="stat"><b>'+st.total+'</b><span>'+(st.total===1?"result":"results")+' counted</span></div>'+
+  '<div class="stat"><b>'+st.found+' <small style="font-size:.9rem;color:var(--muted)">of '+AN.length+'</small></b><span>animals found so far</span></div>'+
+  '<div class="stat"><b>'+(AN.length-st.found)+'</b><span>not found yet</span></div>'+
+  '<div class="stat"><b style="font-size:1.25rem;padding-top:.3rem">'+(ties>1?ties+" tied":esc(mt.name))+'</b><span>most common, '+mt.n+(ties>1?" results each":mt.n===1?" result":" results")+'</span></div></div>'+
+  (st.total<AN.length?'<p class="note" style="margin:12px 0 0">Only '+st.total+' '+(st.total===1?"result is":"results are")+' counted, fewer than the '+AN.length+' animals, so most animals have not had a chance to show up yet. Rankings firm up as more people finish the quiz.</p>':"")+
+  (st.other?'<p class="sd" style="margin:10px 0 0">'+plural(st.other,"result")+(st.other===1?" belongs to an animal that has":" belong to animals that have")+' since been renamed or removed. '+(st.other===1?"It is":"They are")+' in the total but not in the list.</p>':"")+
+  '<div class="rfr"><button class="btn alt" data-refresh="1"'+(st.busy?" disabled":"")+'>'+(st.busy?"Refreshing…":"Refresh the counts")+'</button><small>Updated '+clock(st.at)+'</small></div></div>'}
+
+function draw(){var s=st.state,h=head();
+ if(s==="ok"){
+  h+=minePanel();
+  h+='<div class="panel"><h2 style="margin-top:0">All '+AN.length+' animals</h2><p class="sd">Rarest first by default. Animals nobody has been given sit at the top.</p><div class="ctl">'+
+   sel("sort","Order",[["rare","Rarest first"],["common","Most common first"],["az","A to Z"]],st.sort)+
+   sel("type","Personality type",[["all","All types"]].concat(TYPES.map(function(t){return[t,t]})),st.type)+
+   sel("tier","Rarity",[["all","All"],["0","Not found yet"],["1","Rare"],["2","Uncommon"],["3","Common"]],st.tier)+
+   '<label for="q">Search by name<input type="text" id="q" value="'+esc(st.q)+'" autocomplete="off" spellcheck="false" placeholder="for example, otter"></label></div>'+
+   '<div id="alist"></div></div>'+typePanel()+howPanel()}
+ app.innerHTML=h;if(s==="ok")renderList()}
+
+function load(){
+ if(!TL||!TL.on()){st.state="off";draw();return}
+ st.busy=true;if(st.state!=="ok")st.state="load";draw();
+ TL.counts().then(function(rows){st.busy=false;
+  if(!rows){if(st.state!=="ok"||!st.list.length)st.state="err";draw();return}
+  build(rows);st.state=st.total?"ok":"empty";draw()})}
+
+app.addEventListener("change",function(e){var t=e.target;
+ if(t.id==="sort"||t.id==="type"||t.id==="tier"){st[t.id]=t.value;st.lim=40;renderList()}});
+app.addEventListener("input",function(e){if(e.target.id==="q"){st.q=e.target.value;st.lim=40;renderList()}});
+app.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
+ if(b.dataset.more){st.lim+=40;renderList()}
+ else if(b.dataset.refresh&&!st.busy)load()});
+window.IISTRACK={st:st,build:build,tier:tier,draw:draw,load:load};
+load();
+})();
+</script>
+</body>
+</html>

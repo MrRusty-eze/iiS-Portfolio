@@ -222,6 +222,7 @@ body{font-size:10pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .panel select{padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--deep);color:var(--cream);font:inherit}
 .panel label>input[type=text]{margin-top:4px}
 .lead{font-size:1.05rem}.sd{color:var(--muted);font-size:.93rem}
+.tk{display:flex;gap:10px;align-items:flex-start;margin:6px 0 12px;font-weight:600;cursor:pointer}.tk input{width:20px;height:20px;margin-top:3px;flex:none;accent-color:var(--honey)}
 
 </style>
 <link rel="stylesheet" href="report-tab.css">
@@ -250,6 +251,7 @@ body{font-size:10pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 <script src="iis-save.js?v=4"></script>
 <script src="soul-core.js?v=3"></script>
 <script src="iis-pdf.js?v=1"></script>
+<script src="iis-tally.js?v=1"></script>
 <script>
 var LQ=[
 [["After a long week, you'd rather...","Make plans with people","Have a quiet evening to yourself"],["At a gathering where you know few people, you...","Start conversations with new people","Stick with who you know, or wait to be approached"],["When you get a new idea, you first...","Talk it out with someone","Think it through on your own"],["You do your best work...","With people around to bounce off","Alone, without interruptions"],["After a few hours in a group, you usually feel...","Energized","Ready to be alone, even if you had fun"],["Waiting next to a friendly stranger, you...","Strike up a chat","Keep to yourself"],["When something good happens, you first...","Want to tell people","Enjoy it privately for a bit"],["In a group discussion, you usually...","Think out loud as you go","Speak once you've worked it out"],["Your ideal celebration is...","A lively party","A few close people, or just you"],["Which wears on you faster?","Too much time alone","Too much time with people"],
@@ -269,10 +271,10 @@ var SQ=[
 ];
 var LDESC=["Where your energy comes from: people, or time to yourself.","How you take in information: facts as they are, or ideas and patterns.","How you decide: logic first, or people and feelings first.","How you run your days: with a plan, or with the door open."];
 var SO=window.IISSOUL,LET=SO.LETTERS,CTX=SO.CONTEXTS,STY=SO.STYLE,AX=SO.AXES,
-KEY="iis-soul-v3",PREV="iis-soul-prev",CODEK="iis-soul-code",
+KEY="iis-soul-v3",PREV="iis-soul-prev",CODEK="iis-soul-code",TLK="iis-soul-tally",
 CH=["A, strongly","A, leaning","Depends","B, leaning","B, strongly"],
 app=document.getElementById("app"),
-st={view:"intro",cur:0,ans:{},ext:{},ctx:{p:1,f:1,r:1,s:1},rs:"home",msg:"",note:"",prev:"",bt:"all",bq:"",lim:40,copied:""};
+st={view:"intro",cur:0,ans:{},ext:{},ctx:{p:1,f:1,r:1,s:1},rs:"home",msg:"",note:"",prev:"",bt:"all",bq:"",lim:40,copied:"",tally:1,tallied:0};
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function secName(si){return si<4?AX[si].name:"Extra credit: "+CTX[si-4].name}
 function core(){return[0,1,2,3]}
@@ -310,9 +312,10 @@ function compute(){var scores=[],flags=[],style=[],l,a,c,x;
  var seed=scores.map(function(r){return r?r.s:"x"}).join(","),rk=SO.rank(scores,style,seed);
  return{scores:scores,flags:flags,style:style,rk:rk,top:rk.list[0],letters:rk.letters}}
 function code(){if(!ready())return"";var R=compute();return SO.encode2(R.scores,R.style,R.top.a.name)}
-function save(){IISSave.set(KEY,JSON.stringify({v:3,saved:Date.now(),ans:st.ans,ext:st.ext}));var c=code();if(c)IISSave.set(CODEK,c)}
+function save(){IISSave.set(KEY,JSON.stringify({v:3,saved:Date.now(),ans:st.ans,ext:st.ext,tallied:st.tallied?1:0}));var c=code();if(c)IISSave.set(CODEK,c)}
 function load(){var d=null;try{d=JSON.parse(IISSave.get(KEY)||"null")}catch(e){}
- if(d&&d.v===3){st.ans=d.ans||{};st.ext=d.ext||{}}
+ if(d&&d.v===3){st.ans=d.ans||{};st.ext=d.ext||{};st.tallied=d.tallied?1:0}
+ if(IISSave.get(TLK)==="0")st.tally=0;
  var p=IISSave.get(PREV);if(p&&SO.parse(p))st.prev=p;
  else if(!d){var old=IISSave.get(CODEK);if(old&&SO.parse(old))st.prev=old}}
 if(IISSave.onCode)IISSave.onCode(function(text){var p=SO.parse(text);if(!p)return 0;IISSave.set(PREV,p.code);return 1});
@@ -343,7 +346,7 @@ function intro(){
  '<p>Instead of putting you in one box, this quiz places you on <b>spectrums</b>. Each question has two statements, <b>A</b> and <b>B</b>, and five answers: <b>A, strongly</b>, <b>A, leaning</b>, <b>Depends</b>, <b>B, leaning</b>, <b>B, strongly</b>. The sides swap around on purpose, so read each one.</p>'+
  '<ol class="steps"><li><b>The main quiz</b> is 40 questions about you in general, on four spectrums: social energy, facts or ideas, head or heart, plan or open door. It gives your type and a pool of 30 animals, with one best guess.</li><li><b>Extra credit modules</b> come after your results, one each for your partner, family, friends and strangers. They are optional. Each one adds how you act in that kind of relationship, and narrows your animal and your results. Do as many as you like.</li></ol>'+
  '<p>If your answers on a spectrum are too mixed to read, the quiz asks 10 more on that one. Clear ones stay short.</p>'+pv+
- '<p>About 8 to 12 minutes for the main quiz, and about 5 minutes for each module. Nothing leaves your device unless you share your code. You see your results as soon as you finish, with no name or email needed.</p>'+
+ '<p>About 8 to 12 minutes for the main quiz, and about 5 minutes for each module. You see your results as soon as you finish, with no name or email needed.</p>'+privLine()+
  '<p class="note">This is a tool for reflection and conversation. It describes how you tend to act, not who you are, and it is not a scientifically validated assessment. A difference is not a verdict, and a match is not a promise.</p><div class="btns">'+introBtns(started)+'</div>'+rows+IISSave.panelHtml({btn:"btn alt"})+'</div>'}
 function section(si){
  var isMod=si>3,c=core(),k=c.indexOf(si),qs=qsFor(si),h="",pct=isMod?0:Math.round(k/c.length*100),curA=-1;
@@ -366,11 +369,26 @@ function conf(R){var t=R.rk.list,n=t.length;
  return'<p class="note"><b>'+(close>1?"Close call.":"Fairly clear.")+'</b> Based on your personality and '+cd+' of 4 modules. '+(close>1?close+" animals are about equally close to you. ":"The next closest animal is clearly further away. ")+(cd<4?"More modules narrow this further.":"All four modules are included.")+'</p>'}
 function modPanel(){return'<div class="panel"><h2 style="margin-top:0">Extra credit modules</h2><p>Optional. Each one is about how you act with one kind of person. They narrow your animal and add relationship style detail to your results and your code.</p><div class="hub">'+mods().map(function(si){var n=secCount(si),sk=skipBtn([si],"alt","Go to first skipped");
   return'<div class="hubrow"><div><b>'+esc(CTX[si-4].name)+'</b><small>'+modStatus(si)+(st.ext["S0"+(si-4)]||st.ext["S1"+(si-4)]||st.ext["S2"+(si-4)]||st.ext["S3"+(si-4)]?" · extra questions added":"")+'</small></div><div class="btns" style="margin:0"><button class="btn" data-go="sec" data-cur="'+si+'">'+(n[0]===0?"Start":n[0]>=n[1]?"Review":"Continue")+'</button>'+sk+'</div></div>'}).join("")+'</div></div>'}
+/* ----- anonymous animal count (see iis-tally.js). Only the animal's name and type are sent, once per finished quiz, and only if the box on the first screen is ticked. ----- */
+function tallyOn(){return!!(window.IISTALLY&&IISTALLY.on())}
+function privLine(){
+ if(!tallyOn())return'<p>Nothing leaves your device unless you share your code.</p>';
+ return'<p>Your answers and your code stay on your device unless you share them. The one thing counted is which animal you get, anonymously, so the <a href="Soul_Animal_Tracker.html">rarity tracker</a> can show which animals are rare. No name, email or answers are sent.</p>'+
+  '<label class="tk"><input type="checkbox" data-tally="1"'+(st.tally?" checked":"")+'><span>Count my animal in the rarity tracker</span></label>'}
+function tallyLine(){
+ if(!tallyOn())return"";
+ var t=!st.tally?"You chose not to be counted in the rarity tracker.":st.tallied?"Your animal is in the anonymous rarity count.":"Adding your animal to the anonymous rarity count…";
+ return'<p class="sd"><span id="tl" role="status">'+t+'</span> <a href="Soul_Animal_Tracker.html">See which animals are rarest</a></p>'}
+function tally(){
+ if(st.tallied||st.tallying||!st.tally||!tallyOn()||!ready())return;
+ var a=compute().top.a;st.tallying=1;
+ IISTALLY.send(a.type,a.name).then(function(ok){st.tallying=0;if(ok){st.tallied=1;save()}
+  var e=document.getElementById("tl");if(e)e.textContent=ok?"Your animal is in the anonymous rarity count.":"Your animal could not be counted just now."})}
 function results(){
  var rs=st.rs||"home",R=compute(),a=R.top.a,cd=code(),h="",back='<button class="btn alt" data-rs="home">Back</button>';
  function bb(x){return'<div class="rbar noprint">'+x+'</div>'}
  if(rs==="send"){
-  h='<div class="panel"><h2 style="margin-top:0">Send my results</h2><p>Your code holds your four personality readings, your sixteen style readings and your animal. It holds no name, email or age. Nothing is stored on a server.</p><button class="btn wide" data-share="1">Send my link</button><button class="btn alt wide" data-copy="link">Copy link</button><button class="btn alt wide" data-copy="code">Copy code</button><details><summary>Show my code</summary><input type="text" id="code" readonly value="'+esc(cd)+'"></details><p class="stepl" id="cm" role="status">'+esc(st.copied)+'</p></div>'+bb(back)}
+  h='<div class="panel"><h2 style="margin-top:0">Send my results</h2><p>Your code holds your four personality readings, your sixteen style readings and your animal. It holds no name, email or age. Your code itself is not stored on a server.</p><button class="btn wide" data-share="1">Send my link</button><button class="btn alt wide" data-copy="link">Copy link</button><button class="btn alt wide" data-copy="code">Copy code</button><details><summary>Show my code</summary><input type="text" id="code" readonly value="'+esc(cd)+'"></details><p class="stepl" id="cm" role="status">'+esc(st.copied)+'</p></div>'+bb(back)}
  else if(rs==="compare"){
   h='<div class="panel"><h2 style="margin-top:0">Compare with theirs</h2><p>Paste the Soul Animal code or link they sent you. The compare page opens with both filled in, and your Compatibility Quiz result comes along if it is saved on this device.</p><label for="fc"><b>Their code or link</b></label><input type="text" id="fc" placeholder="IISA2-…" autocomplete="off" spellcheck="false"><p class="err" role="alert">'+esc(st.msg)+'</p><button class="btn wide" data-compare="1">Open the comparison</button></div>'+bb(back)}
  else if(rs==="mail"){h=IISPDF.panel()+bb(back)}
@@ -380,7 +398,7 @@ function results(){
   var ex=R.letters.indexOf("x")<0;
   h='<div class="panel"><p class="stepl">'+(R.rk.used?"Your soul animal":"Your best-guess soul animal")+'</p><h2 style="margin-top:0">'+esc(a.name)+'</h2><p class="lead">'+esc(a.desc)+'</p><p><span class="chip ne">'+esc(R.letters.join(""))+'</span> <span class="chip co">'+esc(a.type)+' type</span></p>'+conf(R)+
   '<p>'+(ex?esc(SO.TYPES[a.type]):R.letters.map(function(l,i){return l==="x"?esc(SO.BLURBS[i]):""}).join(" ")+" Your animal comes from the "+R.rk.list.map(function(x){return x.a.type}).filter(function(v,i,s){return s.indexOf(v)===i}).join(", ")+" types.")+'</p>'+
-  '<p class="note"><b>How to read this.</b> These are tendencies from your own answers. They describe how you act in a setting, not who you are, and they change over time. A bar with a wide band means your answers pointed in more than one direction, and that is information, not a failure. Nothing here ranks people or predicts a match.</p></div>'+
+  tallyLine()+'<p class="note"><b>How to read this.</b> These are tendencies from your own answers. They describe how you act in a setting, not who you are, and they change over time. A bar with a wide band means your answers pointed in more than one direction, and that is information, not a failure. Nothing here ranks people or predicts a match.</p></div>'+
   '<div class="panel"><h2 style="margin-top:0">Your four spectrums</h2><p class="sd">Left side is the first letter. The band is the likely range of your answers.</p>'+R.scores.map(function(r,i){return'<div class="row"><b>'+esc(AX[i].name)+'</b>'+bar([{r:r,c:0,l:"●",t:wordsL(i,r)}],AX[i].sides[LET[i][0]]+" ("+LET[i][0]+")",AX[i].sides[LET[i][1]]+" ("+LET[i][1]+")")+'<small>'+esc(wordsL(i,r))+(r?" ("+r.s+", range "+esc(SO.rangeText(r))+")"+(R.flags[i]?" · the same button was chosen every time, so this one is shown with a full range":""):"")+'</small></div>'}).join("")+'</div>'+
   (R.rk.used?'<div class="panel"><h2 style="margin-top:0">Your relationship style</h2><p class="sd">Markers: '+CTX.map(function(x,c){return'<span class="chip" style="background:var(--m'+c+')">'+x.short+'</span> '+x.name}).join(" ")+'</p>'+
   STY.map(function(ax,k){var ms=[],tx=[];CTX.forEach(function(x,c){var r=R.style[k][c];if(r){ms.push({r:r,c:c,l:x.short,t:x.name+": "+wordsS(k,r)});tx.push(x.name+": "+wordsS(k,r))}});
@@ -430,9 +448,10 @@ function browse(){var all=SO.ANIMALS,q=st.bq.trim().toLowerCase(),t=st.bt,
 function draw(){app.innerHTML=view();
  if(st.jump){var jq=st.jump;st.jump=null;var jr=app.querySelector('input[name="'+jq+'"]:checked')||app.querySelector('input[name="'+jq+'"]');if(jr){var jf=jr.closest("fieldset");if(jf)try{jf.scrollIntoView({block:"center"})}catch(e){}try{jr.focus({preventScroll:true})}catch(e){}}return}
  if(st.scroll){st.scroll=0;var h=app.querySelector("h2");if(h){h.setAttribute("tabindex","-1");try{h.focus({preventScroll:true})}catch(e){}}try{app.scrollIntoView()}catch(e){}}}
-function go(v,cur){if(v==="res"){st.rs="home"}st.view=v;if(cur!==undefined)st.cur=cur;st.msg="";st.note="";st.scroll=1;draw()}
+function go(v,cur){if(v==="res"){st.rs="home"}st.view=v;if(cur!==undefined)st.cur=cur;st.msg="";st.note="";st.scroll=1;draw();if(v==="res")tally()}
 function cpy(v){var cm=document.getElementById("cm");function ok(){st.copied="Copied.";if(cm)cm.textContent="Copied."}function bad(){if(cm)cm.textContent="Select the code above and copy it."}try{navigator.clipboard.writeText(v).then(ok,bad)}catch(x){bad()}}
 app.addEventListener("change",function(e){var t=e.target;
+ if(t.dataset&&t.dataset.tally){st.tally=t.checked?1:0;IISSave.set(TLK,st.tally?"1":"0");return}
  if(t.dataset&&t.dataset.bt){st.bt=t.value;st.lim=40;draw();return}
  if(t.type==="radio"&&t.name){st.ans[t.name]=t.value==="x"?"x":+t.value;st.msg="";save()}});
 app.addEventListener("input",function(e){if(e.target.id==="bq"){st.bq=e.target.value;st.lim=40;var p=e.target.selectionStart;draw();var b=document.getElementById("bq");if(b){b.focus();try{b.setSelectionRange(p,p)}catch(x){}}}});
@@ -448,7 +467,7 @@ app.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)
   var add=newExt(st.cur);save();
   if(add.length){st.note=st.cur<4?"Your answers pointed in more than one direction, so here are 10 more on this one.":"A few more on: "+add.join(", ")+". Your answers there were too mixed to place yet.";st.msg="";st.scroll=0;draw();window.scrollTo(0,0);return}
   var c2=core(),k2=c2.indexOf(st.cur);st.note="";if(st.cur>3){st.rs="home";go("res");st.note="Module saved. Your results below now include it.";draw();save();return}if(k2<c2.length-1)go("sec",c2[k2+1]);else go("res");save()}
- else if(b.dataset.reset){if(window.confirm("Start over? Your saved answers will be cleared. Your last result is kept so you can compare.")){var cc=code();if(cc){IISSave.set(PREV,cc);st.prev=cc}st.ans={};st.ext={};save();go("intro")}}
+ else if(b.dataset.reset){if(window.confirm("Start over? Your saved answers will be cleared. Your last result is kept so you can compare.")){var cc=code();if(cc){IISSave.set(PREV,cc);st.prev=cc}st.ans={};st.ext={};st.tallied=0;save();go("intro")}}
  else if(b.dataset.copy){cpy(b.dataset.copy==="code"?code():link())}
  else if(b.dataset.compare){var raw=document.getElementById("fc").value.trim(),p=SO.parse(raw);
   if(p){var cc=IISSave.get("iis-compat-code");location.href="Compatibility_Compare.html#sa="+encodeURIComponent(code())+"&sb="+encodeURIComponent(p.code)+(cc&&/IIS[12]-/.test(cc)?"&a="+encodeURIComponent(cc):"")}
