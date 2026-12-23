@@ -149,6 +149,7 @@ textarea{min-height:70px}button.btn{border:0;cursor:pointer;font-family:var(--ac
 .risk{display:inline-block;font-size:.72rem;font-weight:700;color:var(--peach);border:1px solid var(--lotus);border-radius:99px;padding:1px 9px;margin-left:8px}
 @media(max-width:640px){.site-header{position:static}}
 @media print{body{background:#fff!important;color:#000!important}.noprint,.site-header,.report-tab,footer{display:none!important}.panel,details{background:#fff!important;box-shadow:none}h1,h2,h3,summary{color:#000!important;text-shadow:none}}
+.what{margin:0 0 8px;font-size:.92rem;color:var(--muted)}.side{margin:0 0 10px;font-size:.88rem}
 </style>
 <link rel="stylesheet" href="report-tab.css">
 </head>
@@ -167,7 +168,7 @@ textarea{min-height:70px}button.btn{border:0;cursor:pointer;font-family:var(--ac
 <footer class="site-footer"><div class="wrap">&copy; Internal Ink Softworks</div></footer>
 <a class="report-tab" href="feedback.html"><span class="long">Report an issue / Request a change</span><span class="short">Report / Request</span></a>
 <script src="iis-pdf.js?v=2"></script>
-<script src="iis-extra-core.js?v=2"></script>
+<script src="iis-extra-core.js?v=3"></script>
 <script>
 "use strict";
 var app=document.getElementById("app");
@@ -182,9 +183,9 @@ function blank(){return{adult:false,a:{},want:{},adapt:{},note:{},mine:""}}
 var st=load(KEY,blank());
 function count(items){return items.filter(function(i){return st.a[i[0]]}).length}
 function item(i,id){var k=i[0],v=st.a[k],show=v&&v!=="no";
- return'<div class="item" data-i="'+id+'"><b>'+esc(k)+(i[1]?'<span class="risk">Higher risk</span>':'')+'</b><div class="opts">'+A.concat([["","Skip"]]).map(function(a){return'<label class="opt"><input type="radio" name="'+id+'" value="'+a[0]+'"'+((v||"")===a[0]&&(v||a[0])?" checked":"")+'><span>'+a[1]+'</span></label>'}).join("")+'</div>'+
+ return'<div class="item" data-i="'+id+'"><b>'+esc(X.help(k).title)+(i[1]?'<span class="risk">Higher risk</span>':'')+'</b><p class="what">'+esc(X.help(k).text)+'</p>'+(X.help(k).side?'<p class="side">This answer is about: <b>'+esc(X.help(k).side)+'</b></p>':'')+'<div class="opts">'+A.concat([["","Skip"]]).map(function(a){return'<label class="opt"><input type="radio" name="'+id+'" value="'+a[0]+'"'+((v||"")===a[0]&&(v||a[0])?" checked":"")+'><span>'+a[1]+'</span></label>'}).join("")+'</div>'+
  '<div class="tog"'+(show?"":" hidden")+'><label><input type="checkbox" data-t="want"'+(st.want[k]?" checked":"")+'>Want to try</label><label><input type="checkbox" data-t="adapt"'+(st.adapt[k]?" checked":"")+'>Want to adapt</label></div>'+
- '<input type="text" data-t="note" maxlength="200" placeholder="How would you change it?" aria-label="How would you change '+esc(k)+'?" value="'+esc(st.note[k]||"")+'"'+(show&&st.adapt[k]?"":" hidden")+'></div>'}
+ '<input type="text" data-t="note" maxlength="200" placeholder="How would you change it?" aria-label="How would you change '+esc(X.nice(k))+'?" value="'+esc(st.note[k]||"")+'"'+(show&&st.adapt[k]?"":" hidden")+'></div>'}
 var IDX=[];DATA.forEach(function(s){s[1].forEach(function(i){IDX.push(i)})});
 function draw(){
  if(!st.adult){app.innerHTML='<div class="panel"><h2 style="margin-top:0">Adults only (18+)</h2><p>This quiz asks about sex, kinks and fetishes in direct language. Continue only if you are 18 or older.</p><div class="btns"><button class="btn" data-act="adult">I am 18 or older</button><a class="btn alt" href="questionnaires.html">Take me back</a></div></div>';return}
@@ -192,7 +193,7 @@ function draw(){
  DATA.map(function(s,si){return'<details data-s="'+si+'"><summary>'+s[0]+'<small>'+count(s[1])+' of '+s[1].length+'</small></summary>'+s[1].map(function(i){return item(i,"k"+(n++))}).join("")+'</details>'}).join("")+
  '<div class="panel"><h2 style="margin-top:0">Anything missing?</h2><textarea id="mine" aria-label="Your own additions" placeholder="Add your own interests or limits">'+esc(st.mine)+'</textarea></div>'+tools()+'<div id="res"></div>'+IISPDF.panel()}
 function groups(){var keys=IDX.map(function(i){return i[0]});function f(t){return keys.filter(t)}
- return[["Want to try",f(function(k){return st.want[k]})],["Want to adapt",f(function(k){return st.adapt[k]}).map(function(k){return k+(st.note[k]?": "+st.note[k]:"")})]].concat(A.slice().map(function(a){return[a[1],f(function(k){return st.a[k]===a[0]})]}))}
+ return[["Want to try",f(function(k){return st.want[k]}).map(X.nice)],["Want to adapt",f(function(k){return st.adapt[k]}).map(function(k){return X.nice(k)+(st.note[k]?": "+st.note[k]:"")})]].concat(A.slice().map(function(a){return[a[1],f(function(k){return st.a[k]===a[0]}).map(X.nice)]}))}
 /* Areas ordered by the share of answered items that were a yes. */
 function leaning(){return DATA.map(function(s){var n=count(s[1]),y=s[1].filter(function(i){var v=st.a[i[0]];return v==="tl"||v==="ly"}).length;return{n:s[0],y:y,t:n}}).filter(function(x){return x.y}).sort(function(a,b){return b.y/b.t-a.y/a.t||b.y-a.y}).slice(0,3).map(function(x){return x.n+" ("+x.y+" of "+x.t+" answered)"})}
 function results(){function ul(a){return a.length?"<ul>"+a.map(function(x){return"<li>"+esc(x)+"</li>"}).join("")+"</ul>":"<p>Nothing here yet.</p>"}
