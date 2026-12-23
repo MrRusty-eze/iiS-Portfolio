@@ -230,6 +230,7 @@ body{font-size:10pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 <p class="lead">Each of you takes the Compatibility Quiz and gets a result code. Paste both here to see where you line up, where you balance each other, and what is worth talking about first. Different versions of the quiz are fine: we compare what you share. If you each took the <a href="Soul_Animal_Quiz.html">Soul Animal Quiz</a>, add those codes too and your animals are compared as well.</p>
 </div></div></section>
 <section><div class="wrap"><div id="app"></div></div></section>
+<section><div class="wrap"><div id="more"></div></div></section>
 </main>
 <footer class="site-footer"><div class="wrap">&copy; Internal Ink Softworks</div></footer>
 <a class="report-tab" href="feedback.html"><span class="long">Report an issue / Request a change</span><span class="short">Report / Request</span></a>
@@ -466,6 +467,30 @@ app.addEventListener("input",function(e){if(e.target.tagName==="INPUT"&&e.target
 app.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.tagName==="INPUT"&&e.target.type==="text"&&!e.target.readOnly){e.preventDefault();var b=app.querySelector("[data-compare]");b&&b.click()}});
 if(hashIn()){if(ready())run()}else if(loadDraft()&&ready())run();draw();
 window.addEventListener("hashchange",function(){if(hashIn()){st.fill={a:{},b:{}};st.res=null;st.soul=null;st.msg="";if(ready())run();draw()}});
+</script>
+<script src="iis-extra-core.js?v=1"></script>
+<script>
+/* Values & Boundaries and Desires & Limits. Kept separate from the code above: nothing typed here is saved or put into a share link. */
+(function(){
+var X=window.IISX,box=document.getElementById("more");if(!X||!box)return;
+var K={v:{n:"Values & Boundaries",ph:"IISV1-…",key:"iis-values-v1",kind:"values-boundaries",enc:X.encV,parse:X.parseV},d:{n:"Desires & Limits (18+)",ph:"IISD1-…",key:"iis-desires-v1",kind:"desires-limits",enc:X.encD,parse:X.parseD}};
+function field(k,w){var id="x"+k+w;return'<label class="l" for="'+id+'">'+(w?"Second":"First")+' '+K[k].n+' code</label><input type="text" id="'+id+'" placeholder="'+K[k].ph+'" autocomplete="off" spellcheck="false"><label class="lf">Or open a saved file<input type="file" accept=".json" data-x="'+id+'" data-k="'+k+'"></label>'}
+box.innerHTML='<div class="panel noprint" id="extra"><h2 style="margin-top:0">Compare values or desires</h2><p>For the <a href="values-boundaries.html">Values &amp; Boundaries Quiz</a> and the <a href="desires-limits.html">Desires &amp; Limits Quiz</a>. Fill in one pair or both. Names come from the boxes at the top of this page. Nothing here is saved or sent.</p><div class="pair"><div class="who">'+field("v",0)+'</div><div class="who">'+field("v",1)+'</div></div>'+
+ '<details><summary>Desires &amp; Limits, adults only</summary><label style="display:flex;gap:10px;margin:8px 0"><input type="checkbox" id="xage"> We are both 18 or older and have both agreed to compare these answers.</label><div class="pair"><div class="who">'+field("d",0)+'</div><div class="who">'+field("d",1)+'</div></div></details>'+
+ '<div class="btns"><button class="btn" id="xgo">Compare these</button><button class="btn alt" id="xmine">Use my saved results as first</button></div><p class="err" id="xmsg" role="alert"></p></div><div id="xres"></div>';
+function $(i){return document.getElementById(i)}
+function say(m){$("xmsg").textContent=m}
+box.addEventListener("change",function(e){var t=e.target,f=t.files&&t.files[0];if(!t.dataset.x||!f)return;var r=new FileReader();
+ r.onload=function(){try{var j=JSON.parse(r.result),k=K[t.dataset.k];if(j.kind!==k.kind)throw 0;var c=k.enc(j.data);if(!c)throw 0;$(t.dataset.x).value=c;say("Loaded "+f.name+".")}catch(x){say("That file does not hold answers for this quiz.")}};r.readAsText(f)});
+$("xmine").onclick=function(){var got=[];["v","d"].forEach(function(k){try{var c=K[k].enc(JSON.parse(localStorage.getItem(K[k].key)||"{}"));if(c){$("x"+k+"0").value=c;got.push(K[k].n)}}catch(e){}});say(got.length?"Filled in: "+got.join(" and ")+".":"No saved results on this device yet.")};
+$("xgo").onclick=function(){var out="",msg=[],nm=function(i,d){var e=$(i);return(e&&e.value.trim())||d},na=nm("na","Person 1"),nb=nm("nb","Person 2");
+ ["v","d"].forEach(function(k){var a=$("x"+k+"0").value.trim(),b=$("x"+k+"1").value.trim();if(!a&&!b)return;
+  if(k==="d"&&!$("xage").checked){msg.push("Tick the 18+ and consent box to compare Desires & Limits.");return}
+  var A=K[k].parse(a),B=K[k].parse(b);if(!A||!B){msg.push(K[k].n+" needs two complete codes.");return}
+  out+=k==="v"?X.compareV(A,B,na,nb):X.compareD(A,B,na,nb)});
+ $("xres").innerHTML=out?'<div class="panel">'+out+'</div>':"";say(msg.join(" ")||(out?"":"Paste a pair of codes first."));if(out)$("xres").scrollIntoView()};
+if(location.hash==="#extra")$("extra").scrollIntoView();
+})();
 </script>
 </body>
 </html>
