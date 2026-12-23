@@ -133,6 +133,7 @@ h3{font-family:var(--sub);font-weight:700}
 @media(max-width:380px){.lb-btn{font-size:.66rem;padding:6px 10px}}
 
 /* Compatibility Quiz */
+[hidden]{display:none!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
 .panel{background:var(--indigo);border-radius:var(--radius);padding:24px;box-shadow:0 8px 0 rgba(0,0,0,.28);margin:18px 0}
 .bar{height:10px;border-radius:99px;background:rgba(0,0,0,.3);overflow:hidden;margin:6px 0 4px}.bar i{display:block;height:100%;background:var(--honey);border-radius:99px;transition:width .3s}
@@ -242,7 +243,7 @@ body{font-size:10pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 <a class="report-tab" href="feedback.html"><span class="long">Report an issue / Request a change</span><span class="short">Report / Request</span></a>
 <script>window.addEventListener("error",function(e){var a=document.getElementById("app");if(a&&!a.innerHTML)a.innerHTML='<div class="panel"><h2 style="margin-top:0">The quiz could not load</h2><p>Part of this page is out of date or cached. Refresh the page. If it still shows this, all of these files need to be uploaded together: Compatibility_Quiz.html, compatibility-core.js, iis-pdf.js and iis-save.js.</p><p class="stepl">Technical detail: '+String(e.message).replace(/[<>&]/g,"")+"</p></div>"});</script>
 <script src="iis-save.js?v=4"></script>
-<script src="compatibility-core.js?v=15"></script>
+<script src="compatibility-core.js?v=16"></script>
 <script src="iis-pdf.js?v=1"></script>
 <script>
 /* Average seconds per question, used for the time estimate on the first screen. Change it once you have timed a few real people. */
@@ -313,7 +314,7 @@ function intro(){
  '<p><span id="est">'+estText()+'</span>. There are no right answers, you can skip any question, and nothing leaves your device unless you share your code. Most questions have five choices: <b>Need, Want, Fine either way, Rather not, Dealbreaker</b>. Pairs show two sides and ask which sounds more like <b>you</b>, from <b>Strongly A to Strongly B</b>. They describe you, not what you want in someone else. The willingness section asks what you will do and what you won\'t.</p>'+
  '<p class="note"><b>Your results stay private until you share them.</b> Nobody can see your answers unless you give them your result code or link. If you share it, the compare page can show your answers and theirs side by side, so the two of you can see where you are comfortable and how much room each of you has to compromise. A few private topics, such as the "Partner for Me" questions in Disability &amp; access, stay out of your code unless you tick their include box on the results page. If you do not want them shared, check at the end that those boxes are not ticked.</p>'+
  '<p class="note">This quiz is a tool for reflection and conversation. It is not a scientifically validated assessment and cannot predict whether a relationship will work. A difference is not a verdict, and a match is not a promise. You never have to share your results.</p><div class="btns">'+introBtns(started)+'</div>'+(started?'<p class="stepl" style="margin-top:12px">Your answers are saved on this device as you go.</p>':'')+IISSave.panelHtml({btn:"btn alt"}).replace('placeholder="IIS2-P-…"','placeholder="IIS3-P-…"')+'</div>'}
-function dbShow(f,v){return (v===0&&IC.skOf(f)!=="give")||(v===4&&!(f.t==="s"&&!IC.soft(f)))||(v===4&&IC.skOf(f)==="give")}
+function dbShow(f,v){return (v===0&&IC.skOf(f)!=="give"&&IC.skOf(f)!=="will")||(v===4&&!(f.t==="s"&&!IC.soft(f)))||(v===4&&IC.skOf(f)==="give")}
 function dbText(f,v){if(IC.skOf(f)==="give"&&v===4)return"Dealbreaker: I could not be with someone who needs this from me.";return"Dealbreaker: I could not be with someone who "+(f.t==="s"?(v===0?"can’t give me this.":"wants this in our life."):"is on the other side.")}
 function dbBox(f,i,v){return'<label class="check dbk" data-dbw="'+i+'"'+(dbShow(f,v)?"":" hidden")+'><input type="checkbox" data-dbk="'+i+'"'+(st.dbk[i]?" checked":"")+'><span>'+dbText(f,v)+'</span></label>'}
 function section(si){
@@ -341,7 +342,7 @@ function incl(){var seen={},out=[];flat.forEach(function(f,i){if(typeof st.ans[i
 function incBox(g,txt){var any=flat.some(function(f,i){return f.opt&&f.g===g&&IC.on(S[f.si],st.mode)&&typeof st.ans[i]==="number"});if(!any)return"";
  return'<label class="check"><input type="checkbox" data-inc="'+g+'"'+(st.inc[g]?" checked":"")+'><span>'+txt+' Off by default.</span></label>'}
 function inNote(){return incl().trim()||"Your code holds your main answers only."}
-function tally(){var t={needs:[],hard:[],n:0};flat.forEach(function(f,i){var v=st.ans[i];if(typeof v!=="number"||!IC.on(S[f.si],st.mode)||!IC.shared(f,st.inc))return;t.n++;if(f.t==="s"&&v===0)t.needs.push(f);if(IC.isHard(f,v,st.dbk[i]))t.hard.push(f)});return t}
+function tally(){var t={needs:[],hard:[],n:0};flat.forEach(function(f,i){var v=st.ans[i];if(typeof v!=="number"||!IC.on(S[f.si],st.mode)||!IC.shared(f,st.inc))return;t.n++;if(f.t==="s"&&v===0&&IC.skOf(f)!=="will")t.needs.push(f);if(IC.isHard(f,v,st.dbk[i]))t.hard.push(f)});return t}
 function snap(t){return'<div class="snap"><div><b>'+t.needs.length+'</b>Needs</div><div><b>'+t.hard.length+'</b>Hard lines</div><div><b id="nin">'+t.n+'</b>In your code</div></div>'}
 function ulist(a){return a.length?'<ul class="lst">'+a.map(function(f){return'<li>'+(f.t==="t"?P(f.q[0])+" / "+P(f.q[1]):P(f.q))+'</li>'}).join("")+'</ul>':'<p class="sd">None.</p>'}
 function act(rs,t,d,x){return'<button class="act'+(x?" x":"")+'" data-'+(rs==="hub"?"go":"rs")+'="'+rs+'"><b>'+t+'</b><small>'+d+'</small></button>'}
@@ -372,7 +373,7 @@ function leanHtml(){var secs=core().slice();sides().forEach(function(g){secs=sec
 function starters(){var hard=[],need=[],pair=[];
  flat.forEach(function(f,i){if(!usable(i))return;var v=st.ans[i];
   if(IC.isHard(f,v,st.dbk[i]))hard.push(i);
-  else if(f.t==="s"&&v===0&&IC.skOf(f)!=="give")need.push(i);
+  else if(f.t==="s"&&v===0&&IC.skOf(f)!=="give"&&IC.skOf(f)!=="will")need.push(i);
   else if(f.t==="t"&&strength(v)===2)pair.push(i)});
  return hard.sort(hotFirst).slice(0,2).concat(need.sort(hotFirst).slice(0,2),pair.sort(hotFirst).slice(0,2)).map(function(i){var f=flat[i],v=st.ans[i];
   if(f.t==="t")return"Between “"+Praw(f.q[0])+"” and “"+Praw(f.q[1])+"”, I chose “"+Praw(pickTxt(f,v))+"”"+(st.dbk[i]&&v!==2?", and I could not be with someone on the other side":"")+". Where do you stand on that?";
@@ -414,7 +415,7 @@ function sheet(){
  sc.forEach(function(si){var s=S[si],rows="",shown=0;
   secItems(si).forEach(function(i){var f=flat[i],v=st.ans[i],has=typeof v==="number";
    if(f.opt&&!IC.shared(f,st.inc)){if(has)hidden++;return}
-   tot++;shown++;if(has){done++;cnt[v]++;if(f.t==="s"&&v===0)needs.push(f);if(IC.isHard(f,v,st.dbk[i]))hard.push(f)}
+   tot++;shown++;if(has){done++;cnt[v]++;if(f.t==="s"&&v===0&&IC.skOf(f)!=="will")needs.push(f);if(IC.isHard(f,v,st.dbk[i]))hard.push(f)}
    rows+='<tr><td class="n">'+shown+'</td><td>'+(f.t==="t"?(f.q[2]?'<i>'+P(f.q[2])+'</i><br>':'')+'<b>A</b> '+P(f.q[0])+'<br><b>B</b> '+P(f.q[1]):P(f.q))+'</td><td>'+chip(f,v)+(f.dbOk&&st.dbk[i]&&v!==2?' <span class="ans a4">Dealbreaker for me</span>':'')+'</td><td class="why">'+mean(f,v)+'</td></tr>'});
   if(!shown)return;
   sec+='<h3>'+esc(s.n)+(s.side?' <span class="ans a2">Extra topic</span>':'')+'</h3><p class="sd">'+P(s.d)+'</p><div class="tw"><table class="dt"><thead><tr><th>#</th><th>Question</th><th>My answer</th><th>What it means</th></tr></thead><tbody>'+rows+'</tbody></table></div>'});
@@ -470,7 +471,7 @@ IISPDF.provide(function(){
  S.forEach(function(s,si){if(!IC.on(s,st.mode))return;var list=[];
   secItems(si).forEach(function(i){var f=flat[i],v=st.ans[i],has=typeof v==="number";
    if(f.opt&&!IC.shared(f,st.inc)){if(has)hidden++;return}
-   if(has){done++;if(f.t==="s"&&v===0)needs.push(f);if(IC.isHard(f,v,st.dbk[i]))hard.push(f)}
+   if(has){done++;if(f.t==="s"&&v===0&&IC.skOf(f)!=="will")needs.push(f);if(IC.isHard(f,v,st.dbk[i]))hard.push(f)}
    if(v===undefined||v===null)return;
    if(f.t==="t")list.push({p:(f.q[2]?Pt(f.q[2])+" ":"")+"A: "+Pt(f.q[0])+"   B: "+Pt(f.q[1])});else list.push({p:Pt(f.q)});
    list.push({small:"My answer: "+(has?IC.label(f,v):"Skipped")+(f.dbOk&&st.dbk[i]&&v!==2?" (dealbreaker for me)":"")})});
