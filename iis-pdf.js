@@ -112,16 +112,55 @@
   function canShareFiles() {
     try { return !!(navigator.canShare && navigator.share && navigator.canShare({ files: [new File(["x"], "x.pdf", { type: "application/pdf" })] })); } catch (e) { return false; }
   }
-  function panel() {
-    var share = canShareFiles();
-    return '<div class="panel noprint"><h2 style="margin-top:0">Email my results to myself</h2>' +
-      "<p>This makes a PDF of your results on this device. You send it from your own email, so your address and results do not go to Internal Ink Softworks.</p>" +
-      (share ? '<p><b>Quickest way:</b> attach the PDF, choose your email app, and type your own address in the To line.</p><button type="button" class="btn wide" data-pdf="share">Attach the PDF and share</button><p style="margin-top:22px"><b>Or</b> start an email to your address:</p>' : "") +
+  /* opts: { title, intro } for pages that are not quizzes. */
+  function panel(opts) {
+    opts = opts || {};
+    var share = canShareFiles(), n = 0;
+    function way(t) { n++; return '<h3 style="margin-top:26px">Way ' + n + ": " + t + "</h3>"; }
+    function btn(kind, label, alt) { return '<button type="button" class="btn wide' + (alt ? " alt" : "") + '" data-pdf="' + kind + '" style="margin:6px 8px 6px 0">' + label + "</button>"; }
+    return '<div class="panel noprint iis-pdf" id="email-panel"><h2 style="margin-top:0">' + (opts.title || "Email my results to myself") + "</h2>" +
+      "<p>" + (opts.intro || "This makes a PDF of your results on this device. You send it from your own email, so your address and results do not go to Internal Ink Softworks.") + "</p>" +
+      "<p><b>Pick whichever way is easiest.</b> If one does not work on your device, try the next.</p>" +
+      (share ? way("Share the PDF to your email app") +
+        '<ol><li>Press <b>Attach the PDF and share</b>.</li><li>A Share box opens. Choose your email app, such as Gmail, Outlook or Mail. You may need to press "More" or scroll to see it.</li><li>Type your own address in the <b>To</b> line, then press <b>Send</b>.</li></ol>' +
+        "<p>The choices in that box come from your device. If your email is not listed, close it and use the next way.</p>" + btn("share", "Attach the PDF and share") : "") +
+      way("Copy and paste into an email (works with any email)") +
+      '<ol><li>Press <b>Copy my results</b> below.</li><li>Open your email the way you normally do, such as the app or the website.</li><li>Press <b>Compose</b>, <b>New mail</b> or the <b>+</b> button.</li><li>Type your own address in the <b>To</b> line.</li><li>Tap in the large message area, then <b>Paste</b>. On a phone, press and hold, then choose Paste. On a computer, press Ctrl+V (Command+V on a Mac).</li><li>Add a subject if you like, then press <b>Send</b>.</li></ol>' +
+      btn("copy", "Copy my results") + btn("copysubject", "Copy a subject line", true) +
+      '<textarea id="pdf-text" readonly hidden aria-label="Your results as text" style="width:100%;min-height:160px"></textarea>' +
+      way("Download the PDF and attach it yourself") +
+      '<ol><li>Press <b>Download the PDF</b>.</li><li>Open your email and press <b>Compose</b> or <b>New mail</b>.</li><li>Type your own address in the <b>To</b> line.</li><li>Press the <b>paperclip</b> or <b>Attach</b> button.</li><li>Look in <b>Downloads</b> (on a phone, open Files, then Downloads) and choose the PDF.</li><li>Press <b>Send</b>.</li></ol>' +
+      btn("save", "Download the PDF") +
+      way("Let this page start the email") +
+      "<p>This only works if your device has an email app set up to open from links. If nothing opens, use one of the ways above. You still attach the PDF yourself.</p>" +
       '<label for="pdf-to"><b>Your email</b></label><input type="text" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" id="pdf-to" maxlength="120">' +
-      '<button type="button" class="btn wide" data-pdf="mail">Download the PDF and start my email</button>' +
-      '<p class="stepl" style="margin-top:8px">Your email app opens with your address and a short summary filled in. A web page cannot attach files to that draft, so add the downloaded PDF before you press send.</p>' +
-      '<button type="button" class="btn alt wide" data-pdf="save">Just download the PDF</button>' +
-      '<p class="err" id="pdf-msg" role="status"></p></div>';
+      btn("mail", "Download the PDF and start my email", true) +
+      '<p class="err" id="pdf-msg" role="status" style="font-weight:700"></p></div>';
+  }
+  /* Adds typed text to a PDF one line at a time, with an optional heading before it. */
+  function lines(out, text, label) {
+    if (label) out.push({ h3: label });
+    String(text).split(/\r?\n/).forEach(function (l) { if (l.trim()) out.push({ p: l }); });
+    return out;
+  }
+  function plain(blocks) {
+    return blocks.map(function (b) {
+      if (b.h1 !== undefined) return b.h1 + "\n";
+      if (b.h2 !== undefined) return "\n" + String(b.h2).toUpperCase();
+      if (b.h3 !== undefined) return "\n" + b.h3;
+      if (b.bar) return b.bar.left + " / " + b.bar.right + ": " + (b.bar.marks || []).map(function (m) { return (m.l ? m.l + " " : "") + Math.round((100 - m.s) / 2) + "% toward " + b.bar.right; }).join(", ");
+      if (b.link) return b.link.text + ": " + b.link.url;
+      return b.p !== undefined ? b.p : b.small !== undefined ? b.small : b.code !== undefined ? b.code : "";
+    }).join("\n");
+  }
+  function copy(text, done, fail) {
+    function old() {
+      var t = document.createElement("textarea"), ok = false;
+      t.value = text; t.style.position = "fixed"; t.style.opacity = "0"; document.body.appendChild(t); t.select();
+      try { ok = document.execCommand("copy"); } catch (e) {}
+      t.remove(); (ok ? done : fail)();
+    }
+    try { navigator.clipboard.writeText(text).then(done, old); } catch (e) { old(); }
   }
   function save(name, bytes) {
     var a = document.createElement("a");
@@ -136,7 +175,19 @@
     var kind = b.getAttribute("data-pdf"), input = document.getElementById("pdf-to"), to = input ? input.value.trim() : "";
     if (kind === "mail" && !/^[^\s@?&#,;]+@[^\s@?&#,;]+\.[^\s@?&#,;]+$/.test(to)) { say("Please enter a valid email address."); if (input) input.focus(); return; }
     var d, bytes;
-    try { d = provider(); bytes = make(d.blocks); } catch (x) { say("The PDF could not be made. Refresh the page and try again."); return; }
+    try { d = provider(); if (!d) { say("There is nothing to send yet. Fill in a few answers first."); return; } bytes = make(d.blocks); } catch (x) { say("The PDF could not be made. Refresh the page and try again."); return; }
+    if (kind === "copysubject") {
+      copy(d.subject, function () { say("Subject copied. Paste it into the Subject line."); }, function () { say("Could not copy. The subject is: " + d.subject); });
+      return;
+    }
+    if (kind === "copy") {
+      var text = plain(d.blocks);
+      copy(text, function () { say("Copied. Now open your email and paste it into the message."); }, function () {
+        var box = document.getElementById("pdf-text"); if (box) { box.hidden = false; box.value = text; box.focus(); box.select(); }
+        say("Your browser blocked copying. Your results are in the box above: select all of it and copy it.");
+      });
+      return;
+    }
     if (kind === "share") {
       navigator.share({ files: [new File([bytes], d.file, { type: "application/pdf" })], title: d.subject, text: d.summary })
         .then(function () { say("Shared."); }, function (x) { if (!x || x.name !== "AbortError") say("Sharing did not work here. Use one of the other buttons."); });
@@ -144,7 +195,7 @@
     }
     save(d.file, bytes);
     if (kind === "save") { say("Saved " + d.file + " to your downloads."); return; }
-    say("Saved " + d.file + ". Attach it to the email that opens. If no email opens, attach it to a new message yourself.");
+    say("Saved " + d.file + ". Attach it to the email that opens. If no email opens, use one of the other ways above.");
     var body = "Attach the file " + d.file + " from your downloads before sending.\n\n" + d.summary;
     location.href = "mailto:" + encodeURIComponent(to).replace(/%40/g, "@") + "?subject=" + encodeURIComponent(d.subject) + "&body=" + encodeURIComponent(body);
   });
@@ -152,5 +203,5 @@
     if (e.key === "Enter" && e.target && e.target.id === "pdf-to") { e.preventDefault(); var b = document.querySelector('[data-pdf="mail"]'); if (b) b.click(); }
   });
 
-  window.IISPDF = { make: make, panel: panel, provide: function (fn) { provider = fn; } };
+  window.IISPDF = { make: make, panel: panel, lines: lines, provide: function (fn) { provider = fn; } };
 })();

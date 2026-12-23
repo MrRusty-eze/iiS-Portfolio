@@ -468,12 +468,12 @@ app.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.tagName=
 if(hashIn()){if(ready())run()}else if(loadDraft()&&ready())run();draw();
 window.addEventListener("hashchange",function(){if(hashIn()){st.fill={a:{},b:{}};st.res=null;st.soul=null;st.msg="";if(ready())run();draw()}});
 </script>
-<script src="iis-extra-core.js?v=1"></script>
+<script src="iis-extra-core.js?v=2"></script>
 <script>
 /* Values & Boundaries and Desires & Limits. Kept separate from the code above: nothing typed here is saved or put into a share link. */
 (function(){
 var X=window.IISX,box=document.getElementById("more");if(!X||!box)return;
-var K={v:{n:"Values & Boundaries",ph:"IISV1-…",key:"iis-values-v1",kind:"values-boundaries",enc:X.encV,parse:X.parseV},d:{n:"Desires & Limits (18+)",ph:"IISD1-…",key:"iis-desires-v1",kind:"desires-limits",enc:X.encD,parse:X.parseD}};
+var K={v:{n:"Values & Boundaries",ph:"IISV2-…",key:"iis-values-v1",kind:"values-boundaries",enc:X.encV,parse:X.parseV},d:{n:"Desires & Limits (18+)",ph:"IISD1-…",key:"iis-desires-v1",kind:"desires-limits",enc:X.encD,parse:X.parseD}};
 function field(k,w){var id="x"+k+w;return'<label class="l" for="'+id+'">'+(w?"Second":"First")+' '+K[k].n+' code</label><input type="text" id="'+id+'" placeholder="'+K[k].ph+'" autocomplete="off" spellcheck="false"><label class="lf">Or open a saved file<input type="file" accept=".json" data-x="'+id+'" data-k="'+k+'"></label>'}
 box.innerHTML='<div class="panel noprint" id="extra"><h2 style="margin-top:0">Compare values or desires</h2><p>For the <a href="values-boundaries.html">Values &amp; Boundaries Quiz</a> and the <a href="desires-limits.html">Desires &amp; Limits Quiz</a>. Fill in one pair or both. Names come from the boxes at the top of this page. Nothing here is saved or sent.</p><div class="pair"><div class="who">'+field("v",0)+'</div><div class="who">'+field("v",1)+'</div></div>'+
  '<details><summary>Desires &amp; Limits, adults only</summary><label style="display:flex;gap:10px;margin:8px 0"><input type="checkbox" id="xage"> We are both 18 or older and have both agreed to compare these answers.</label><div class="pair"><div class="who">'+field("d",0)+'</div><div class="who">'+field("d",1)+'</div></div></details>'+

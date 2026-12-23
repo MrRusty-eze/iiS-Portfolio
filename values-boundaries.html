@@ -145,6 +145,13 @@ summary small{font:600 .8rem var(--body);color:var(--muted);margin-left:8px}
 input[type=checkbox]{width:18px;height:18px;accent-color:var(--honey)}
 input[type=text],textarea{width:100%;font:inherit;font-size:16px;color:var(--cream);background:var(--deep);border:2px solid var(--line);border-radius:14px;padding:10px 14px;margin-top:8px}
 textarea{min-height:70px}button.btn{border:0;cursor:pointer;font-family:var(--accent-font)}
+.q2{margin:14px 0 0}.q2 p{margin:0 0 8px;font-size:.95rem}.q2 p b{color:var(--turq)}
+.flags{display:grid;gap:8px;margin-top:14px}
+.flag{display:flex;gap:10px;align-items:flex-start;padding:10px 14px;border-radius:14px;border:2px solid var(--line);font-size:.9rem;cursor:pointer}
+.flag input{flex:0 0 auto;margin-top:3px}.flag:has(input:checked){border-color:var(--honey);background:rgba(221,155,81,.18)}
+.flag.no:has(input:checked){border-color:var(--lotus);background:rgba(191,100,117,.25)}
+.old{font-size:.85rem;color:var(--muted);margin:6px 0 0}.def{display:block;font-size:.9rem;color:var(--muted)}
+.guide li{margin:.4em 0}
 .risk{display:inline-block;font-size:.72rem;font-weight:700;color:var(--peach);border:1px solid var(--lotus);border-radius:99px;padding:1px 9px;margin-left:8px}
 @media(max-width:640px){.site-header{position:static}}
 @media print{body{background:#fff!important;color:#000!important}.noprint,.site-header,.report-tab,footer{display:none!important}.panel,details{background:#fff!important;box-shadow:none}h1,h2,h3,summary{color:#000!important;text-shadow:none}}
@@ -159,14 +166,14 @@ textarea{min-height:70px}button.btn{border:0;cursor:pointer;font-family:var(--ac
 <main>
 <section class="hero"><div class="wrap"><div>
 <p class="crumbs" style="padding:0"><a href="questionnaires.html">&larr; Questionnaires</a></p>
-<h1>Values &amp; Boundaries Quiz</h1><p class="lead">Find your core values, see where your lines are, and put your boundaries into words.</p>
+<h1>Values &amp; Boundaries Quiz</h1><p class="lead">Find what matters to you, what you need from a partner, what you do yourself, and what you cannot deal with.</p>
 </div></div></section>
 <section><div class="wrap"><div id="app"></div></div></section>
 </main>
 <footer class="site-footer"><div class="wrap">&copy; Internal Ink Softworks</div></footer>
 <a class="report-tab" href="feedback.html"><span class="long">Report an issue / Request a change</span><span class="short">Report / Request</span></a>
-<script src="iis-pdf.js?v=1"></script>
-<script src="iis-extra-core.js?v=1"></script>
+<script src="iis-pdf.js?v=3"></script>
+<script src="iis-extra-core.js?v=2"></script>
 <script>
 "use strict";
 var app=document.getElementById("app");
@@ -176,29 +183,58 @@ function store(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function dl(name,obj){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(obj,null,1)],{type:"application/json"}));a.download=name;document.body.appendChild(a);a.click();a.remove()}
 var X=window.IISX,VALUES=X.VALUES,AREAS=X.AREAS;
 var KEY="iis-values-v1",KIND="values-boundaries",FILE="values-and-boundaries.json",LV=["Firm line","Flexible","Still working it out","Not a concern"];
-function blank(){return{pick:[],top:[],b:{},w:{}}}
-var st=load(KEY,blank());
-function opt(n,v,l,on,type){return'<label class="opt"><input type="'+(type||"radio")+'" name="'+n+'" value="'+esc(v)+'"'+(on?" checked":"")+'><span>'+esc(l)+'</span></label>'}
-function topHtml(){if(!st.pick.length)return'<p class="stepl">Pick some values above first.</p>';
+function blank(){return{pick:[],top:[],b:{},w:{},x:{}}}
+var st=load(KEY,blank()),BI=X.BI,VI=X.VI,ANS=X.ANS,QS=[];AREAS.forEach(function(a){QS=QS.concat(a[1])});
+function opt(n,v,l,on,type,extra){return'<label class="opt"><input type="'+(type||"radio")+'" name="'+n+'" value="'+esc(v)+'"'+(extra||"")+(on?" checked":"")+'><span>'+esc(l)+'</span></label>'}
+function isVal(k){return k.indexOf("value:")===0}
+function info(k){return isVal(k)?VI[k.slice(6)]:BI[k]}
+function title(k){return isVal(k)?k.slice(6):BI[k].t}
+/* one card: the two questions, then the two switches */
+function card(k,i){var v=isVal(k),f=info(k),e=st.x[k]||{},name=title(k),
+ q1=v?"How much do you need "+name.toLowerCase()+" from a partner?":"How much do you need this: "+f.p+"?",
+ q2=v?"Do you show "+name.toLowerCase()+" toward a partner yourself?":"Do you, or would you, "+f.s+"?";
+ function row(part,label,q,list){return'<div class="q2" role="radiogroup" aria-label="'+esc(q)+'"><p><b>'+label+'</b> '+esc(q)+'</p><div class="opts">'+list.map(function(a,j){return opt(i+part,j,a,e[part]===j,"radio",' data-k="'+esc(k)+'" data-f="'+part+'"')}).join("")+'</div></div>'}
+ function flag(part,cls,label,text){return'<label class="flag '+cls+'"><input type="checkbox" data-k="'+esc(k)+'" data-f="'+part+'"'+(e[part]?" checked":"")+'><span><b>'+label+':</b> '+esc(text)+'</span></label>'}
+ return'<div class="item"><b>'+esc(name)+'</b>'+(v?'<span class="def">Meaning: '+esc(f.d)+'</span>':"")+
+  (!v&&st.b[k]?'<p class="old">Your answer on the old quiz: '+esc(st.b[k])+'</p>':"")+
+  row("p","From my partner.",q1,v?ANS.vp:ANS.bp)+row("s","What I do.",q2,v?ANS.vs:ANS.bs)+
+  '<div class="flags">'+flag("must","",'I have to have this',v?name.toLowerCase()+" ("+f.d+")":f.m)+flag("no","no",'I cannot deal with',f.n)+'</div></div>'}
+function valueHtml(){if(!st.pick.length)return'<p class="stepl">Tap a value above and its two questions appear here.</p>';
+ return st.pick.map(function(v,i){return card("value:"+v,"v"+i)}).join("")}
+function topHtml(){if(!st.pick.length)return'<p class="stepl">Pick some values in step 1 first.</p>';
  return'<div class="opts">'+st.pick.map(function(v){var i=st.top.indexOf(v);return opt("top",v,(i>=0?(i+1)+". ":"")+v,i>=0,"checkbox")}).join("")+'</div>'}
-function writeHtml(){if(!st.top.length)return'<p class="stepl">Choose your top values in step 2 and a boundary builder appears for each.</p>';
- return st.top.map(function(v){var w=st.w[v]||{};return'<div class="item"><b>'+esc(v)+'</b><label>To protect this, I need…<textarea data-w="'+esc(v)+'" data-k="need">'+esc(w.need||"")+'</textarea></label><label>If that line is crossed, I will…<textarea data-w="'+esc(v)+'" data-k="will">'+esc(w.will||"")+'</textarea></label></div>'}).join("")}
-function draw(){var n=0;app.innerHTML='<div class="panel"><h2 style="margin-top:0">1. What matters to you?</h2><p>Pick every value that feels important. Skip anything you like.</p><div class="opts">'+VALUES.map(function(v){return opt("val",v,v,st.pick.indexOf(v)>=0,"checkbox")}).join("")+'</div></div>'+
- '<div class="panel"><h2 style="margin-top:0">2. Your top five</h2><p>Tap them in order of importance.</p><div id="top">'+topHtml()+'</div></div>'+
- '<div class="panel"><h2 style="margin-top:0">3. Where are your lines?</h2>'+AREAS.map(function(a){return'<h3>'+a[0]+'</h3>'+a[1].map(function(q){var id="b"+(n++);return'<div class="item"><b>'+esc(q)+'</b><div class="opts">'+LV.map(function(l){return opt(id,l,l,st.b[q]===l).replace("<input ",'<input data-q="'+esc(q)+'" ')}).join("")+'</div></div>'}).join("")}).join("")+'</div>'+
+function writeKeys(){var keys=st.top.map(function(v){return v});QS.forEach(function(q){if(st.x[q]&&(st.x[q].no||st.x[q].must))keys.push(q)});
+ Object.keys(st.w).forEach(function(k){var w=st.w[k];if((w.need||w.will)&&keys.indexOf(k)<0)keys.push(k)});return keys}
+function name(k){return BI[k]?BI[k].t:k}
+function writeHtml(){var keys=writeKeys();if(!keys.length)return'<p class="stepl">Choose top values in step 2, or switch on "have to have" or "cannot deal with" in step 3, and a box appears here for each.</p>';
+ return keys.map(function(k){var w=st.w[k]||{};return'<div class="item"><b>'+esc(name(k))+'</b><label>To protect this, I need…<textarea data-w="'+esc(k)+'" data-k="need" placeholder="'+(k===QS[4]?"calm voices, and a break if things get loud":"")+'">'+esc(w.need||"")+'</textarea></label><label>If that line is crossed, I will…<textarea data-w="'+esc(k)+'" data-k="will" placeholder="'+(k===QS[4]?"leave the room and come back in 20 minutes":"")+'">'+esc(w.will||"")+'</textarea></label></div>'}).join("")}
+function guide(){return'<div class="panel guide"><h2 style="margin-top:0">How this works</h2><p>Each value and boundary asks <b>two separate questions</b>:</p><ul><li><b>From my partner:</b> what you want or need from them.</li><li><b>What I do:</b> what you do, or would have to do, yourself.</li></ul><p>Then two switches, off unless you turn them on:</p><ul><li><b>I have to have this:</b> a relationship would not work for you without it.</li><li><b>I cannot deal with:</b> a deal breaker you will not put up with.</li></ul><p class="note"><b>Example.</b> You already walk away when someone yells. Under "Yelling and insults", answer <b>What I do: Yes, I do this</b>. If you also need calm disagreements from a partner, answer <b>From my partner: I need this</b>. If yelling is a deal breaker, switch on <b>I cannot deal with: yelling or insults</b>.</p><p>There are no right answers, and you can skip anything. Your answers save on this device as you go.</p></div>'}
+function draw(){var n=0;app.innerHTML=guide()+(Object.keys(st.b).length?'<div class="panel"><p class="note">This quiz has changed. Your earlier answers are still saved and are shown under each boundary. Please answer the two new questions.</p></div>':"")+
+ '<div class="panel"><h2 style="margin-top:0">1. What matters to you?</h2><p>Tap every value that feels important. Each one you tap gets its two questions below.</p><div class="opts">'+VALUES.map(function(v){return opt("val",v,v,st.pick.indexOf(v)>=0,"checkbox")}).join("")+'</div><div id="vals">'+valueHtml()+'</div></div>'+
+ '<div class="panel"><h2 style="margin-top:0">2. Your top five</h2><p>Tap up to five, most important first.</p><div id="top">'+topHtml()+'</div></div>'+
+ '<div class="panel"><h2 style="margin-top:0">3. Your boundaries</h2><p>A boundary is a limit that protects you. Open a topic to answer it.</p>'+AREAS.map(function(a){return'<details><summary>'+esc(a[0])+'<small>'+a[1].length+' questions</small></summary>'+a[1].map(function(q){return card(q,"b"+(n++))}).join("")+'</details>'}).join("")+'</div>'+
  '<div class="panel"><h2 style="margin-top:0">4. Put your boundaries into words</h2><p class="note">A boundary says what <b>you</b> will do. "If the yelling starts, I will leave the room" is something you can act on.</p><div id="write">'+writeHtml()+'</div></div>'+tools()+'<div id="res"></div>'+IISPDF.panel()}
-function by(l){return Object.keys(st.b).filter(function(q){return st.b[q]===l})}
-function lines(){return st.top.filter(function(v){var w=st.w[v];return w&&(w.need||w.will)}).map(function(v){var w=st.w[v];return{v:v,t:(w.need?"I need "+w.need+". ":"")+(w.will?"If that is crossed, I will "+w.will+".":"")}})}
+function keysDone(){return st.pick.map(function(v){return"value:"+v}).concat(QS).filter(function(k){return st.x[k]})}
+function lines(){return writeKeys().filter(function(k){var w=st.w[k];return w&&(w.need||w.will)}).map(function(k){var w=st.w[k];return{v:name(k),t:(w.need?"I need "+w.need.replace(/[.\s]+$/,"")+". ":"")+(w.will?"If that is crossed, I will "+w.will.replace(/[.\s]+$/,"")+".":"")}})}
+/* the same groups feed the screen, the PDF and the copied text */
+function groups(){var k=keysDone(),g=[["My top values",st.top.slice()],
+ ["I have to have",k.filter(function(i){return st.x[i].must}).map(function(i){return isVal(i)?title(i):BI[i].m})],
+ ["I cannot deal with",k.filter(function(i){return st.x[i].no}).map(function(i){return info(i).n})],
+ ["My boundaries in words",lines().map(function(l){return l.v+": "+l.t})]];
+ var all=k.filter(function(i){var e=st.x[i];return e.p!=null||e.s!=null}).map(function(i){var e=st.x[i],v=isVal(i);return title(i)+" - From my partner: "+((v?ANS.vp:ANS.bp)[e.p]||"skipped")+". What I do: "+((v?ANS.vs:ANS.bs)[e.s]||"skipped")+"."});
+ g.push(["All my answers",all]);return g}
 function results(){function ul(a){return a.length?"<ul>"+a.map(function(x){return"<li>"+esc(x)+"</li>"}).join("")+"</ul>":"<p>None yet.</p>"}
- return X.share("v",st)+'<div class="panel"><h2 style="margin-top:0">My results</h2><h3>My core values</h3>'+ul(st.top)+'<h3>My boundaries in words</h3>'+ul(lines().map(function(l){return l.v+": "+l.t}))+LV.slice(0,3).map(function(l){return"<h3>"+l+"</h3>"+ul(by(l))}).join("")+'<button class="btn alt noprint" data-act="print">Print or save as PDF</button></div>'}
-app.addEventListener("change",function(e){var t=e.target;
- if(t.name==="val"){st.pick=t.checked?st.pick.concat(t.value):st.pick.filter(function(v){return v!==t.value});if(!t.checked)st.top=st.top.filter(function(v){return v!==t.value})}
- else if(t.name==="top"){if(t.checked){if(st.top.length>=5){t.checked=false;alert("Five is the limit. Untick one first.");return}st.top.push(t.value)}else st.top=st.top.filter(function(v){return v!==t.value})}
- else if(t.dataset.q)st.b[t.dataset.q]=t.value;else return;
- store(KEY,st);if(t.name==="val"||t.name==="top"){document.getElementById("top").innerHTML=topHtml();document.getElementById("write").innerHTML=writeHtml()}});
+ return X.share("v",st)+'<div class="panel"><h2 style="margin-top:0">My results</h2>'+groups().map(function(g){return"<h3>"+g[0]+"</h3>"+ul(g[1])}).join("")+'<button class="btn alt noprint" data-act="print">Print or save as PDF</button></div>'}
+app.addEventListener("change",function(e){var t=e.target,d=t.dataset;
+ if(t.name==="val"){st.pick=t.checked?st.pick.concat(t.value):st.pick.filter(function(v){return v!==t.value});if(!t.checked)st.top=st.top.filter(function(v){return v!==t.value});
+  document.getElementById("vals").innerHTML=valueHtml();document.getElementById("top").innerHTML=topHtml()}
+ else if(t.name==="top"){if(t.checked){if(st.top.length>=5){t.checked=false;alert("Five is the limit. Untick one first.");return}st.top.push(t.value)}else st.top=st.top.filter(function(v){return v!==t.value});document.getElementById("top").innerHTML=topHtml()}
+ else if(d.f){var o=st.x[d.k]=st.x[d.k]||{};o[d.f]=t.type==="checkbox"?t.checked:+t.value;if(o.p==null&&o.s==null&&!o.must&&!o.no)delete st.x[d.k]}
+ else return;
+ store(KEY,st);document.getElementById("write").innerHTML=writeHtml()});
 app.addEventListener("input",function(e){var t=e.target;if(t.dataset.w){(st.w[t.dataset.w]=st.w[t.dataset.w]||{})[t.dataset.k]=t.value;store(KEY,st)}});
-IISPDF.provide(function(){var b=[{h1:"My values and boundaries"},{h2:"Core values"},{p:st.top.join(", ")||"None chosen."},{h2:"Boundaries in words"}];
- lines().forEach(function(l){b.push({h3:l.v},{p:l.t})});LV.slice(0,3).forEach(function(l){b.push({h2:l});by(l).forEach(function(q){b.push({p:"• "+q})})});
+IISPDF.provide(function(){var b=[{h1:"My values and boundaries"}];
+ groups().forEach(function(g){b.push({h2:g[0]});if(g[1].length)g[1].forEach(function(x){b.push({p:"• "+x})});else b.push({p:"None yet."})});
  return{file:"values-and-boundaries.pdf",subject:"My values and boundaries",summary:"My results are in the PDF.",blocks:b}});
 
 function tools(){return'<div class="btns noprint"><button class="btn" data-act="results">See my results</button><button class="btn alt" data-act="save">Save to a file</button><label class="btn alt" style="cursor:pointer">Open a saved file<input type="file" id="file" accept=".json" hidden></label><button class="btn alt" data-act="erase">Erase my answers</button></div>'}
