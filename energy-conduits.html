@@ -1,36 +1,36 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>SushiTrain</title>
-<meta name="description" content="An endless sushi merge game.">
-<meta property="og:title" content="SushiTrain">
-<meta property="og:description" content="An endless sushi merge game.">
+<title>Energy Orbs</title>
+<meta name="description" content="An endless energy orb merge game.">
+<meta property="og:title" content="Energy Orbs">
+<meta property="og:description" content="An endless energy orb merge game.">
 <meta property="og:image" content="https://mrrusty-eze.github.io/iiS_Productions/logo.png">
 <link rel="icon" href="logo.png">
 <link rel="stylesheet" href="report-tab.css?v=2">
 <style>
 :root{color-scheme:dark}
-body{margin:0;background:#1d2733;color:#f6efe2;font:16px/1.4 system-ui,sans-serif}
+body{margin:0;background:#090d1f;color:#eef3ff;font:16px/1.4 system-ui,sans-serif}
 main{max-width:30rem;margin:auto;padding:.8rem}
-a.back{color:#8fd6c8}
+a.back{color:#4fd6d9}
 header{display:flex;justify-content:space-between;align-items:center;gap:.5rem}
 h1{font-size:1.5rem;margin:.4rem 0}
 #coins{background:#ffd75e;color:#1d2733;border-radius:2rem;padding:.3rem .8rem;font-weight:800}
-canvas{width:100%;display:block}
+canvas{width:100%;display:block;margin:.6rem 0;border-radius:1.2rem;background:#0d1430}
 .acts{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
 button{font:800 .95rem system-ui,sans-serif;color:#fff;border:0;border-bottom:5px solid #0006;border-radius:.8rem;padding:.6rem .2rem;min-height:4.2rem}
 button span{display:block;font-weight:600;font-size:.85rem}
 button:disabled{opacity:.4}
-#add{background:#c8463d}#merge{background:#5b4bb7}#chef{background:#8a6212}
+#add{background:#0b7f8c}#merge{background:#5b4bb7}#gate{background:#8a6212}
 </style></head><body>
 <main>
 <a class="back" href="demos.html">&larr; All demos</a>
-<header><h1>SushiTrain</h1><div id="coins"></div></header>
-<canvas id="c" width="600" height="600" role="img" aria-label="Sushi plates riding a looping train track"></canvas>
+<header><h1>Energy Orbs</h1><div id="coins"></div></header>
+<canvas id="c" width="600" height="600" role="img" aria-label="Energy orbs circling a leyline through gates"></canvas>
 <div class="acts">
-<button id="add">Add sushi<span></span></button>
+<button id="add">Add orb<span></span></button>
 <button id="merge">Merge<span></span></button>
-<button id="chef">Add chef<span></span></button>
+<button id="gate">Leyline gate<span></span></button>
 </div>
 </main>
 <a class="report-tab" href="feedback.html?f=energy-conduits.html"><span class="long">Report an issue / Request a change</span><span class="short">Report / Request</span></a>
@@ -38,69 +38,70 @@ button:disabled{opacity:.4}
 const $=id=>document.getElementById(id),ctx=$("c").getContext("2d");
 const COL=["#8fd6c8","#8fb4ff","#c3a1ff","#ff9dc4","#ffb46b","#ffe066"];
 const fmt=n=>new Intl.NumberFormat("en",{notation:"compact",maximumFractionDigits:1}).format(Math.floor(n));
-let coins=30,chefs=1,plates=[],pops=[],last=0,saved=0;
+let coins=30,gates=1,orbs=[],pops=[],last=0,saved=0;
 
 // progress is kept in a cookie on this device
 function save(){
- const v=encodeURIComponent(JSON.stringify({c:Math.floor(coins),h:chefs,p:plates.map(o=>o.n)}));
- document.cookie="sushitrain="+v+"; max-age=34560000; path="+location.pathname+"; SameSite=Lax";
+ const v=encodeURIComponent(JSON.stringify({c:Math.floor(coins),h:gates,p:orbs.map(o=>o.n)}));
+ document.cookie="energyorbs="+v+"; max-age=34560000; path="+location.pathname+"; SameSite=Lax";
 }
 try{
- const m=document.cookie.match(/(?:^|; )sushitrain=([^;]*)/);
- if(m){const d=JSON.parse(decodeURIComponent(m[1]));coins=+d.c||0;chefs=+d.h||1;plates=d.p.map((n,i)=>({n,x:(i*.618)%1}))}
+ const m=document.cookie.match(/(?:^|; )energyorbs=([^;]*)/);
+ if(m){const d=JSON.parse(decodeURIComponent(m[1]));coins=+d.c||0;gates=+d.h||1;orbs=d.p.map((n,i)=>({n,x:(i*.618)%1}))}
 }catch(e){}
 
-const chefCost=()=>chefs<6?60*4**(chefs-1):null;
-function pair(){for(let i=0;i<plates.length;i++)for(let j=i+1;j<plates.length;j++)if(plates[i].n===plates[j].n)return[i,j]}
+const gateCost=()=>gates<6?60*4**(gates-1):null;
+function pair(){for(let i=0;i<orbs.length;i++)for(let j=i+1;j<orbs.length;j++)if(orbs[i].n===orbs[j].n)return[i,j]}
 function ui(){
- const cost=chefCost(),full=plates.length>=10&&pair();
- $("coins").textContent="🪙 "+fmt(coins);
+ const cost=gateCost(),full=orbs.length>=10&&pair();
+ $("coins").textContent="⚡ "+fmt(coins);
  $("add").disabled=coins<10||!!full;
- $("add").lastChild.textContent=full?"Train full":"Cost: 10";
+ $("add").lastChild.textContent=full?"Leyline full":"Cost: 10";
  $("merge").disabled=!pair();
  $("merge").lastChild.textContent="Cost: free";
- $("chef").disabled=cost===null||coins<cost;
- $("chef").lastChild.textContent=cost===null?"All hired":"Cost: "+fmt(cost);
+ $("gate").disabled=cost===null||coins<cost;
+ $("gate").lastChild.textContent=cost===null?"All open":"Cost: "+fmt(cost);
 }
 function act(fn){fn();ui();save()}
-$("add").onclick=()=>act(()=>{coins-=10;plates.push({n:1,x:Math.random()})});
+$("add").onclick=()=>act(()=>{coins-=10;orbs.push({n:1,x:Math.random()})});
 $("merge").onclick=()=>act(()=>{
- const [i,j]=pair(),o=plates[i];o.n++;o.merged=performance.now();plates.splice(j,1);
+ const [i,j]=pair(),o=orbs[i];o.n++;o.merged=performance.now();orbs.splice(j,1);
 });
-$("chef").onclick=()=>act(()=>{coins-=chefCost();chefs++});
+$("gate").onclick=()=>act(()=>{coins-=gateCost();gates++});
 
 const at=x=>{const a=x*Math.PI*2,q=v=>Math.sign(v)*Math.abs(v)**.6;return[300+232*q(Math.cos(a)),300+232*q(Math.sin(a))]};
 function draw(now){
  ctx.clearRect(0,0,600,600);
  ctx.beginPath();for(let i=0;i<=100;i++)ctx.lineTo(...at(i/100));ctx.closePath();
- ctx.lineWidth=70;ctx.strokeStyle="#56657a";ctx.stroke();
- ctx.lineWidth=58;ctx.strokeStyle="#313f52";ctx.setLineDash([6,18]);ctx.stroke();
- ctx.lineDashOffset=-now/20;ctx.lineWidth=4;ctx.strokeStyle="#8fd6c8";ctx.stroke();ctx.setLineDash([]);ctx.lineDashOffset=0;
+ ctx.shadowColor="#4fd6d9";ctx.shadowBlur=30;ctx.lineWidth=56;ctx.strokeStyle="#4fd6d9";ctx.stroke();ctx.shadowBlur=0;
+ ctx.lineWidth=46;ctx.strokeStyle="#17224a";ctx.stroke();
+ ctx.setLineDash([14,26]);ctx.lineDashOffset=-now/16;ctx.lineWidth=5;ctx.strokeStyle="#4fd6d9";ctx.stroke();ctx.setLineDash([]);ctx.lineDashOffset=0;
  ctx.textAlign="center";ctx.textBaseline="middle";
- ctx.font="44px sans-serif";
- for(let g=0;g<chefs;g++){const[x,y]=at(g/chefs+.25);ctx.fillText("🧑‍🍳",300+(x-300)*.66,300+(y-300)*.66)}
- plates.forEach(o=>{
-  const[x,y]=at(o.x),r=now-o.merged<250?44:34;
-  ctx.fillStyle=COL[(o.n-1)%COL.length];ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();
-  ctx.fillStyle="#1d2733";ctx.font="30px sans-serif";ctx.fillText("🍣",x,y-9);
-  ctx.font="800 22px sans-serif";ctx.fillText(o.n,x,y+19);
+ for(let g=0;g<gates;g++){
+  const[x,y]=at(g/gates+.25);ctx.shadowColor="#ffe066";ctx.shadowBlur=18;ctx.fillStyle="#ffe066";
+  ctx.fillRect(x-40,y-8,13,16);ctx.fillRect(x+27,y-8,13,16);ctx.fillRect(x-40,y-2,80,4);ctx.shadowBlur=0;
+ }
+ orbs.forEach(o=>{
+  const[x,y]=at(o.x),col=COL[(o.n-1)%COL.length],r=now-o.merged<250?40:28;
+  ctx.shadowColor=col;ctx.shadowBlur=22;ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.shadowBlur=0;
+  ctx.fillStyle="#0d1326";ctx.font="800 26px sans-serif";ctx.fillText(o.n,x,y);
  });
- ctx.font="800 26px sans-serif";ctx.fillStyle="#ffd75e";
+ ctx.font="800 26px sans-serif";ctx.fillStyle="#ffe066";
  pops=pops.filter(p=>now-p.t<900);
  pops.forEach(p=>ctx.fillText("+"+fmt(p.v),p.x,p.y-40-(now-p.t)/25));
 }
 function tick(now){
  const dt=Math.min(.05,(now-last)/1000);last=now;
- plates.forEach(o=>{
+ orbs.forEach(o=>{
   const old=o.x;o.x+=.1*dt;
-  for(let g=0;g<chefs;g++){
-   const m=(g/chefs+.25)%1;
+  for(let g=0;g<gates;g++){
+   const m=(g/gates+.25)%1;
    if(old<m&&o.x>=m){const v=3**(o.n-1),[x,y]=at(m);coins+=v;pops.push({v,x,y:Math.max(y,80),t:now})}
   }
   o.x%=1;
  });
- // never get stuck with nothing on the train
- if(!plates.length&&coins<10)coins=Math.min(10,coins+3*dt);
+ // never get stuck with nothing on the leyline
+ if(!orbs.length&&coins<10)coins=Math.min(10,coins+3*dt);
  ui();draw(now);
  if(now-saved>2000){save();saved=now}
  requestAnimationFrame(tick);
