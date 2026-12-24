@@ -17,24 +17,27 @@ header{display:flex;justify-content:space-between;align-items:center;gap:.5rem}
 h1{font-size:1.5rem;margin:.4rem 0}
 #coins{background:#ffd75e;color:#1d2733;border-radius:2rem;padding:.3rem .8rem;font-weight:800}
 canvas{width:100%;display:block;margin:.6rem 0;border-radius:1.2rem;background:#0d1430}
-.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
+.acts{display:grid;grid-template-columns:repeat(2,1fr);gap:.5rem}
 button{font:800 .95rem system-ui,sans-serif;color:#fff;border:0;border-bottom:5px solid #0006;border-radius:.8rem;padding:.6rem .2rem;min-height:4.2rem}
 button span{display:block;font-weight:600;font-size:.85rem}
 button:disabled{opacity:.4}
 #add{background:#0b7f8c}#merge{background:#5b4bb7}#gate{background:#8a6212}#maxadd{background:#0b7f8c}#maxmerge{background:#5b4bb7}#dmg{background:#a8324a}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin:.8rem 0 4rem}nav button,.x{background:#2b3a6b;min-height:3rem}section{position:fixed;inset:0;overflow:auto;background:#090d1f;padding:1rem 1rem 5rem;z-index:5}.x{width:100%}[hidden]{display:none}#list button{width:100%;margin:.25rem 0;background:#17224a;text-align:left;padding:.5rem .8rem;min-height:0}#info{text-align:center;margin-bottom:.5rem}
 </style></head><body>
 <main>
 <a class="back" href="demos.html">&larr; All demos</a>
 <header><h1>Element Defense</h1><div id="coins"></div></header>
 <canvas id="c" width="600" height="600" role="img" aria-label="Orbs on a leyline zapping electrons that approach the element"></canvas>
+<div id="info"></div>
 <div class="acts">
 <button id="add">Add orb<span></span></button>
 <button id="merge">Merge<span></span></button>
-<button id="dmg">Damage<span></span></button>
 <button id="maxadd">Max add<span></span></button>
 <button id="maxmerge">Max merge<span></span></button>
-<button id="gate">Leyline gate<span></span></button>
 </div>
+<nav><button id="openU">Upgrades</button><button id="openS">Skills</button></nav>
+<section id="up" hidden><button class="x">Back to game</button><h2>Upgrades</h2><div class="acts"><button id="dmg">Damage<span></span></button><button id="gate">Leyline gate<span></span></button></div></section>
+<section id="sk" hidden><button class="x">Back to game</button><h2>Skills</h2><p id="ch"></p><div id="list"></div></section>
 </main>
 <a class="report-tab" href="feedback.html?f=energy-conduits.html"><span class="long">Report an issue / Request a change</span><span class="short">Report / Request</span></a>
 <script>
@@ -45,16 +48,28 @@ const EL="H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co
 const GATE=[5e3,1e5,3e6,2e8,2e10,5e12,1e17];
 const fmt=n=>new Intl.NumberFormat("en",{notation:"compact",maximumFractionDigits:1}).format(Math.floor(n));
 let coins=30,gates=1,orbs=[],best=1,dmg=0,z=1,kills=0;
-let foes=[],arcs=[],last=0,saved=0,spawn=0;
+let foes=[],arcs=[],last=0,saved=0,spawn=0,wave=1,top=1,charges=0,sock={},shield=5,left=12,note="";
+// element passives repeat in this order; each socketed charge adds the base value again
+const SK=[["Damage",4,"%"],["Charge gain",5,"%"],["Fire rate",3,"%"],["Range",4,""],["Core shield",1,""],["Particle slow",1.5,"%"]];
+const val=e=>SK[(e-1)%6][1]*(1+(sock[e]||0));
+const bonus=k=>{let t=0;for(let e=k+1;e<=z;e+=6)t+=val(e);return t};
+const gain=()=>1+bonus(1)/100;
+const maxShield=()=>5+bonus(4);
+const rate=()=>orbs.reduce((t,o)=>t+.1*gates*3**(o.n-1),0)*gain();
+const name=e=>EL[e-1]||"E"+e;
 function save(){
- const v=encodeURIComponent(JSON.stringify({c:Math.floor(coins),h:gates,p:orbs.map(o=>o.n),b:best,d:dmg,z,k:kills}));
+ const v=encodeURIComponent(JSON.stringify({c:Math.floor(coins),h:gates,p:orbs.map(o=>o.n),b:best,d:dmg,z,w:wave,top,ch:charges,s:sock,sh:shield,t:Date.now()}));
  document.cookie="energyorbs="+v+"; max-age=34560000; path="+location.pathname+"; SameSite=Lax";
 }
 try{
  const m=document.cookie.match(/(?:^|; )energyorbs=([^;]*)/);
  if(m){const d=JSON.parse(decodeURIComponent(m[1]));coins=+d.c||0;gates=+d.h||1;orbs=d.p.map((n,i)=>({n,x:(i*.618)%1,w:0}));
-  best=d.b||Math.max(1,...d.p);dmg=d.d||0;z=d.z||1;kills=d.k||0}
+  best=d.b||Math.max(1,...d.p);dmg=d.d||0;z=d.z||1;wave=d.w||1;top=d.top||z;charges=d.ch||0;sock=d.s||{};shield=d.sh||maxShield();
+  // offline earnings from the UTC timestamp, up to 8 hours
+  const away=d.t?Math.min(28800,Math.max(0,(Date.now()-d.t)/1000)):0,got=rate()*away*.5;
+  if(got>=1){coins+=got;note="While away: +"+fmt(got)+" ⚡"}}
 }catch(e){}
+left=wave<5?10+2*wave:1;
 
 // prices rise with each new highest orb after 3
 const step=()=>Math.max(0,best-3);
@@ -76,6 +91,7 @@ function merge(){
 }
 function ui(){
  const g=gateCost(),set=(id,on,t)=>{$(id).disabled=!on;$(id).lastChild.textContent=t};
+ $("info").textContent="Wave "+wave+"/5 · Shield "+Math.max(0,shield)+(note?" · "+note:"");
  $("coins").textContent="⚡ "+fmt(coins);
  set("add",canAdd(),room()?"Cost: "+fmt(addCost()):"Leyline full");
  set("maxadd",canAdd(),"Cost: "+fmt(addCost())+" each");
@@ -92,31 +108,56 @@ act("maxmerge",()=>{while(canMerge())merge()});
 act("dmg",()=>{if(coins>=dmgCost()){coins-=dmgCost();dmg++}});
 act("gate",()=>{const g=gateCost();if(g!==null&&coins>=g){coins-=g;gates++}});
 
+function skills(){
+ $("ch").textContent="Skill charges: "+charges+". Tap a skill to socket one (max 3).";
+ $("list").innerHTML="";
+ for(let e=1;e<=Math.max(118,top);e++){
+  const b=document.createElement("button"),[n,,u]=SK[(e-1)%6],k=sock[e]||0;
+  b.textContent=e+". "+name(e)+": "+n+" +"+val(e)+u+" "+"●".repeat(k)+"○".repeat(3-k)+(z>=e?" · Active":" · Inactive");
+  b.disabled=e>top||!charges||k>=3;
+  b.onclick=()=>{sock[e]=k+1;charges--;save();skills()};
+  $("list").appendChild(b);
+ }
+}
+$("openU").onclick=()=>$("up").hidden=false;
+$("openS").onclick=()=>{skills();$("sk").hidden=false};
+document.querySelectorAll(".x").forEach(b=>b.onclick=()=>$("up").hidden=$("sk").hidden=true);
 const at=x=>{const a=x*Math.PI*2;return[300+190*Math.cos(a),300+190*Math.sin(a)]};
+function next(w){wave=w;foes=[];left=w<5?10+2*w:1;if(w===1)shield=maxShield()}
 function tick(now){
  const dt=Math.min(.05,(now-last)/1000);last=now;
+ if(!$("up").hidden||!$("sk").hidden){requestAnimationFrame(tick);return}
  spawn-=dt;
- if(spawn<=0&&foes.length<50){
-  spawn=.5;const a=Math.random()*7,hp=1.4**(z-1)*2;
-  foes.push({x:300+330*Math.cos(a),y:300+330*Math.sin(a),a,hp});
+ if(spawn<=0&&left>0&&foes.length<50){
+  spawn=.6;left--;
+  const boss=wave===5,roll=Math.random();
+  // [hp, speed, colour, size]
+  const T=boss?[15,18,"#e14bff",22]:wave>2&&roll<.2?[3,25,"#ffb46b",13]:wave>1&&roll<.5?[.6,70,"#8fd6ff",7]:[1,40,"#fff",9];
+  const a=Math.random()*7;
+  foes.push({x:300+330*Math.cos(a),y:300+330*Math.sin(a),a,hp:2*1.35**(z-1)*(1+.15*(wave-1))*T[0],v:T[1],col:T[2],r:T[3],boss});
  }
  orbs.forEach(o=>{
   const old=o.x;o.x+=.1*dt;
-  for(let g=0;g<gates;g++){const m=(g/gates+.25)%1;if(old<m&&o.x>=m)coins+=3**(o.n-1)}
+  for(let g=0;g<gates;g++){const m=(g/gates+.25)%1;if(old<m&&o.x>=m)coins+=3**(o.n-1)*gain()}
   o.x%=1;o.w-=dt;
   if(o.w>0)return;
-  const[x,y]=at(o.x);let t,near=170;
+  const[x,y]=at(o.x);let t,near=Math.min(330,170+bonus(3));
   foes.forEach(f=>{const d=Math.hypot(f.x-x,f.y-y);if(f.hp>0&&d<near){near=d;t=f}});
   if(!t)return;
-  o.w=.8;t.hp-=2.5**(o.n-1)*(1+.25*dmg);arcs.push({x,y,tx:t.x,ty:t.y,t:now});
-  if(t.hp<=0){coins+=z;if(++kills>=20){kills=0;z++}}
+  o.w=.8/(1+bonus(2)/100);t.hp-=2.5**(o.n-1)*(1+.25*dmg)*(1+bonus(0)/100);arcs.push({x,y,tx:t.x,ty:t.y,t:now});
+  if(t.hp<=0)coins+=z*gain()*(t.boss?20:1);
  });
+ const slow=1-Math.min(.5,bonus(5)/100);
+ let drop=false,won=false;
  foes=foes.filter(f=>{
-  f.x-=Math.cos(f.a)*40*dt;f.y-=Math.sin(f.a)*40*dt;
-  if(f.hp<=0)return false;
-  if(Math.hypot(f.x-300,f.y-300)<45){kills=Math.max(0,kills-3);return false}
+  f.x-=Math.cos(f.a)*f.v*slow*dt;f.y-=Math.sin(f.a)*f.v*slow*dt;
+  if(f.hp<=0){won=won||f.boss;return false}
+  if(Math.hypot(f.x-300,f.y-300)<45){if(f.boss||--shield<=0)drop=true;return false}
   return true;
  });
+ if(drop){z=Math.max(1,z-1);next(1);note="Leak! Dropped to "+name(z)}
+ else if(won){z++;note="Created "+name(z);if(z>top){top=z;charges++;note+=" · +1 skill charge"}next(1)}
+ else if(!left&&!foes.length){next(wave+1);note=wave===5?"Antimatter incoming!":""}
  if(!orbs.length&&coins<addCost())coins=Math.min(addCost(),coins+3*dt);
  ui();draw(now);
  if(now-saved>2000){save();saved=now}
@@ -128,10 +169,10 @@ function draw(now){
  ctx.fillStyle="#ffe066";
  for(let g=0;g<gates;g++){const[x,y]=at(g/gates+.25);ctx.fillRect(x-30,y-6,10,12);ctx.fillRect(x+20,y-6,10,12);ctx.fillRect(x-30,y-1,60,3)}
  ctx.beginPath();ctx.arc(300,300,45,0,7);ctx.fillStyle="#17224a";ctx.fill();ctx.lineWidth=5;ctx.strokeStyle="#4fd6d9";ctx.stroke();
- ctx.beginPath();ctx.arc(300,300,54,-1.57,-1.57+kills/20*6.283);ctx.strokeStyle="#ffe066";ctx.stroke();
+ ctx.beginPath();ctx.arc(300,300,54,-1.57,-1.57+(wave-1)/5*6.283);ctx.strokeStyle="#ffe066";ctx.stroke();
  ctx.fillStyle="#fff";ctx.font="800 34px sans-serif";ctx.fillText(EL[z-1]||"E"+z,300,296);
  ctx.font="16px sans-serif";ctx.fillText(z,300,324);
- foes.forEach(f=>{ctx.beginPath();ctx.ellipse(f.x,f.y,9,4,f.a,0,7);ctx.fill()});
+ foes.forEach(f=>{ctx.fillStyle=f.col;ctx.beginPath();ctx.ellipse(f.x,f.y,f.r,f.r*.45,f.a,0,7);ctx.fill()});
  arcs=arcs.filter(a=>now-a.t<150);
  ctx.lineWidth=3;ctx.strokeStyle="#9ff4ff";
  arcs.forEach(a=>{ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo((a.x+a.tx)/2+Math.random()*30-15,(a.y+a.ty)/2+Math.random()*30-15);ctx.lineTo(a.tx,a.ty);ctx.stroke()});
