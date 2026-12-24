@@ -244,7 +244,8 @@ body{font-size:10pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 <script>window.addEventListener("error",function(e){var a=document.getElementById("app");if(a&&!a.innerHTML)a.innerHTML='<div class="panel"><h2 style="margin-top:0">The quiz could not load</h2><p>Part of this page is out of date or cached. Refresh the page. If it still shows this, all of these files need to be uploaded together: Compatibility_Quiz.html, compatibility-core.js, iis-pdf.js and iis-save.js.</p><p class="stepl">Technical detail: '+String(e.message).replace(/[<>&]/g,"")+"</p></div>"});</script>
 <script src="iis-save.js?v=4"></script>
 <script src="compatibility-core.js?v=16"></script>
-<script src="iis-pdf.js?v=2"></script>
+<script src="iis-pdf.js?v=3"></script>
+<script src="iis-extra-core.js?v=4"></script>
 <script>
 /* Average seconds per question, used for the time estimate on the first screen. Change it once you have timed a few real people. */
 var SECS_PER_Q=10;
@@ -393,7 +394,7 @@ function results(){
  function bar(x){return'<div class="rbar noprint">'+x+'</div>'}
  var back='<button class="btn alt" data-rs="home">Back</button>';
  if(rs==="send"){
-  var inner=s1?'<h2>Send my results</h2><p>They open your link and can compare right away. Nothing is stored on a server.</p><button class="btn wide" data-share="1">Send my link</button><button class="btn alt wide" data-copy="link">Copy link</button><button class="btn alt wide" data-file="1">Save results as a file</button><details><summary>Show my code</summary><input type="text" id="code" readonly value="'+esc(code())+'" aria-label="Your result code" onfocus="this.select()"><div class="btns"><button class="btn alt" data-copy="code">Copy code</button></div><p class="stepl">The code carries every question you answered, which is why it can be long. If it is awkward to paste, save your results as a file instead. The file holds exactly the same thing. The code also works as a bookmark: paste it into Back up or restore my progress on any device and your answers come back.</p></details><p class="note"><b>Anyone with this code or link can read every answer in it.</b> You never have to share it, and nobody should pressure you to.</p>'+IISSave.panelHtml({btn:"btn alt"}).replace('placeholder="IIS2-P-…"','placeholder="IIS3-P-…"')+'<p class="err" id="cm" role="status"></p><button class="btn alt wide" data-rs="compare">Compare with theirs next</button>'+(sd.length?'<button class="btn alt wide" data-go="hub">Add extra topics first</button>':'')
+  var inner=s1?'<h2>Send my results</h2><p>They open your link and can compare right away. Nothing is stored on a server.</p><button class="btn wide" data-share-all="1">Share my results</button><button class="btn alt wide" data-file="1">Save results as a file</button><details><summary>Show my code</summary><input type="text" id="code" readonly value="'+esc(code())+'" aria-label="Your result code" onfocus="this.select()"><div class="btns"><button class="btn alt" data-copy="code">Copy code</button></div><p class="stepl">The code carries every question you answered, which is why it can be long. If it is awkward to paste, save your results as a file instead. The file holds exactly the same thing. The code also works as a bookmark: paste it into Back up or restore my progress on any device and your answers come back.</p></details><p class="note"><b>Anyone with this code or link can read every answer in it.</b> You never have to share it, and nobody should pressure you to.</p>'+IISSave.panelHtml({btn:"btn alt"}).replace('placeholder="IIS2-P-…"','placeholder="IIS3-P-…"')+'<p class="err" id="cm" role="status"></p><button class="btn alt wide" data-rs="compare">Compare with theirs next</button>'+(sd.length?'<button class="btn alt wide" data-go="hub">Add extra topics first</button>':'')
   :'<h2>Check what you share</h2><p>Private topics stay out of your code unless you switch them on.</p>'+snap(t)+'<p class="note" id="incl">'+inNote()+'</p>'+(IC.GKEYS.map(function(g){return incBox(g,esc(IC.GROUPS[g].inc))}).join("")||'<p class="stepl">You have no private answers to include.</p>');
   h='<div class="panel"><p class="stepl">Send my results</p><ol class="rdots"><li class="'+(s1?"ok":"on")+'"><b>'+(s1?"✓":"1")+'</b>Check</li><li class="'+(s1?"on":"")+'"><b>2</b>Send</li></ol>'+inner+'</div>'+bar(s1?'<button class="btn alt" data-rsb="1">Back</button><button class="btn" data-rs="home">Done</button>':back+'<button class="btn" data-rsn="1">Looks right</button>');
  }else if(rs==="mail"){
@@ -487,5 +488,6 @@ IISPDF.provide(function(){
   summary:"My needs:\n"+list(needs)+"\n\nMy hard lines:\n"+list(hard)+"\n\nEvery answer and my result code are in the PDF.",blocks:b}});
 load();hashIn();draw();
 </script>
+<script src="iis-share.js?v=1"></script>
 </body>
 </html>

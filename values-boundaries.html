@@ -165,8 +165,10 @@ textarea{min-height:70px}button.btn{border:0;cursor:pointer;font-family:var(--ac
 </main>
 <footer class="site-footer"><div class="wrap">&copy; Internal Ink Softworks</div></footer>
 <a class="report-tab" href="feedback.html"><span class="long">Report an issue / Request a change</span><span class="short">Report / Request</span></a>
-<script src="iis-pdf.js?v=2"></script>
-<script src="iis-extra-core.js?v=3"></script>
+<script src="iis-save.js?v=4"></script>
+<script src="compatibility-core.js?v=16"></script>
+<script src="iis-pdf.js?v=3"></script>
+<script src="iis-extra-core.js?v=4"></script>
 <script>
 "use strict";
 var app=document.getElementById("app");
@@ -207,7 +209,7 @@ IISPDF.provide(function(){var b=[{h1:"My values and boundaries"},{h2:"My top val
  groups().concat([["My boundaries in words",lines()]]).forEach(function(g){b.push({h2:g[0]});g[1].forEach(function(x){b.push({p:"• "+x})})});
  return{file:"values-and-boundaries.pdf",subject:"My values and boundaries",summary:"My top values: "+(st.top.join(", ")||"none chosen"),blocks:b}});
 
-function tools(){return'<div class="btns noprint"><button class="btn" data-act="results">See my results</button><button class="btn alt" data-act="save">Save to a file</button><label class="btn alt" style="cursor:pointer">Open a saved file<input type="file" id="file" accept=".json" hidden></label><button class="btn alt" data-act="erase">Erase my answers</button></div>'}
+function tools(){return'<div class="btns noprint"><button class="btn" data-act="results">See my results</button><button type="button" class="btn" data-share-all="1">Share my results</button><button class="btn alt" data-act="save">Save to a file</button><label class="btn alt" style="cursor:pointer">Open a saved file<input type="file" id="file" accept=".json" hidden></label><button class="btn alt" data-act="erase">Erase my answers</button></div>'}
 app.addEventListener("click",function(e){var b=e.target.closest("button[data-act]");if(!b)return;var a=b.dataset.act;
  if(a==="save")dl(FILE,{kind:KIND,data:st});
  else if(a==="erase"){if(confirm("Erase every answer on this page?")){try{localStorage.removeItem(KEY)}catch(x){}location.reload()}}
@@ -217,5 +219,6 @@ app.addEventListener("change",function(e){var t=e.target;if(t.id!=="file"||!t.fi
  rd.onload=function(){try{var j=JSON.parse(rd.result);if(j.kind!==KIND)throw 0;st=Object.assign(blank(),j.data);store(KEY,st);draw()}catch(x){alert("That file is not a saved file from this quiz.")}};rd.readAsText(t.files[0])});
 draw();
 </script>
+<script src="iis-share.js?v=1"></script>
 </body>
 </html>

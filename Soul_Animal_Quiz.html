@@ -250,7 +250,9 @@ body{font-size:10pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 <script>window.addEventListener("error",function(e){var a=document.getElementById("app");if(a&&!a.innerHTML)a.innerHTML='<div class="panel"><h2 style="margin-top:0">The quiz could not load</h2><p>Part of this page is out of date or cached. Refresh the page. If it still shows this, upload iis-save.js, iis-pdf.js, soul-core.js and this page together.</p></div>'});</script>
 <script src="iis-save.js?v=4"></script>
 <script src="soul-core.js?v=3"></script>
-<script src="iis-pdf.js?v=1"></script>
+<script src="compatibility-core.js?v=16"></script>
+<script src="iis-pdf.js?v=3"></script>
+<script src="iis-extra-core.js?v=4"></script>
 <script src="iis-tally.js?v=1"></script>
 <script>
 var LQ=[
@@ -388,7 +390,7 @@ function results(){
  var rs=st.rs||"home",R=compute(),a=R.top.a,cd=code(),h="",back='<button class="btn alt" data-rs="home">Back</button>';
  function bb(x){return'<div class="rbar noprint">'+x+'</div>'}
  if(rs==="send"){
-  h='<div class="panel"><h2 style="margin-top:0">Send my results</h2><p>Your code holds your four personality readings, your sixteen style readings and your animal. It holds no name, email or age. Your code itself is not stored on a server.</p><button class="btn wide" data-share="1">Send my link</button><button class="btn alt wide" data-copy="link">Copy link</button><button class="btn alt wide" data-copy="code">Copy code</button><details><summary>Show my code</summary><input type="text" id="code" readonly value="'+esc(cd)+'"></details><p class="stepl" id="cm" role="status">'+esc(st.copied)+'</p></div>'+bb(back)}
+  h='<div class="panel"><h2 style="margin-top:0">Send my results</h2><p>Your code holds your four personality readings, your sixteen style readings and your animal. It holds no name, email or age. Your code itself is not stored on a server.</p><button class="btn wide" data-share-all="1">Share my results</button><button class="btn alt wide" data-copy="link">Copy Soul Animal link only</button><button class="btn alt wide" data-copy="code">Copy code</button><details><summary>Show my code</summary><input type="text" id="code" readonly value="'+esc(cd)+'"></details><p class="stepl" id="cm" role="status">'+esc(st.copied)+'</p></div>'+bb(back)}
  else if(rs==="compare"){
   h='<div class="panel"><h2 style="margin-top:0">Compare with theirs</h2><p>Paste the Soul Animal code or link they sent you. The compare page opens with both filled in, and your Compatibility Quiz result comes along if it is saved on this device.</p><label for="fc"><b>Their code or link</b></label><input type="text" id="fc" placeholder="IISA2-…" autocomplete="off" spellcheck="false"><p class="err" role="alert">'+esc(st.msg)+'</p><button class="btn wide" data-compare="1">Open the comparison</button></div>'+bb(back)}
  else if(rs==="mail"){h=IISPDF.panel()+bb(back)}
@@ -498,5 +500,6 @@ if(ready())st.view="res";
 draw();
 
 </script>
+<script src="iis-share.js?v=1"></script>
 </body>
 </html>
