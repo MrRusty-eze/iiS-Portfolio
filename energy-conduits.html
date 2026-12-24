@@ -1,142 +1,110 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Cold Crossings: Energy Conduits</title>
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Internal Ink Softworks">
-<meta property="og:title" content="Cold Crossings: Energy Conduits">
-<meta property="og:description" content="Play Energy Conduits: merge charge and train 15 body pathways without overloading them.">
-<meta property="og:url" content="https://mrrusty-eze.github.io/iiS_Productions/energy-conduits.html">
+<title>SushiTrain</title>
+<meta name="description" content="An endless sushi merge game.">
+<meta property="og:title" content="SushiTrain">
+<meta property="og:description" content="An endless sushi merge game.">
 <meta property="og:image" content="https://mrrusty-eze.github.io/iiS_Productions/logo.png">
-<meta name="twitter:card" content="summary">
-<meta name="description" content="Play Energy Conduits: merge charge and train 15 body pathways without overloading them.">
 <link rel="icon" href="logo.png">
 <link rel="stylesheet" href="report-tab.css?v=2">
-<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eef2f7;--panel:#fff;--ink:#14213d;--mute:#52607a;--line:#c5cfdf;--accent:#0b7f8c;--hot:#b3261e;box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d1326;--panel:#18213b;--ink:#e8eefb;--mute:#9eabc7;--line:#33405f;--accent:#4fd6d9;--hot:#ff7a6e;color-scheme:dark}}
-:root[data-theme=dark]{--bg:#0d1326;--panel:#18213b;--ink:#e8eefb;--mute:#9eabc7;--line:#33405f;--accent:#4fd6d9;--hot:#ff7a6e;color-scheme:dark}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Exo 2",system-ui,sans-serif}
-main{max-width:30rem;margin:auto;padding:1rem}
-h1{font-size:1.7rem;font-weight:800;margin:.3rem 0}
-p{margin:.4rem 0;color:var(--mute)}
-a{color:var(--accent)}
-ul{list-style:none;padding:0}
-li a{display:flex;justify-content:space-between;gap:1rem;padding:.75rem 0;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink);font-weight:600}
-li span{color:var(--mute);font-weight:400;text-align:right}
-button{font:600 .95rem "Exo 2",system-ui,sans-serif;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:.5rem;padding:.65rem}
-button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
-button:disabled{opacity:.4}
-.row{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem;margin:.5rem 0}
-.acts{grid-template-columns:1fr 1fr}
+:root{color-scheme:dark}
+body{margin:0;background:#1d2733;color:#f6efe2;font:16px/1.4 system-ui,sans-serif}
+main{max-width:30rem;margin:auto;padding:.8rem}
+a.back{color:#8fd6c8}
+header{display:flex;justify-content:space-between;align-items:center;gap:.5rem}
+h1{font-size:1.5rem;margin:.4rem 0}
+#coins{background:#ffd75e;color:#1d2733;border-radius:2rem;padding:.3rem .8rem;font-weight:800}
 canvas{width:100%;display:block}
-meter{width:100%}
-#msg{min-height:2.8em;color:var(--ink)}
-:root:root:root{--bg:#090d1f;--panel:#1b2547;--ink:#eef3ff;--mute:#a7b4da;--line:#3d4c82;--accent:#4fd6d9;color-scheme:dark}
-body{background:radial-gradient(circle at 50% 30%,#1b2a5c,#090d1f 70%) fixed}
-main{padding:.7rem}
-.hud{display:flex;justify-content:space-between;align-items:center;gap:.5rem}
-.hud a{text-decoration:none;border:2px solid var(--line);border-radius:.6rem;padding:.3rem .7rem;font-weight:800}
-.hud h1{font-size:1.2rem;flex:1}
-.coin{background:#ffe066;color:#14213d;border-radius:2rem;padding:.3rem .8rem;font-weight:800;font-variant-numeric:tabular-nums}
-button{border-width:2px;border-bottom-width:5px;border-radius:.8rem;font-weight:800}
-button:active:enabled{transform:translateY(3px);border-bottom-width:2px}
-.acts button{min-height:3.6rem}
-#draw{background:#0b7f8c}#merge{background:#6445c4}#gate{background:#935a0c}#surge{background:#b3261e}
-canvas{border:2px solid var(--line);border-radius:1.2rem;background:#0d1430}
-meter{height:1.1rem}
-.bar{display:flex;align-items:center;gap:.6rem;margin:.4rem 0;font-weight:800}.bar meter{flex:1}
-#stat{display:flex;justify-content:space-between;color:var(--ink)}
-#msg{min-height:1.5em;text-align:center}
-</style></head><body><p style="max-width:30rem;margin:auto;padding:.7rem .7rem 0"><a href="demos.html">&larr; All demos</a></p>
-<main id="app"></main>
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
+button{font:800 .95rem system-ui,sans-serif;color:#fff;border:0;border-bottom:5px solid #0006;border-radius:.8rem;padding:.6rem .2rem;min-height:4.2rem}
+button span{display:block;font-weight:600;font-size:.85rem}
+button:disabled{opacity:.4}
+#add{background:#c8463d}#merge{background:#5b4bb7}#chef{background:#8a6212}
+</style></head><body>
+<main>
+<a class="back" href="demos.html">&larr; All demos</a>
+<header><h1>SushiTrain</h1><div id="coins"></div></header>
+<canvas id="c" width="600" height="600" role="img" aria-label="Sushi plates riding a looping train track"></canvas>
+<div class="acts">
+<button id="add">Add sushi<span></span></button>
+<button id="merge">Merge<span></span></button>
+<button id="chef">Add chef<span></span></button>
+</div>
+</main>
 <a class="report-tab" href="feedback.html?f=energy-conduits.html"><span class="long">Report an issue / Request a change</span><span class="short">Report / Request</span></a>
 <script>
-// name, B,C,H,S ratings, capacity, flow, tolerance, specialty, restriction
-const P=[
-["Brain",0,2,0,3,3,4,1,"Focus and perception","Overload costs memory"],
-["Spine",2,2,0,2,5,4,3,"Main trunk line","Failure locks the body below"],
-["Peripheral nerves",1,3,0,2,2,5,2,"Fast, precise output","Burns out into numbness"],
-["Lungs",1,2,1,1,3,3,3,"Intake and rhythm","Stops if breath breaks"],
-["Heart",2,1,2,0,4,4,1,"Circulates charge","Overload risks arrest"],
-["Blood vessels",2,1,3,0,4,4,3,"Carries energy widely","Slow to shut off"],
-["Lymphatic",0,0,3,1,3,1,2,"Cleansing","Overuse risks mutation"],
-["Marrow",1,0,3,0,4,1,3,"Deep regeneration","Very slow"],
-["Bones",3,0,0,1,5,1,4,"Storage and hardening","Can fracture"],
-["Muscles",3,1,0,0,3,3,4,"Burst strength","Tears and exhaustion"],
-["Tendons",3,1,0,0,2,5,3,"Speed and snap","Can rupture"],
-["Ligaments",3,0,0,0,2,2,5,"Joint stability","Heals poorly"],
-["Fascia",2,1,1,2,3,3,3,"Links paths together","Leaks power"],
-["Skin",2,2,0,2,2,3,4,"Shielding and contact","Burns"],
-["Endocrine glands",2,0,1,0,2,4,1,"Temporary surge","Instability, then a crash"]];
-const USE=["Body","Cast","Heal","Sense"],HUE=["#4fd6d9","#7aa2ff","#b58cff","#ff8fc7","#ffb057","#ffe066"];
-const slug=p=>p[0].toLowerCase().replace(/ /g,"-"),app=document.getElementById("app"),saved={};
-let p,s,$=id=>document.getElementById(id),last=0;
-function fresh(p){return{e:30,total:0,orbs:[],gates:1,strain:0,surge:0,down:0,use:[1,2,3,4].reduce((b,i)=>p[i]>p[b]?i:b,1),note:"Draw charge to start the loop."}}
-function show(){
- p=P.find(x=>slug(x)===location.hash.slice(1));
- if(!p){app.innerHTML="<h1>Energy conduits</h1><p>Pick a pathway to train.</p><ul>"+P.map(x=>`<li><a href="#${slug(x)}">${x[0]}<span>${x[8]}</span></a></li>`).join("")+"</ul>";return}
- s=saved[p[0]]||(saved[p[0]]=fresh(p));
- s.pops=[];app.innerHTML=`<div class="hud"><a href="#home" aria-label="All pathways">‹</a><h1>${p[0]}</h1><span class="coin" id="coin"></span></div>
- <p id="stat"></p><div class="row">${USE.map((u,i)=>`<button data-u="${i+1}" ${p[i+1]?"":"disabled"}>${u} ${p[i+1]||"locked"}</button>`).join("")}</div>
- <canvas id="c" width="600" height="600" role="img" aria-label="Energy loop"></canvas>
- <label class="bar">Strain <meter id="m" min="0" max="100" high="70" low="40" optimum="0"></meter></label><p id="msg" aria-live="polite"></p>
- <div class="row acts"><button id="draw">Draw charge (10)</button><button id="merge">Merge a pair</button><button id="gate">Add focus gate (60)</button><button id="surge">Surge</button></div><p>${p[8]}. Restriction: ${p[9].toLowerCase()}. Capacity ${p[5]}, flow ${p[6]}, tolerance ${p[7]} (out of 5).</p>`;
- app.querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>{s.use=+b.dataset.u;ui()});
- $("draw").onclick=()=>{s.e-=10;s.orbs.push({t:0,x:0});s.note="Charge is in the loop.";ui()};
- $("merge").onclick=()=>{const [i,j]=pair();s.orbs[i].t++;s.orbs.splice(j,1);s.note="Merged. Higher charge earns more.";ui()};
- $("gate").onclick=()=>{s.e-=60;s.gates++;ui()};
- $("surge").onclick=()=>{s.surge=2;s.strain+=36-p[7]*5;ui()};
- ui();
+const $=id=>document.getElementById(id),ctx=$("c").getContext("2d");
+const COL=["#8fd6c8","#8fb4ff","#c3a1ff","#ff9dc4","#ffb46b","#ffe066"];
+const fmt=n=>new Intl.NumberFormat("en",{notation:"compact",maximumFractionDigits:1}).format(Math.floor(n));
+let coins=30,chefs=1,plates=[],pops=[],last=0,saved=0;
+
+// progress is kept in a cookie on this device
+function save(){
+ const v=encodeURIComponent(JSON.stringify({c:Math.floor(coins),h:chefs,p:plates.map(o=>o.n)}));
+ document.cookie="sushitrain="+v+"; max-age=34560000; path="+location.pathname+"; SameSite=Lax";
 }
-function pair(){for(let i=0;i<s.orbs.length;i++)for(let j=i+1;j<s.orbs.length;j++)if(s.orbs[i].t===s.orbs[j].t&&s.orbs[i].t<5)return[i,j]}
+try{
+ const m=document.cookie.match(/(?:^|; )sushitrain=([^;]*)/);
+ if(m){const d=JSON.parse(decodeURIComponent(m[1]));coins=+d.c||0;chefs=+d.h||1;plates=d.p.map((n,i)=>({n,x:(i*.618)%1}))}
+}catch(e){}
+
+const chefCost=()=>chefs<6?60*4**(chefs-1):null;
+function pair(){for(let i=0;i<plates.length;i++)for(let j=i+1;j<plates.length;j++)if(plates[i].n===plates[j].n)return[i,j]}
 function ui(){
- const off=s.down>0;
- $("draw").disabled=off||s.e<10||s.orbs.length>=2+p[5]*2;
- $("merge").disabled=off||!pair();
- $("gate").disabled=off||s.e<60||s.gates>=3;
- $("surge").disabled=off;
- app.querySelectorAll("[data-u]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.u===s.use));
- $("coin").textContent="⚡ "+Math.floor(s.e);
- const st=`<span>Orbs ${s.orbs.length}/${2+p[5]*2}</span><span>Mastery ${Math.min(100,Math.floor(s.total/20))}%</span>`;if($("stat").innerHTML!==st)$("stat").innerHTML=st;
- $("m").value=s.strain;$("msg").textContent=s.note;
+ const cost=chefCost(),full=plates.length>=10&&pair();
+ $("coins").textContent="🪙 "+fmt(coins);
+ $("add").disabled=coins<10||!!full;
+ $("add").lastChild.textContent=full?"Train full":"Cost: 10";
+ $("merge").disabled=!pair();
+ $("merge").lastChild.textContent="Cost: free";
+ $("chef").disabled=cost===null||coins<cost;
+ $("chef").lastChild.textContent=cost===null?"All hired":"Cost: "+fmt(cost);
 }
-// point on a rounded loop, x from 0 to 1
+function act(fn){fn();ui();save()}
+$("add").onclick=()=>act(()=>{coins-=10;plates.push({n:1,x:Math.random()})});
+$("merge").onclick=()=>act(()=>{
+ const [i,j]=pair(),o=plates[i];o.n++;o.merged=performance.now();plates.splice(j,1);
+});
+$("chef").onclick=()=>act(()=>{coins-=chefCost();chefs++});
+
 const at=x=>{const a=x*Math.PI*2,q=v=>Math.sign(v)*Math.abs(v)**.6;return[300+232*q(Math.cos(a)),300+232*q(Math.sin(a))]};
-function draw(){
- const c=$("c").getContext("2d"),css=getComputedStyle(document.body);
- c.clearRect(0,0,600,600);const now=performance.now()/1000,col=s.down>0?"#ff5a4f":"#4fd6d9";
- for(let i=0;i<30;i++){c.fillStyle=`rgba(190,210,255,${.2+.2*Math.sin(now*2+i)})`;c.fillRect(i*197%600,i*331%600,3,3)}
- c.beginPath();for(let i=0;i<=100;i++)c.lineTo(...at(i/100));c.closePath();
- c.shadowColor=col;c.shadowBlur=30;c.lineWidth=56;c.strokeStyle=col;c.stroke();c.shadowBlur=0;
- c.lineWidth=46;c.strokeStyle="#17224a";c.stroke();
- c.lineWidth=5;c.strokeStyle=col;c.setLineDash([14,26]);c.lineDashOffset=-now*(s.surge>0?160:60);c.stroke();c.setLineDash([]);
- const r=100+Math.sin(now*3)*6,g2=c.createRadialGradient(300,300,10,300,300,r);g2.addColorStop(0,col);g2.addColorStop(1,"transparent");c.fillStyle=g2;c.beginPath();c.arc(300,300,r,0,7);c.fill();
- c.textAlign="center";c.textBaseline="middle";
- for(let g=0;g<s.gates;g++){const[x,y]=at(g/s.gates+.25);c.shadowColor="#ffe066";c.shadowBlur=18;c.fillStyle="#ffe066";c.fillRect(x-40,y-8,13,16);c.fillRect(x+27,y-8,13,16);c.fillRect(x-40,y-2,80,4);c.shadowBlur=0}
- s.orbs.forEach(o=>{const[x,y]=at(o.x);c.shadowColor=HUE[o.t];c.shadowBlur=22;c.fillStyle=HUE[o.t];c.beginPath();c.arc(x,y,21+o.t*2,0,7);c.fill();c.shadowBlur=0;c.fillStyle="#0d1326";c.font="800 18px sans-serif";c.fillText(o.t+1,x,y)});
- c.fillStyle=css.color;c.font="800 34px sans-serif";c.fillText(s.down>0?"Overloaded":USE[s.use-1]+" x"+p[s.use],300,300);
- s.pops=s.pops.filter(n=>now-n.at<1);c.font="800 28px sans-serif";c.fillStyle="#ffe066";s.pops.forEach(n=>c.fillText("+"+n.v,n.x,n.y-34-(now-n.at)*40));
+function draw(now){
+ ctx.clearRect(0,0,600,600);
+ ctx.beginPath();for(let i=0;i<=100;i++)ctx.lineTo(...at(i/100));ctx.closePath();
+ ctx.lineWidth=70;ctx.strokeStyle="#56657a";ctx.stroke();
+ ctx.lineWidth=58;ctx.strokeStyle="#313f52";ctx.setLineDash([6,18]);ctx.stroke();
+ ctx.lineDashOffset=-now/20;ctx.lineWidth=4;ctx.strokeStyle="#8fd6c8";ctx.stroke();ctx.setLineDash([]);ctx.lineDashOffset=0;
+ ctx.textAlign="center";ctx.textBaseline="middle";
+ ctx.font="44px sans-serif";
+ for(let g=0;g<chefs;g++){const[x,y]=at(g/chefs+.25);ctx.fillText("🧑‍🍳",300+(x-300)*.66,300+(y-300)*.66)}
+ plates.forEach(o=>{
+  const[x,y]=at(o.x),r=now-o.merged<250?44:34;
+  ctx.fillStyle=COL[(o.n-1)%COL.length];ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();
+  ctx.fillStyle="#1d2733";ctx.font="30px sans-serif";ctx.fillText("🍣",x,y-9);
+  ctx.font="800 22px sans-serif";ctx.fillText(o.n,x,y+19);
+ });
+ ctx.font="800 26px sans-serif";ctx.fillStyle="#ffd75e";
+ pops=pops.filter(p=>now-p.t<900);
+ pops.forEach(p=>ctx.fillText("+"+fmt(p.v),p.x,p.y-40-(now-p.t)/25));
 }
 function tick(now){
  const dt=Math.min(.05,(now-last)/1000);last=now;
- if(p){
-  if(s.down>0){s.down-=dt;if(s.down<=0){s.strain=0;s.note="Path recovered."}}
-  else{
-   const v=(.04+p[6]*.025)*(s.surge>0?2:1);s.surge-=dt;
-   s.orbs.forEach((o,i)=>{if(!o.placed){o.x=(i*.618)%1;o.placed=1}
-    const old=o.x;o.x+=v*dt;
-    for(let g=0;g<s.gates;g++){const m=(g/s.gates+.25)%1;if((old<m&&o.x>=m)){const gain=3**o.t*p[s.use];s.e+=gain;s.total+=gain;const[x,y]=at(m);s.pops.push({v:gain,x,y:Math.max(y,80),at:now/1000})}}
-    o.x%=1});
-   s.strain=Math.max(0,s.strain-p[7]*2*dt);
-   if(s.strain>=100){s.down=6;s.strain=100;s.orbs.pop();s.note=p[9]+". One orb lost while the path recovers."}
-   // stuck with no orbs and no energy: let breath refill
-   if(!s.orbs.length&&s.e<10)s.e+=3*dt;
+ plates.forEach(o=>{
+  const old=o.x;o.x+=.1*dt;
+  for(let g=0;g<chefs;g++){
+   const m=(g/chefs+.25)%1;
+   if(old<m&&o.x>=m){const v=3**(o.n-1),[x,y]=at(m);coins+=v;pops.push({v,x,y:Math.max(y,80),t:now})}
   }
-  ui();draw();
- }
+  o.x%=1;
+ });
+ // never get stuck with nothing on the train
+ if(!plates.length&&coins<10)coins=Math.min(10,coins+3*dt);
+ ui();draw(now);
+ if(now-saved>2000){save();saved=now}
  requestAnimationFrame(tick);
 }
-addEventListener("hashchange",()=>{show();scrollTo(0,0)});show();requestAnimationFrame(tick);
+addEventListener("pagehide",save);
+ui();requestAnimationFrame(tick);
 </script></body></html>
