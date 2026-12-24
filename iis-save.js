@@ -17,7 +17,7 @@
   var PREFIXES = ["iis-", "story:"], mem = {}, store = null, ok = false, asked = false, codeHandler = null;
   try { store = window.localStorage; store.setItem("__iis_t", "1"); store.removeItem("__iis_t"); ok = true; } catch (e) { store = null; }
 
-  function mine(k) { return PREFIXES.some(function (p) { return String(k).indexOf(p) === 0; }); }
+  function mine(k) { if (k === "iis-desires-v1" || k === "iis-share-in") return false; return PREFIXES.some(function (p) { return String(k).indexOf(p) === 0; }); }
   function persist() {
     if (asked) return; asked = true;
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
