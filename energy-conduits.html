@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Energy Orbs</title>
-<meta name="description" content="An endless energy orb merge game.">
-<meta property="og:title" content="Energy Orbs">
-<meta property="og:description" content="An endless energy orb merge game.">
+<title>Element Defense</title>
+<meta name="description" content="Create elements and defend them from electrons.">
+<meta property="og:title" content="Element Defense">
+<meta property="og:description" content="Create elements and defend them from electrons.">
 <meta property="og:image" content="https://mrrusty-eze.github.io/iiS_Productions/logo.png">
 <link rel="icon" href="logo.png">
 <link rel="stylesheet" href="report-tab.css?v=2">
@@ -21,15 +21,18 @@ canvas{width:100%;display:block;margin:.6rem 0;border-radius:1.2rem;background:#
 button{font:800 .95rem system-ui,sans-serif;color:#fff;border:0;border-bottom:5px solid #0006;border-radius:.8rem;padding:.6rem .2rem;min-height:4.2rem}
 button span{display:block;font-weight:600;font-size:.85rem}
 button:disabled{opacity:.4}
-#add{background:#0b7f8c}#merge{background:#5b4bb7}#gate{background:#8a6212}
+#add{background:#0b7f8c}#merge{background:#5b4bb7}#gate{background:#8a6212}#maxadd{background:#0b7f8c}#maxmerge{background:#5b4bb7}#dmg{background:#a8324a}
 </style></head><body>
 <main>
 <a class="back" href="demos.html">&larr; All demos</a>
-<header><h1>Energy Orbs</h1><div id="coins"></div></header>
-<canvas id="c" width="600" height="600" role="img" aria-label="Energy orbs circling a leyline through gates"></canvas>
+<header><h1>Element Defense</h1><div id="coins"></div></header>
+<canvas id="c" width="600" height="600" role="img" aria-label="Orbs on a leyline zapping electrons that approach the element"></canvas>
 <div class="acts">
 <button id="add">Add orb<span></span></button>
 <button id="merge">Merge<span></span></button>
+<button id="dmg">Damage<span></span></button>
+<button id="maxadd">Max add<span></span></button>
+<button id="maxmerge">Max merge<span></span></button>
 <button id="gate">Leyline gate<span></span></button>
 </div>
 </main>
@@ -37,74 +40,106 @@ button:disabled{opacity:.4}
 <script>
 const $=id=>document.getElementById(id),ctx=$("c").getContext("2d");
 const COL=["#8fd6c8","#8fb4ff","#c3a1ff","#ff9dc4","#ffb46b","#ffe066"];
+const EL="H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og".split(" ");
+// price of Leyline gates 2 to 8
+const GATE=[5e3,1e5,3e6,2e8,2e10,5e12,1e17];
 const fmt=n=>new Intl.NumberFormat("en",{notation:"compact",maximumFractionDigits:1}).format(Math.floor(n));
-let coins=30,gates=1,orbs=[],pops=[],last=0,saved=0;
-
-// progress is kept in a cookie on this device
+let coins=30,gates=1,orbs=[],best=1,dmg=0,z=1,kills=0;
+let foes=[],arcs=[],last=0,saved=0,spawn=0;
 function save(){
- const v=encodeURIComponent(JSON.stringify({c:Math.floor(coins),h:gates,p:orbs.map(o=>o.n)}));
+ const v=encodeURIComponent(JSON.stringify({c:Math.floor(coins),h:gates,p:orbs.map(o=>o.n),b:best,d:dmg,z,k:kills}));
  document.cookie="energyorbs="+v+"; max-age=34560000; path="+location.pathname+"; SameSite=Lax";
 }
 try{
  const m=document.cookie.match(/(?:^|; )energyorbs=([^;]*)/);
- if(m){const d=JSON.parse(decodeURIComponent(m[1]));coins=+d.c||0;gates=+d.h||1;orbs=d.p.map((n,i)=>({n,x:(i*.618)%1}))}
+ if(m){const d=JSON.parse(decodeURIComponent(m[1]));coins=+d.c||0;gates=+d.h||1;orbs=d.p.map((n,i)=>({n,x:(i*.618)%1,w:0}));
+  best=d.b||Math.max(1,...d.p);dmg=d.d||0;z=d.z||1;kills=d.k||0}
 }catch(e){}
 
-const gateCost=()=>gates<6?60*4**(gates-1):null;
-function pair(){for(let i=0;i<orbs.length;i++)for(let j=i+1;j<orbs.length;j++)if(orbs[i].n===orbs[j].n)return[i,j]}
+// prices rise with each new highest orb after 3
+const step=()=>Math.max(0,best-3);
+const addCost=()=>10*2**step();
+const mergeCost=()=>step()&&5*2**step();
+const dmgCost=()=>Math.round(50*1.6**dmg);
+const gateCost=()=>gates<8?GATE[gates-1]:null;
+function pair(){
+ let r,seen={};
+ orbs.forEach((o,i)=>{if(o.n in seen){if(!r||o.n<orbs[r[0]].n)r=[seen[o.n],i]}else seen[o.n]=i});
+ return r;
+}
+const room=()=>orbs.length<10||!pair();
+const canAdd=()=>coins>=addCost()&&room();
+const canMerge=()=>!!pair()&&coins>=mergeCost();
+function add(){coins-=addCost();orbs.push({n:1,x:Math.random(),w:0})}
+function merge(){
+ const [i,j]=pair(),o=orbs[i];coins-=mergeCost();o.n++;best=Math.max(best,o.n);o.merged=performance.now();orbs.splice(j,1);
+}
 function ui(){
- const cost=gateCost(),full=orbs.length>=10&&pair();
+ const g=gateCost(),set=(id,on,t)=>{$(id).disabled=!on;$(id).lastChild.textContent=t};
  $("coins").textContent="⚡ "+fmt(coins);
- $("add").disabled=coins<10||!!full;
- $("add").lastChild.textContent=full?"Leyline full":"Cost: 10";
- $("merge").disabled=!pair();
- $("merge").lastChild.textContent="Cost: free";
- $("gate").disabled=cost===null||coins<cost;
- $("gate").lastChild.textContent=cost===null?"All open":"Cost: "+fmt(cost);
+ set("add",canAdd(),room()?"Cost: "+fmt(addCost()):"Leyline full");
+ set("maxadd",canAdd(),"Cost: "+fmt(addCost())+" each");
+ const m=mergeCost()?"Cost: "+fmt(mergeCost()):"Cost: free";
+ set("merge",canMerge(),m);set("maxmerge",canMerge(),m+(mergeCost()?" each":""));
+ set("dmg",coins>=dmgCost(),"Cost: "+fmt(dmgCost()));
+ set("gate",g!==null&&coins>=g,g===null?"All open":"Cost: "+fmt(g));
 }
-function act(fn){fn();ui();save()}
-$("add").onclick=()=>act(()=>{coins-=10;orbs.push({n:1,x:Math.random()})});
-$("merge").onclick=()=>act(()=>{
- const [i,j]=pair(),o=orbs[i];o.n++;o.merged=performance.now();orbs.splice(j,1);
-});
-$("gate").onclick=()=>act(()=>{coins-=gateCost();gates++});
+const act=(id,fn)=>$(id).onclick=()=>{fn();ui();save()};
+act("add",()=>canAdd()&&add());
+act("maxadd",()=>{while(canAdd())add()});
+act("merge",()=>canMerge()&&merge());
+act("maxmerge",()=>{while(canMerge())merge()});
+act("dmg",()=>{if(coins>=dmgCost()){coins-=dmgCost();dmg++}});
+act("gate",()=>{const g=gateCost();if(g!==null&&coins>=g){coins-=g;gates++}});
 
-const at=x=>{const a=x*Math.PI*2,q=v=>Math.sign(v)*Math.abs(v)**.6;return[300+232*q(Math.cos(a)),300+232*q(Math.sin(a))]};
-function draw(now){
- ctx.clearRect(0,0,600,600);
- ctx.beginPath();for(let i=0;i<=100;i++)ctx.lineTo(...at(i/100));ctx.closePath();
- ctx.shadowColor="#4fd6d9";ctx.shadowBlur=30;ctx.lineWidth=56;ctx.strokeStyle="#4fd6d9";ctx.stroke();ctx.shadowBlur=0;
- ctx.lineWidth=46;ctx.strokeStyle="#17224a";ctx.stroke();
- ctx.setLineDash([14,26]);ctx.lineDashOffset=-now/16;ctx.lineWidth=5;ctx.strokeStyle="#4fd6d9";ctx.stroke();ctx.setLineDash([]);ctx.lineDashOffset=0;
- ctx.textAlign="center";ctx.textBaseline="middle";
- for(let g=0;g<gates;g++){
-  const[x,y]=at(g/gates+.25);ctx.shadowColor="#ffe066";ctx.shadowBlur=18;ctx.fillStyle="#ffe066";
-  ctx.fillRect(x-40,y-8,13,16);ctx.fillRect(x+27,y-8,13,16);ctx.fillRect(x-40,y-2,80,4);ctx.shadowBlur=0;
- }
- orbs.forEach(o=>{
-  const[x,y]=at(o.x),col=COL[(o.n-1)%COL.length],r=now-o.merged<250?40:28;
-  ctx.shadowColor=col;ctx.shadowBlur=22;ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.shadowBlur=0;
-  ctx.fillStyle="#0d1326";ctx.font="800 26px sans-serif";ctx.fillText(o.n,x,y);
- });
- ctx.font="800 26px sans-serif";ctx.fillStyle="#ffe066";
- pops=pops.filter(p=>now-p.t<900);
- pops.forEach(p=>ctx.fillText("+"+fmt(p.v),p.x,p.y-40-(now-p.t)/25));
-}
+const at=x=>{const a=x*Math.PI*2;return[300+190*Math.cos(a),300+190*Math.sin(a)]};
 function tick(now){
  const dt=Math.min(.05,(now-last)/1000);last=now;
+ spawn-=dt;
+ if(spawn<=0&&foes.length<50){
+  spawn=.5;const a=Math.random()*7,hp=1.4**(z-1)*2;
+  foes.push({x:300+330*Math.cos(a),y:300+330*Math.sin(a),a,hp});
+ }
  orbs.forEach(o=>{
   const old=o.x;o.x+=.1*dt;
-  for(let g=0;g<gates;g++){
-   const m=(g/gates+.25)%1;
-   if(old<m&&o.x>=m){const v=3**(o.n-1),[x,y]=at(m);coins+=v;pops.push({v,x,y:Math.max(y,80),t:now})}
-  }
-  o.x%=1;
+  for(let g=0;g<gates;g++){const m=(g/gates+.25)%1;if(old<m&&o.x>=m)coins+=3**(o.n-1)}
+  o.x%=1;o.w-=dt;
+  if(o.w>0)return;
+  const[x,y]=at(o.x);let t,near=170;
+  foes.forEach(f=>{const d=Math.hypot(f.x-x,f.y-y);if(f.hp>0&&d<near){near=d;t=f}});
+  if(!t)return;
+  o.w=.8;t.hp-=2.5**(o.n-1)*(1+.25*dmg);arcs.push({x,y,tx:t.x,ty:t.y,t:now});
+  if(t.hp<=0){coins+=z;if(++kills>=20){kills=0;z++}}
  });
- // never get stuck with nothing on the leyline
- if(!orbs.length&&coins<10)coins=Math.min(10,coins+3*dt);
+ foes=foes.filter(f=>{
+  f.x-=Math.cos(f.a)*40*dt;f.y-=Math.sin(f.a)*40*dt;
+  if(f.hp<=0)return false;
+  if(Math.hypot(f.x-300,f.y-300)<45){kills=Math.max(0,kills-3);return false}
+  return true;
+ });
+ if(!orbs.length&&coins<addCost())coins=Math.min(addCost(),coins+3*dt);
  ui();draw(now);
  if(now-saved>2000){save();saved=now}
  requestAnimationFrame(tick);
+}
+function draw(now){
+ ctx.clearRect(0,0,600,600);ctx.textAlign="center";ctx.textBaseline="middle";
+ ctx.beginPath();ctx.arc(300,300,190,0,7);ctx.lineWidth=8;ctx.strokeStyle="#2b5f7a";ctx.stroke();
+ ctx.fillStyle="#ffe066";
+ for(let g=0;g<gates;g++){const[x,y]=at(g/gates+.25);ctx.fillRect(x-30,y-6,10,12);ctx.fillRect(x+20,y-6,10,12);ctx.fillRect(x-30,y-1,60,3)}
+ ctx.beginPath();ctx.arc(300,300,45,0,7);ctx.fillStyle="#17224a";ctx.fill();ctx.lineWidth=5;ctx.strokeStyle="#4fd6d9";ctx.stroke();
+ ctx.beginPath();ctx.arc(300,300,54,-1.57,-1.57+kills/20*6.283);ctx.strokeStyle="#ffe066";ctx.stroke();
+ ctx.fillStyle="#fff";ctx.font="800 34px sans-serif";ctx.fillText(EL[z-1]||"E"+z,300,296);
+ ctx.font="16px sans-serif";ctx.fillText(z,300,324);
+ foes.forEach(f=>{ctx.beginPath();ctx.ellipse(f.x,f.y,9,4,f.a,0,7);ctx.fill()});
+ arcs=arcs.filter(a=>now-a.t<150);
+ ctx.lineWidth=3;ctx.strokeStyle="#9ff4ff";
+ arcs.forEach(a=>{ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo((a.x+a.tx)/2+Math.random()*30-15,(a.y+a.ty)/2+Math.random()*30-15);ctx.lineTo(a.tx,a.ty);ctx.stroke()});
+ ctx.font="800 24px sans-serif";
+ orbs.forEach(o=>{
+  const[x,y]=at(o.x);ctx.fillStyle=COL[(o.n-1)%COL.length];ctx.beginPath();ctx.arc(x,y,now-o.merged<250?34:23,0,7);ctx.fill();
+  ctx.fillStyle="#0d1326";ctx.fillText(o.n,x,y);
+ });
 }
 addEventListener("pagehide",save);
 ui();requestAnimationFrame(tick);
