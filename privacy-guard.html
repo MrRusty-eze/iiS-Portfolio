@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" style="background-color:#2A1E30">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>iis_PrivacyGuard | Internal Ink Softworks</title>
+<meta name="description" content="A Windows privacy, backup and file organizing app. Use at your own risk.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Internal Ink Softworks">
+<meta property="og:title" content="iis_PrivacyGuard | Internal Ink Softworks">
+<meta property="og:description" content="A Windows privacy, backup and file organizing app. Use at your own risk.">
+<meta property="og:url" content="https://mrrusty-eze.github.io/iiS_Productions/privacy-guard.html">
+<meta property="og:image" content="https://mrrusty-eze.github.io/iiS_Productions/logo.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Fraunces:wght@500;700&family=Montserrat:wght@400;600;700&family=Unbounded:wght@500;600&display=swap" rel="stylesheet">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#2D1036">
+<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="report-tab.css?v=2">
+</head>
+<body class="" style="background-color:#2A1E30;color:#F1E2C6">
+<header class="site-header"><div class="wrap">
+<a class="brand" href="index.html">Internal Ink Softworks</a>
+<nav aria-label="Main"><ul class="site-nav"><li><a href="index.html">Home</a></li><li><a href="index.html#about">About</a></li><li><a href="index.html#work">Our work</a></li><li><a href="minecraft.html">Minecraft mods</a></li><li><a href="questionnaires.html">Questionnaires</a></li></ul></nav>
+</div></header>
+<main class="a-turq">
+<section class="hero"><div class="wrap"><div>
+<h1>Internal Ink Softworks Privacy Guard</h1>
+<p class="lead">iis_PrivacyGuard for Windows 10 and 11.</p>
+</div></div></section>
+<section><div class="wrap">
+<div class="soon"><h3>Use at your own risk</h3><p><strong>This is a personal project, provided as is, with no warranty or guaranteed support.</strong> It has not been fully tested. It can turn off your network, restart your PC, upload files and move or delete them. You could lose unsaved work or files, or stop a program from working. Make a separate backup first. By downloading, you accept that you are responsible for what happens on your device.</p></div>
+<h2>Privacy activity</h2>
+<ul class="feat"><li>Logs which programs used the microphone or camera, when and for how long, using Windows privacy records.</li><li>Logs screen captures on a best-effort basis: saved screenshots and recordings, copied images, common capture tools. Hidden spyware could be missed. A browser shows as the browser, not the website.</li><li>Alerts you when an app you have not marked as trusted is using the mic or camera.</li><li>Builds a report on your PC, hourly or daily, or whenever you ask from the window or tray icon.</li></ul><h2>What happens during a check</h2>
+<ul class="feat"><li>It asks if you are ready, with a 15-second countdown. You can delay 5, 20, 30, 45 or 60 minutes.</li><li><strong>It disconnects your internet</strong> while the report is made and until you click OK. Save downloads and finish calls first. "Reconnect internet" is there if something goes wrong.</li><li>Hourly checks can be skipped when there is nothing new.</li></ul><h2>Backup to your Google Drive</h2>
+<ul class="feat"><li>Uploads new and changed files from your Backup folder. Replaced files are kept in a separate versions folder, which uses storage.</li><li>After uploading it can ask to restart, restart after a 60-second warning, or never restart. It waits while a full-screen app is open.</li><li>You need your own Google client ID and secret. The upload tool, rclone, is downloaded from rclone.org.</li></ul><h2>Organizing programs</h2>
+<ul class="feat"><li>Creates Backup, New-Testing and Needed-Core folders in Documents.</li><li>Lists programs and scripts outside those folders, with location and dates, after you sign in.</li><li>Sorts running apps and walks you through files one at a time. Pick a current folder, pause and continue later.</li><li>For new files you choose: file it, burn it (Recycle Bin, or the uninstall list for installed programs) or leave it.</li><li>Installed programs get a shortcut. Portable apps can be moved, and the last move can be undone.</li></ul><h2>Before you install</h2>
+<ul class="feat"><li>You need an administrator account. The permission prompt names Windows PowerShell.</li><li>Test mode starts on: backups and moves are previews only. It does <strong>not</strong> stop checks from disconnecting the internet. In test mode your place in the organizer is not saved.</li><li>The app starts with Windows and watches the clipboard for copied images.</li><li>Logs and reports stay in <code>%LOCALAPPDATA%\PrivacyGuard</code>. Only the Backup folder is uploaded.</li><li>Windows or your antivirus may warn about or block it. Do not turn protection off to run it.</li></ul><h2>Install and remove</h2>
+<ul class="feat"><li>Unzip the whole folder and double-click <code>Install.cmd</code>.</li><li>Click Save schedule and approve the prompt. Connect Google Drive if you want backups, then restart your PC.</li><li>To remove it, use Uninstall in the app and restart. Your files, logs and Drive copies are kept.</li></ul>
+<h2>Download</h2>
+<p><label><input type="checkbox" id="ok"> I have read this page and I use this app at my own risk.</label></p>
+<p><a class="btn" id="dl" hidden href="iis_PrivacyGuard.zip" download>Download iis_PrivacyGuard.zip</a></p>
+<noscript><p>Turn on JavaScript to download.</p></noscript>
+<p class="ver">SHA-256: <code style="word-break:break-all">6a2044f38820a44e1861c978693040570f02fac49bc51e6d1f83927405d679f6</code></p>
+<a class="back" href="apps.html">← Back to Personal Apps</a>
+</div></section>
+<script>var o=document.getElementById("ok"),d=document.getElementById("dl");function s(){d.hidden=!o.checked}o.addEventListener("change",s);s();</script>
+</main>
+<footer class="site-footer"><div class="wrap">&copy; Internal Ink Softworks &middot; <a href="privacy.html">Privacy</a></div></footer>
+<a class="report-tab" href="feedback.html"><span class="long">Report an issue / Request a change</span><span class="short">Report / Request</span></a>
+</body>
+</html>
