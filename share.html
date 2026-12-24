@@ -168,12 +168,12 @@ textarea{min-height:70px}button.btn{border:0;cursor:pointer;font-family:var(--ac
 <script src="iis-save.js?v=4"></script>
 <script src="compatibility-core.js?v=16"></script>
 <script src="iis-extra-core.js?v=4"></script>
-<script src="iis-share.js?v=1"></script>
+<script src="iis-share.js?v=2"></script>
 <script>
 (function(){
 "use strict";
 var H=window.IISShare,X=window.IISX,app=document.getElementById("app"),err="",adult=false,esc=H.esc;
-function take(){if(location.hash.indexOf("#p=")!==0)return;var o=H.unpack(location.href);if(o){H.keep(o);err=""}else err="That link is incomplete or damaged. Ask for it to be sent again.";
+function take(){if(!/^#[pr]=/.test(location.hash))return;var o=H.unpack(location.href);if(o){H.keep(o);err=""}else err="Only part of that link came through. Go back to the message, copy all of it (including any text under the link), and paste it below.";
  try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}
 function draw(){var inc=H.incoming(),me=H.mine(),them=inc?(inc.name||"Them"):"",h=err?'<p class="note">'+esc(err)+'</p>':"";
  if(inc){var keys=H.ORDER.filter(function(k){return inc.codes[k]}),todo=keys.filter(function(k){return!me[k]}),done=keys.filter(function(k){return me[k]});

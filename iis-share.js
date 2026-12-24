@@ -17,13 +17,17 @@ function mine(){var o={},c={c:get("iis-compat-code"),s:get("iis-soul-code")};
  ORDER.forEach(function(k){if(ok(k,c[k]))o[k]=c[k]});return o}
 /* IISALL1;c=...;v=...;n=Name;END . The END shows the whole thing was copied. */
 function pack(o,name){return"IISALL1;"+ORDER.filter(function(k){return o[k]}).map(function(k){return k+"="+o[k]}).join(";")+(name?";n="+encodeURIComponent(name):"")+";END"}
-function unpack(t){t=String(t||"");try{if(/#p=/.test(t))t=decodeURIComponent(t.split("#p=")[1].trim())}catch(e){return null}
+/* Phones can stop a link early at punctuation, so the link holds letters and numbers only: "z" plus a letter stands for each other character. */
+var SAFE={"-":"a",";":"b","=":"c",".":"d","~":"e","%":"f","_":"g",z:"z"},BACK={};Object.keys(SAFE).forEach(function(c){BACK[SAFE[c]]=c});
+function safe(s){return s.replace(/[^A-Za-y0-9]/g,function(c){return"z"+(SAFE[c]||"x"+("0"+c.charCodeAt(0).toString(16)).slice(-2))})}
+function unsafe(s){return s.replace(/z(x[0-9a-f]{2}|[a-gz])/g,function(m,k){return k.charAt(0)==="x"&&k.length===3?String.fromCharCode(parseInt(k.slice(1),16)):BACK[k]})}
+function unpack(t){t=String(t||"");try{if(/#r=/.test(t))t=unsafe(t.split("#r=")[1].replace(/\s+/g,""));else if(/#p=/.test(t))t=decodeURIComponent(t.split("#p=")[1].trim())}catch(e){return null}
  var m=/IISALL1;([\s\S]*?);END/.exec(t.replace(/\s+/g,""));if(!m)return null;var o={codes:{},name:""};
  m[1].split(";").forEach(function(p){var i=p.indexOf("="),k=p.slice(0,i),v=p.slice(i+1);if(k==="n"){try{o.name=decodeURIComponent(v).slice(0,40)}catch(e){}}else if(Q[k]&&ok(k,v))o.codes[k]=v});
  return Object.keys(o.codes).length?o:null}
 function incoming(){try{return JSON.parse(localStorage.getItem(IN)||"null")}catch(e){return null}}
 function keep(o){try{if(o)localStorage.setItem(IN,JSON.stringify(o));else localStorage.removeItem(IN)}catch(e){}}
-function link(text){return new URL("share.html",location.href).href.split("#")[0]+"#p="+encodeURIComponent(text)}
+function link(text){return new URL("share.html",location.href).href.split("#")[0]+"#r="+safe(text)}
 var css='#iis-pop [hidden]{display:none!important}#iis-pop{width:min(560px,calc(100% - 24px));max-height:90vh;border:2px solid #DD9B51;border-radius:22px;padding:20px;background:#2A4241;color:#F1E2C6;font-family:Montserrat,system-ui,sans-serif}#iis-pop::backdrop{background:rgba(20,10,25,.8)}#iis-pop h2{margin:0 0 .4em}#iis-pop label{display:flex;gap:10px;align-items:flex-start;margin:10px 0}#iis-pop input[type=checkbox]{width:20px;height:20px;flex:0 0 auto}#iis-pop input[type=text],#iis-pop textarea{width:100%;font:inherit;font-size:16px;color:#F1E2C6;background:#1B1220;border:2px solid rgba(241,226,198,.3);border-radius:12px;padding:9px}#iis-pop button,.iis-open{display:block;width:100%;margin-top:10px;border:0;border-radius:99px;padding:12px;font:700 .85rem Unbounded,Montserrat,sans-serif;background:#DD9B51;color:#1F1226;cursor:pointer}#iis-pop small{display:block;opacity:.8}.iis-banner{padding:12px 16px;border-radius:16px;border:1px solid #DD9B51;margin:0 0 14px}';
 var st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
 function open(){var have=mine(),old=document.getElementById("iis-pop");if(old)old.remove();
