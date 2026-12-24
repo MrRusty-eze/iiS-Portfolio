@@ -165,10 +165,11 @@ textarea{min-height:70px}button.btn{border:0;cursor:pointer;font-family:var(--ac
 </main>
 <footer class="site-footer"><div class="wrap">&copy; Internal Ink Softworks</div></footer>
 <a class="report-tab" href="feedback.html"><span class="long">Report an issue / Request a change</span><span class="short">Report / Request</span></a>
-<script src="iis-save.js?v=4"></script>
-<script src="compatibility-core.js?v=16"></script>
+<script src="iis-save.js?v=5"></script>
+<script src="compatibility-core.js?v=17"></script>
 <script src="iis-extra-core.js?v=4"></script>
-<script src="iis-share.js?v=2"></script>
+<script src="iis-more.js?v=1"></script>
+<script src="iis-share.js?v=3"></script>
 <script>
 (function(){
 "use strict";
@@ -183,6 +184,8 @@ function draw(){var inc=H.incoming(),me=H.mine(),them=inc?(inc.name||"Them"):"",
   if(done.indexOf("c")>=0||done.indexOf("s")>=0){var p=[];if(done.indexOf("c")>=0)p.push("a="+me.c,"b="+inc.codes.c);if(done.indexOf("s")>=0)p.push("sa="+me.s,"sb="+inc.codes.s);p.push("na=You","nb="+encodeURIComponent(them));
    h+='<div class="panel"><h2 style="margin-top:0">Compatibility and Soul Animal</h2><a class="btn" href="Compatibility_Compare.html#'+p.join("&")+'">Open the comparison</a></div>'}
   if(done.indexOf("v")>=0)h+='<div class="panel">'+X.compareV(X.parseV(me.v),X.parseV(inc.codes.v),"You",them)+'</div>';
+  ["w","g"].forEach(function(k){if(done.indexOf(k)<0)return;var K=IISM.KINDS[k],full;try{full=JSON.parse((window.IISSave?IISSave.get(K.key):localStorage.getItem(K.key))||"{}")}catch(e){full={}}
+   var a=Object.assign(K.parse(me[k]),k==="w"?{need:full.need||{},give:full.give||{},have:full.have||{}}:{});h+='<div class="panel">'+K.compare(a,K.parse(inc.codes[k]),"You",them)+'</div>'});
   if(done.indexOf("d")>=0)h+=adult?'<div class="panel">'+X.compareD(X.parseD(me.d),X.parseD(inc.codes.d),"You",them)+'</div>':'<div class="panel"><h2 style="margin-top:0">Desires and limits, adults only</h2><p>Open this only if you are 18 or older and in private.</p><button type="button" class="btn" data-adult="1">I am 18 or older, show it</button></div>';
   if(done.length)h+='<div class="panel"><h2 style="margin-top:0">Send mine back</h2><p>They are not notified when you finish. Send your own link so they can see the comparison.</p><button type="button" class="btn" data-share-all="1">Share my results</button></div>';
   h+='<button type="button" class="btn alt" data-forget="1">Remove what was shared with me</button>'

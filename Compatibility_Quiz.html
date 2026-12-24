@@ -242,8 +242,8 @@ body{font-size:10pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 <footer class="site-footer"><div class="wrap">&copy; Internal Ink Softworks</div></footer>
 <a class="report-tab" href="feedback.html"><span class="long">Report an issue / Request a change</span><span class="short">Report / Request</span></a>
 <script>window.addEventListener("error",function(e){var a=document.getElementById("app");if(a&&!a.innerHTML)a.innerHTML='<div class="panel"><h2 style="margin-top:0">The quiz could not load</h2><p>Part of this page is out of date or cached. Refresh the page. If it still shows this, all of these files need to be uploaded together: Compatibility_Quiz.html, compatibility-core.js, iis-pdf.js and iis-save.js.</p><p class="stepl">Technical detail: '+String(e.message).replace(/[<>&]/g,"")+"</p></div>"});</script>
-<script src="iis-save.js?v=4"></script>
-<script src="compatibility-core.js?v=16"></script>
+<script src="iis-save.js?v=5"></script>
+<script src="compatibility-core.js?v=17"></script>
 <script src="iis-pdf.js?v=3"></script>
 <script src="iis-extra-core.js?v=4"></script>
 <script>
@@ -302,7 +302,7 @@ function before(si){var c=core(),k=c.indexOf(si);
  var g=sides().filter(function(g){return g.secs.indexOf(si)>=0})[0],j=g?g.secs.indexOf(si):0;
  return j>0?["sec",g.secs[j-1]]:["hub"]}
 function adultGate(){return'<div class="panel"><h2 style="margin-top:0">Adults only</h2><p>The intimacy topic asks adult questions about sex and boundaries. It is for people aged 18 and over. Your answers stay private unless you choose to share them.</p><div class="nav"><button class="btn alt" data-go="hub">Back to extra topics</button><button class="btn" data-adult="1">I am 18 or older</button></div></div>'}
-function view(){if(st.view==="intro")return intro();if(st.view==="hub")return hub();if(st.view==="res")return results();if(S[st.cur].g==="int"&&!st.adult)return adultGate();return section(st.cur)}
+function view(){if(st.view==="intro")return intro();if(st.view==="hub")return hub();if(st.view==="res")return results();if(S[st.cur].g==="int"&&S[st.cur].o===0&&!st.adult)return adultGate();return section(st.cur)}
 function introBtns(started){var sk=started?skipBtn(allSecs()):"";if(!started)return'<button class="btn" data-go="sec" data-cur="'+core()[0]+'">Start the quiz</button>';
  var fo=firstOpen(),hb=sides().length?'<button class="btn alt" data-go="hub">Extra topics</button>':"";
  if(fo<0)return'<button class="btn" data-go="res">View my results</button>'+hb+'<button class="btn alt" data-go="sec" data-cur="'+core()[0]+'">Review or change my answers</button>'+sk+'<button class="btn alt" data-reset="1">Start over</button>';
@@ -328,7 +328,7 @@ function section(si){
  var top=isSide?'<p class="stepl">Extra topic: '+esc(s.side)+'</p>':'<p class="stepl">Section '+(k+1)+' of '+c.length+' · <span id="pq">'+pr[0]+' of '+pr[1]+' questions done</span></p><div class="bar" role="progressbar" aria-label="Quiz progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pct+'"><i id="pb" style="width:'+pct+'%"></i></div>',
  nx=after(si),lastLbl=isSide?(nx[0]==="hub"?"Done with this topic":"Next"):(nx[0]==="res"?"See my results":nx[0]==="hub"?"On to extra topics":"Next");
  return'<div class="panel">'+top+'<h2>'+esc(s.n)+'</h2>'+(s.g==="acc"?'<p class="note"><b>Private by default.</b> The "Partner for Me" questions are about your own access needs. They stay out of your result code unless you tick <b>Include my access needs</b> on the results page. If you do not want this part in your results, double-check at the end that this box is not ticked.</p>':'')+'<p class="lead" style="font-size:1rem">'+P(s.d)+'</p>'+
- (s.g&&s.g!=="acc"&&IC.GROUPS[s.g]&&IC.GROUPS[s.g].note?'<p class="note">'+IC.GROUPS[s.g].note+'</p>':'')+(s.t==="s"&&!s.sk?'<p class="stepl">Need means it has to be there. Dealbreaker means you could not accept it.</p>':s.sk==="imp"?'<p class="stepl">Need means it has to be there. Not for me means you would rather not have it at all.</p>':'')+(s.t==="t"?'<p class="note"><b>These are about you.</b> '+P(s.lg==="pref"?"Pick the side you would choose, even if you expect your {p} to see it differently.":"Each pair describes two ways a person might be. Pick the side that sounds more like you, not the one you would want in a {p}.")+'</p>':'')+(s.sk2==="acc"?'<p class="stepl">Me for Partner: Eager to means you would gladly take this on. Can\'t or won\'t means you cannot or will not do it. Partner for Me: Essential means you need it from your partner. Don\'t want this means you would rather not have it at all.</p>':'')+'<p class="stepl">If an answer is a firm line, a dealbreaker box appears under it. Tick it only if you could not stay in the relationship over it.</p>'+h+
+ (s.g&&s.o===0&&s.g!=="acc"&&IC.GROUPS[s.g]&&IC.GROUPS[s.g].note?'<p class="note">'+IC.GROUPS[s.g].note+'</p>':'')+(s.t==="s"&&!s.sk?'<p class="stepl">Need means it has to be there. Dealbreaker means you could not accept it.</p>':s.sk==="imp"?'<p class="stepl">Need means it has to be there. Not for me means you would rather not have it at all.</p>':'')+(s.t==="t"?'<p class="note"><b>These are about you.</b> '+P(s.lg==="pref"?"Pick the side you would choose, even if you expect your {p} to see it differently.":"Each pair describes two ways a person might be. Pick the side that sounds more like you, not the one you would want in a {p}.")+'</p>':'')+(s.sk2==="acc"?'<p class="stepl">Me for Partner: Eager to means you would gladly take this on. Can\'t or won\'t means you cannot or will not do it. Partner for Me: Essential means you need it from your partner. Don\'t want this means you would rather not have it at all.</p>':'')+'<p class="stepl">If an answer is a firm line, a dealbreaker box appears under it. Tick it only if you could not stay in the relationship over it.</p>'+h+
  (!isSide&&nx[0]==="hub"?'<p class="stepl">This is the last section of the main quiz. Next you will see your results.</p>':!isSide&&nx[0]==="res"?'<p class="stepl">This is the last section. Next you will see your results. From there you can send them, compare, or add optional extra topics.</p>':'')+
  '<p class="err" role="alert">'+esc(st.msg)+'</p><div class="nav"><button class="btn alt" data-back="1">'+(isSide?"Back":"Back")+'</button>'+(isSide?'<button class="btn alt" data-go="hub">Save and return to extra topics</button>':'')+'<button class="btn" data-next="1">'+lastLbl+'</button></div><p class="stepl noprint" style="margin-top:16px"><a href="feedback.html?f=Compatibility_Quiz.html&amp;sec='+encodeURIComponent(s.n)+'">Something confusing or missing in this section? Tell us.</a></p></div>'}
 function kidsNo(){var r=false;flat.forEach(function(f,i){if(f.t==="t"&&f.q[0]==="Kids in my future"&&typeof st.ans[i]==="number"&&st.ans[i]>=3)r=true});return r}
@@ -488,6 +488,7 @@ IISPDF.provide(function(){
   summary:"My needs:\n"+list(needs)+"\n\nMy hard lines:\n"+list(hard)+"\n\nEvery answer and my result code are in the PDF.",blocks:b}});
 load();hashIn();draw();
 </script>
-<script src="iis-share.js?v=1"></script>
+<script src="iis-more.js?v=1"></script>
+<script src="iis-share.js?v=3"></script>
 </body>
 </html>

@@ -2,8 +2,8 @@
    Nothing is sent to a server. The link carries the results after the "#", which browsers do not send to the website. */
 (function(){
 "use strict";
-var IN="iis-share-in",ORDER=["c","s","v","d"];
-var Q={c:{n:"Compatibility Quiz",url:"Compatibility_Quiz.html"},s:{n:"Soul Animal Quiz",url:"Soul_Animal_Quiz.html"},v:{n:"Values & Boundaries",url:"values-boundaries.html"},d:{n:"Desires & Limits (18+)",url:"desires-limits.html"}};
+var IN="iis-share-in",ORDER=["c","s","w","v","g","d"];
+var Q={c:{n:"Compatibility Quiz",url:"Compatibility_Quiz.html"},s:{n:"Soul Animal Quiz",url:"Soul_Animal_Quiz.html"},v:{n:"Values & Boundaries",url:"values-boundaries.html"},d:{n:"Desires & Limits (18+)",url:"desires-limits.html"},w:{n:"Consistent Needs",url:"consistent-needs.html"},g:{n:"Community & Spirituality",url:"community-spirituality.html"}};
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function get(k){try{var v=window.IISSave?IISSave.get(k):localStorage.getItem(k);return v||""}catch(e){return""}}
 function json(k){try{return JSON.parse(localStorage.getItem(k)||"{}")}catch(e){return{}}}
@@ -11,9 +11,10 @@ function json(k){try{return JSON.parse(localStorage.getItem(k)||"{}")}catch(e){r
 function ok(k,c){if(!c)return false;try{
  if(k==="c"){var p=window.IISCMP&&IISCMP.parse(c);return!!p&&Object.keys(p.items).some(function(i){return p.items[i].v!=="x"})}
  if(k==="s")return/^(IISA1-[EIx][SNx][TFx][JPx]-(?:[0-9a-f]{6}|x{6})|IISA2-[0-9a-fx]{12}-[0-9a-fx]{48}-(?:[0-9a-f]{6}|x{6}))$/i.test(c);
- if(k==="v")return!!IISX.parseV(c);return!!IISX.parseD(c)}catch(e){return false}}
+ if(k==="w"||k==="g")return!!IISM.KINDS[k].parse(c);if(k==="v")return!!IISX.parseV(c);return!!IISX.parseD(c)}catch(e){return false}}
 function mine(){var o={},c={c:get("iis-compat-code"),s:get("iis-soul-code")};
  try{c.v=IISX.encV(json("iis-values-v1"));c.d=IISX.encD(json("iis-desires-v1"))}catch(e){}
+ try{["w","g"].forEach(function(k){c[k]=IISM.KINDS[k].enc(json(IISM.KINDS[k].key))})}catch(e){}
  ORDER.forEach(function(k){if(ok(k,c[k]))o[k]=c[k]});return o}
 /* IISALL1;c=...;v=...;n=Name;END . The END shows the whole thing was copied. */
 function pack(o,name){return"IISALL1;"+ORDER.filter(function(k){return o[k]}).map(function(k){return k+"="+o[k]}).join(";")+(name?";n="+encodeURIComponent(name):"")+";END"}
@@ -32,7 +33,7 @@ var css='#iis-pop [hidden]{display:none!important}#iis-pop{width:min(560px,calc(
 var st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
 function open(){var have=mine(),old=document.getElementById("iis-pop");if(old)old.remove();
  var d=document.createElement("dialog");d.id="iis-pop";d.setAttribute("aria-label","Share my results");
- d.innerHTML='<h2>Share my results</h2><p>Tick what you want to send.</p>'+ORDER.map(function(k){return have[k]?'<label><input type="checkbox" data-k="'+k+'"'+(k==="d"?"":" checked")+'><span>'+esc(Q[k].n)+(k==="d"?"<small>Very private. Off unless you tick it.</small>":"")+'</span></label>':'<label style="opacity:.6"><input type="checkbox" disabled><span>'+esc(Q[k].n)+'<small>Not completed on this device. <a href="'+Q[k].url+'" style="color:#F5BCA4">Take it</a></small></span></label>'}).join("")+
+ d.innerHTML='<h2>Share my results</h2><p>Tick what you want to send.</p>'+ORDER.map(function(k){return have[k]?'<label><input type="checkbox" data-k="'+k+'"'+(k==="d"||k==="g"?"":" checked")+'><span>'+esc(Q[k].n)+(k==="d"?"<small>Very private. Off unless you tick it.</small>":k==="g"?"<small>Personal beliefs. Off unless you tick it.</small>":k==="w"?"<small>Sex needs are included only if you ticked that inside the quiz.</small>":"")+'</span></label>':'<label style="opacity:.6"><input type="checkbox" disabled><span>'+esc(Q[k].n)+'<small>Not completed on this device. <a href="'+Q[k].url+'" style="color:#F5BCA4">Take it</a></small></span></label>'}).join("")+
   (have.d?'<label id="iis-agew" hidden><input type="checkbox" id="iis-age"><span>I am 18 or older, and the person receiving this is an adult who wants to see it.</span></label>':"")+
   '<label style="display:block">Your first name (optional)<input type="text" id="iis-name" maxlength="40" autocomplete="given-name"></label>'+
   '<button type="button" data-do="send">Send my link</button><button type="button" data-do="link">Copy link</button><button type="button" data-do="code">Copy as one code</button><textarea id="iis-out" rows="3" readonly hidden aria-label="Your link or code"></textarea><p id="iis-msg" role="status"></p><p style="font-size:.85rem">Anyone with this link or code can read the results in it.</p><button type="button" data-do="close">Close</button>';

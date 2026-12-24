@@ -167,8 +167,8 @@ textarea{min-height:70px}button.btn{border:0;cursor:pointer;font-family:var(--ac
 </main>
 <footer class="site-footer"><div class="wrap">&copy; Internal Ink Softworks</div></footer>
 <a class="report-tab" href="feedback.html"><span class="long">Report an issue / Request a change</span><span class="short">Report / Request</span></a>
-<script src="iis-save.js?v=4"></script>
-<script src="compatibility-core.js?v=16"></script>
+<script src="iis-save.js?v=5"></script>
+<script src="compatibility-core.js?v=17"></script>
 <script src="iis-pdf.js?v=3"></script>
 <script src="iis-extra-core.js?v=4"></script>
 <script>
@@ -222,6 +222,7 @@ app.addEventListener("change",function(e){var t=e.target;if(t.id!=="file"||!t.fi
  rd.onload=function(){try{var j=JSON.parse(rd.result);if(j.kind!==KIND)throw 0;st=Object.assign(blank(),j.data);store(KEY,st);draw()}catch(x){alert("That file is not a saved file from this quiz.")}};rd.readAsText(t.files[0])});
 draw();
 </script>
-<script src="iis-share.js?v=1"></script>
+<script src="iis-more.js?v=1"></script>
+<script src="iis-share.js?v=3"></script>
 </body>
 </html>
