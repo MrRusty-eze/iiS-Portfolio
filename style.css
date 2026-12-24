@@ -42,6 +42,7 @@ h2{font-size:clamp(1.5rem,4.6vw,2rem);color:var(--accent);margin-top:2.2em}
 h2::after{content:"";display:block;height:3px;width:64px;margin-top:.35em;border-radius:3px;background:var(--lotus)}
 h3{font-size:1.25rem;color:var(--honey)}
 .lead{font-size:1.15rem;color:var(--muted);max-width:44rem}
+.pull{margin:0 0 1.1em;max-width:44rem;padding:.2em 0 .2em 18px;border-left:4px solid var(--honey);font-family:var(--sub);font-size:1.2rem;font-style:italic;line-height:1.5;color:var(--cream)}
 hr{border:0;height:1px;background:var(--line);margin:1.6em 0}
 
 /* buttons */
@@ -98,9 +99,9 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em;padding:2p
 .ver{color:var(--muted)}
 
 /* gallery */
-.gallery{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.gallery{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}
 .tile{margin:0;background:var(--deep);border-radius:22px;overflow:hidden;box-shadow:0 8px 0 rgba(0,0,0,.28)}
-.tile img,.tile video{display:block;width:100%;height:auto;background:var(--deep)}
+.tile img,.tile video{display:block;width:100%;height:auto;max-height:420px;object-fit:contain;background:var(--deep)}
 .tile img{cursor:zoom-in}
 .tile video{aspect-ratio:16/9;object-fit:contain}
 .tile figcaption{padding:12px 16px 16px;color:var(--muted);font-size:.93rem;line-height:1.45}

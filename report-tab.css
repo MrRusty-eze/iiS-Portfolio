@@ -21,4 +21,5 @@ body::before{
 /* sticky bars that used to stick to the very top now stick under the tab bar */
 .site-header{top:var(--rt-h)!important}
 .chapnav{top:var(--rt-h)!important}
+@media(max-width:640px){.site-header:not(:has(.listing-bar)){position:static!important}}
 @media print{html{padding-top:0}body::before,.report-tab{display:none!important}}

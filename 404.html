@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en" style="background-color:#2A1E30">
+<head>
+<meta charset="utf-8">
+<base href="/iiS_Productions/">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Page not found | Internal Ink Softworks</title>
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Fraunces:wght@500;700&family=Montserrat:wght@400;600;700&family=Unbounded:wght@500;600&display=swap" rel="stylesheet">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#2D1036">
+<link rel="stylesheet" href="style.css?v=2">
+<style>
+.site-nav a.nav-report{background:var(--honey);color:var(--ink);font-family:var(--accent-font);font-size:.74rem;font-weight:600;padding:7px 14px;box-shadow:0 3px 0 #9A6830}
+.site-nav a.nav-report:hover{background:#E8A964;color:var(--ink);transform:translateY(1px);box-shadow:0 2px 0 #9A6830}
+</style>
+<link rel="stylesheet" href="report-tab.css?v=2">
+<meta name="robots" content="noindex">
+<style>#dino{display:block;width:100%;height:auto;border-radius:22px;touch-action:manipulation;cursor:pointer}</style>
+</head>
+<body class="" style="background-color:#2A1E30;color:#F1E2C6">
+<header class="site-header"><div class="wrap">
+<a class="brand" href="index.html">Internal Ink Softworks</a>
+<nav aria-label="Main"><ul class="site-nav"><li><a href="index.html">Home</a></li><li><a href="index.html#about">About</a></li><li><a href="index.html#work">Our work</a></li><li><a href="minecraft.html">Minecraft mods</a></li><li><a href="questionnaires.html">Questionnaires</a></li></ul></nav>
+</div></header>
+<main class="a-sage">
+<section class="hero"><div class="wrap"><div>
+<h1>Page not found</h1>
+<p class="lead">That page wandered off. Play a round while you are here, or head <a href="index.html">back home</a>.</p>
+</div></div></section>
+<section><div class="wrap">
+<canvas id="dino" width="600" height="220" tabindex="0" role="img" aria-label="Dino jump game. Press space or tap to jump over the ink bottles."></canvas>
+<p id="score" class="ver" aria-live="polite">Press space, the up arrow or tap to start.</p>
+</div></section>
+<script>
+(function(){
+var c=document.getElementById("dino"),g=c.getContext("2d"),out=document.getElementById("score"),
+G=180,y,vy,x,speed,dist,on=false,over=false,last=0,endAt=0,best=0;
+try{best=+localStorage.getItem("iis-dino-best")||0}catch(e){}
+function reset(){y=0;vy=0;x=[640];speed=260;dist=0;over=false}
+function oval(cx,cy,rx,ry,col){g.fillStyle=col;g.beginPath();g.ellipse(cx,cy,rx,ry,0,0,7);g.fill()}
+function dino(t){var b=G-y,s=on&&!y?Math.sin(t/70)*5:0;
+ g.strokeStyle="#6DA37F";g.lineCap="round";g.lineWidth=9;
+ g.beginPath();g.moveTo(52,b-24);g.quadraticCurveTo(26,b-22,18,b-42);g.stroke();
+ g.beginPath();g.moveTo(60,b-18);g.lineTo(58+s,b-4);g.moveTo(80,b-18);g.lineTo(82-s,b-4);g.stroke();
+ g.lineWidth=14;g.beginPath();g.moveTo(84,b-30);g.lineTo(94,b-52);g.stroke();
+ oval(68,b-28,27,17,"#6DA37F");oval(100,b-55,15,12,"#6DA37F");oval(72,b-22,16,8,"#90BBB3");
+ oval(105,b-58,3,3,"#1F1226")}
+function bottle(bx){g.fillStyle="#BF6475";g.fillRect(bx+6,G-36,12,10);g.fillStyle="#DD9B51";g.fillRect(bx+4,G-40,16,6);
+ g.fillStyle="#206289";g.beginPath();g.roundRect(bx,G-28,24,28,7);g.fill()}
+function draw(t){g.clearRect(0,0,600,220);g.fillStyle="#1B1220";g.fillRect(0,0,600,220);
+ g.fillStyle="#CDB9A7";g.fillRect(0,G,600,3);x.forEach(bottle);dino(t);
+ g.fillStyle="#F1E2C6";g.font="700 18px system-ui";g.textAlign="right";g.fillText(Math.floor(dist/20)+"   best "+best,584,28)}
+function step(t){if(!on)return;var dt=Math.min(.05,(t-last)/1000);last=t;
+ speed+=6*dt;dist+=speed*dt;vy-=1900*dt;y+=vy*dt;if(y<0){y=0;vy=0}
+ x=x.map(function(v){return v-speed*dt}).filter(function(v){return v>-30});
+ if(!x.length||x[x.length-1]<600-speed*.9-Math.random()*200)x.push(620+Math.random()*120);
+ if(x.some(function(v){return v<102&&v+24>50&&y<32})){on=false;over=true;endAt=t;var sc=Math.floor(dist/20);
+  if(sc>best){best=sc;try{localStorage.setItem("iis-dino-best",best)}catch(e){}}
+  out.textContent="Bonk. You scored "+sc+". Press space or tap to try again."}
+ draw(t);if(on)requestAnimationFrame(step)}
+function jump(){var now=performance.now();
+ if(!on){if(over&&now-endAt<400)return;reset();on=true;last=now;out.textContent="Jump the ink bottles.";requestAnimationFrame(step)}
+ if(y===0)vy=620}
+addEventListener("keydown",function(e){if((e.code==="Space"||e.code==="ArrowUp")&&!/^(A|BUTTON|INPUT)$/.test(e.target.tagName)){e.preventDefault();if(!e.repeat)jump()}});
+c.addEventListener("pointerdown",function(e){e.preventDefault();jump()});
+reset();draw(0);
+})();
+</script>
+</main>
+<footer class="site-footer"><div class="wrap">&copy; Internal Ink Softworks &middot; <a href="privacy.html">Privacy</a></div></footer>
+<a class="report-tab" href="feedback.html"><span class="long">Report an issue / Request a change</span><span class="short">Report / Request</span></a>
+</body>
+</html>
