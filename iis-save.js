@@ -1,3 +1,4 @@
+/* © 2026 Internal Ink Softworks. All rights reserved. */
 /* Internal Ink Softworks: keeps people's progress safe on their own device, shared by every quiz, journal and form.
 
    WHAT IT DOES

@@ -1,3 +1,4 @@
+/* © 2026 Internal Ink Softworks. All rights reserved. */
 /* Compatibility core. Shared by Compatibility_Quiz.html and Compatibility_Compare.html.
 
    QUESTION BANK: edit it here, once. "s" sections use the Need / Want / Either / Rather not / Dealbreaker

@@ -1,3 +1,4 @@
+/* © 2026 Internal Ink Softworks. All rights reserved. */
 /* Internal Ink Softworks: shared styles for the guided questionnaires (used with iis-forms.js). The site theme itself is inlined in each page. */
 [hidden]{display:none!important}
 .panel{background:var(--indigo);border-radius:var(--radius);padding:24px;box-shadow:0 8px 0 rgba(0,0,0,.28);margin:18px 0}

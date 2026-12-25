@@ -1,3 +1,4 @@
+/* © 2026 Internal Ink Softworks. All rights reserved. */
 /* Internal Ink Softworks: Consistent Needs and Community & Spirituality. Data, share codes, comparison and the quiz pages.
    CODES NAME EACH ITEM BY ITS POSITION. Only ever add new items at the END of the LAST group, or as a new group at the end.
    Never reorder or delete, or codes already shared will read wrongly. */

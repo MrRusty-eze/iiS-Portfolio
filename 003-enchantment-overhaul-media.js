@@ -1,3 +1,4 @@
+/* © 2026 Internal Ink Softworks. All rights reserved. */
 // Newest first. Upload a file to the repository, then add a line inside the [ ].
 const MEDIA = [
   { file: "003-enchantment-overhaul-01-table-in-world.png", caption: "Enchanting table in the world", date: "2026-11-28" },

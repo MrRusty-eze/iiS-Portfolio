@@ -1,3 +1,4 @@
+/* © 2026 Internal Ink Softworks. All rights reserved. */
 /* Shared by values-boundaries.html, desires-limits.html and Compatibility_Compare.html.
    CODES ARE BY POSITION. VALUES, TOPICS and each desires item number only ever GROW: add at the end, never reorder or delete. */
 (function(){

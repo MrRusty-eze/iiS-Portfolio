@@ -1,3 +1,4 @@
+/* © 2026 Internal Ink Softworks. All rights reserved. */
 /* Internal Ink Softworks: sends website forms to the studio inbox.
 
    ONE-TIME SETUP: pick ONE of these and fill in the matching line below.

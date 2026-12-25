@@ -1,3 +1,4 @@
+/* © 2026 Internal Ink Softworks. All rights reserved. */
 /* Internal Ink Softworks: the anonymous soul animal tally.
 
    WHAT IT SENDS

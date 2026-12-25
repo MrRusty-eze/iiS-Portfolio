@@ -1,3 +1,4 @@
+/* © 2026 Internal Ink Softworks. All rights reserved. */
 /* Internal Ink Softworks: one link for every result. Needs compatibility-core.js and iis-extra-core.js; uses iis-save.js when present.
    Nothing is sent to a server. The link carries the results after the "#", which browsers do not send to the website. */
 (function(){

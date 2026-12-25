@@ -1,3 +1,4 @@
+/* © 2026 Internal Ink Softworks. All rights reserved. */
 /* Internal Ink Softworks: shared engine for the guided questionnaires (Love Me, Caregiver Handoff, Life Inventory,
    Family Recipes, Worldbuilding, Habit Check-in).
 

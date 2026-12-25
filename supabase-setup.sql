@@ -1,3 +1,4 @@
+-- © 2026 Internal Ink Softworks. All rights reserved.
 -- Soul Animal Quiz: anonymous result counts.
 -- Paste this whole file into Supabase > SQL Editor > New query, then press Run.
 

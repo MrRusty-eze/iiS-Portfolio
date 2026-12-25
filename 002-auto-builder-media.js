@@ -1,3 +1,4 @@
+/* © 2026 Internal Ink Softworks. All rights reserved. */
 // Newest first. Upload a file to the repository, then add a line inside the [ ].
 const MEDIA = [
   { file: "002-auto-builder-01.jpg", caption: "Auto-Builder", date: "2026-11-27" },

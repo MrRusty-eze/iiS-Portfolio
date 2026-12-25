@@ -1,3 +1,4 @@
+/* © 2026 Internal Ink Softworks. All rights reserved. */
 /* Internal Ink Softworks: "Email my results to myself", shared by the quizzes.
 
    Builds a PDF in the visitor's browser and hands it to their own email app or share sheet. Nothing is sent to the studio

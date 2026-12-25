@@ -1,3 +1,4 @@
+/* © 2026 Internal Ink Softworks. All rights reserved. */
 /* soul-core.js: animal data, spectrum scoring and code helpers for the Soul Animal quiz and the compare page.
    Two code formats are read:
    IISA1-INxJ-90ee17   (old: 4 type letters, x = even, then a short hash of the animal name)
