@@ -30,6 +30,7 @@ section{z-index:2147483647;padding-top:0}.x{position:sticky;top:0;z-index:1;marg
 <header><h1>Element Defense</h1><div id="coins"></div></header>
 <canvas id="c" width="600" height="600" role="img" aria-label="Orbs on a leyline zapping electrons that approach the element"></canvas>
 <div id="info"></div>
+<div id="stats" style="text-align:center;font-size:.85rem;color:#9fd8ff;margin-bottom:.6rem"></div>
 <div class="acts">
 <button id="maxadd">Max add<span></span></button>
 <button id="maxmerge">Max merge<span></span></button>
@@ -57,6 +58,7 @@ const maxShield=()=>5+bonus(4);
 const orbSpeed=()=>.1*(1+.15*up.v),ring=()=>190-12*up.q;
 const spdCost=()=>up.v<20?Math.round(100*1.7**up.v):null,shkCost=()=>up.f<20?Math.round(150*1.7**up.f):null;
 const multiCost=()=>up.m<8?GATE[up.m-1]:null,denCost=()=>up.q<7?Math.round(500*6**up.q):null;
+const baseDmg=()=>1.5**dmg*(1+bonus(0)/100),cool=()=>.5/((1+.12*up.f)*(1+bonus(2)/100)),range=()=>Math.min(440,300+bonus(3));
 const rate=()=>orbs.reduce((t,o)=>t+orbSpeed()*gates*3**(o.n-1),0)*gain();
 const name=e=>EL[e-1]||"E"+e;
 function save(){
@@ -96,6 +98,7 @@ function merge(){
 function ui(){
  const g=gateCost(),set=(id,on,t)=>{$(id).disabled=!on;$(id).lastChild.textContent=t};
  $("info").textContent="Wave "+wave+"/5 · Shield "+Math.max(0,shield)+(note?" · "+note:"");
+ $("stats").textContent="Base damage "+(baseDmg()<100?+baseDmg().toFixed(1):fmt(baseDmg()))+" × orb level · "+(1/cool()).toFixed(1)+" shocks/s · Range "+range()+" · Lap "+(1/orbSpeed()).toFixed(1)+"s · Attackers "+up.m;
  $("coins").textContent="⚡ "+fmt(coins);
  set("maxadd",canAdd(),"Cost: "+fmt(addCost())+" each");
  const m=mergeCost()?"Cost: "+fmt(mergeCost()):"Cost: free";
@@ -142,17 +145,16 @@ function tick(now){
  }
  orbs.sort((a,b)=>b.n-a.n);
  const before=phase;phase+=orbSpeed()*dt;
- let firing=orbs.filter(o=>o.w>0).length;
  orbs.forEach((o,i)=>{
   const want=((phase-i/orbs.length)%1+1)%1,gap=((want-o.x+1.5)%1)-.5;
   o.x=i?(o.x+orbSpeed()*dt+gap*Math.min(1,6*dt)+1)%1:want;
   for(let g=0;g<gates;g++){const m=g/gates+.25-i/orbs.length;if(Math.floor(phase-m)>Math.floor(before-m))coins+=3**(o.n-1)*gain()}
   o.w-=dt;
-  if(o.w>0||firing>=up.m)return;
-  const[x,y]=at(o.x);let t,near=Math.min(330,170+bonus(3));
+  if(i>=up.m||o.w>0)return;
+  const[x,y]=at(o.x);let t,near=range();
   foes.forEach(f=>{const d=Math.hypot(f.x-x,f.y-y);if(f.hp>0&&d<near){near=d;t=f}});
   if(!t)return;
-  firing++;o.w=.5/((1+.12*up.f)*(1+bonus(2)/100));t.hp-=2.5**(o.n-1)*(1+.25*dmg)*(1+bonus(0)/100);arcs.push({x,y,tx:t.x,ty:t.y,t:now});
+  o.w=cool();t.hp-=baseDmg()*o.n;arcs.push({x,y,tx:t.x,ty:t.y,t:now});
   if(t.hp<=0)coins+=z*gain()*(t.boss?20:1);
  });
  const slow=(1-Math.min(.5,bonus(5)/100))/(1+.12*up.q);
@@ -182,7 +184,7 @@ function draw(now){
  ctx.fillStyle="#fff";ctx.font="800 34px sans-serif";ctx.fillText(EL[z-1]||"E"+z,300,296);
  ctx.font="16px sans-serif";ctx.fillText(z,300,324);
  foes.forEach(f=>{ctx.fillStyle=f.col;ctx.beginPath();ctx.ellipse(f.x,f.y,f.r,f.r*.55,f.a,0,7);ctx.fill();if(f.hp<f.max||f.boss){const w=f.boss?90:28;ctx.fillStyle="#400";ctx.fillRect(f.x-w/2,f.y-f.r-9,w,5);ctx.fillStyle="#5f5";ctx.fillRect(f.x-w/2,f.y-f.r-9,w*Math.max(0,f.hp/f.max),5)}});
- arcs=arcs.filter(a=>now-a.t<150);
+ arcs=arcs.filter(a=>now-a.t<60);
  ctx.lineWidth=3;ctx.strokeStyle="#9ff4ff";
  arcs.forEach(a=>{ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo((a.x+a.tx)/2+Math.random()*30-15,(a.y+a.ty)/2+Math.random()*30-15);ctx.lineTo(a.tx,a.ty);ctx.stroke()});
  ctx.font="800 24px sans-serif";
