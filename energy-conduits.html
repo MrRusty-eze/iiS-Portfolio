@@ -25,7 +25,7 @@ button:disabled{opacity:.4}
 #add{background:#0b7f8c}#merge{background:#5b4bb7}#gate{background:#8a6212}#maxadd{background:#0b7f8c}#maxmerge{background:#5b4bb7}#dmg{background:#a8324a}
 nav{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin:.8rem 0 4rem}nav button,.x{background:#2b3a6b;min-height:3rem}section{position:fixed;inset:0;overflow:auto;background:#090d1f;padding:1rem 1rem 5rem;z-index:5}.x{width:100%}[hidden]{display:none}#list button{width:100%;margin:.25rem 0;background:#17224a;text-align:left;padding:.5rem .8rem;min-height:0}#info{text-align:center;margin-bottom:.5rem}
 section{z-index:2147483647;padding-top:0}.x{position:sticky;top:0;z-index:1;margin-top:calc(env(safe-area-inset-top,0px) + .6rem)}#dmg,#gate,#spd,#shk,#multi,#den{background:#2b3a6b}#list button{opacity:.45}#list button.on{opacity:1;color:#fff;box-shadow:0 0 14px #4fd6d9,inset 0 0 0 2px #4fd6d9}
-.bar{display:flex;gap:.3rem;margin:.3rem 0}.bar button,#cmp button{flex:1;min-height:2.6rem;background:#2b3a6b;font-size:.8rem}.bar .on{background:#0b7f8c}#cmp{display:flex;flex-wrap:wrap;gap:.3rem;margin-bottom:.5rem}#cmp button{min-width:30%}section button:not(.x){width:100%;margin:.25rem 0;background:#2b3a6b;min-height:2.8rem}.row{display:flex;align-items:center;gap:.4rem}.row b{flex:1}.row button:not(.x){width:4rem}.card{background:#17224a;border-radius:.8rem;padding:.6rem;margin:.4rem 0}.card p{margin:.2rem 0}.two{display:grid;grid-template-columns:1fr 1fr;gap:.4rem}.two .card{margin:0}.next{outline:3px solid #ffe066}</style></head><body>
+.bar{display:flex;gap:.3rem;margin:.3rem 0}.bar button,#cmp button{flex:1;min-height:2.6rem;background:#2b3a6b;font-size:.8rem}.bar .on{background:#0b7f8c}#cmp{display:flex;flex-wrap:wrap;gap:.3rem;margin-bottom:.5rem}#cmp button{min-width:30%}section button:not(.x){width:100%;margin:.25rem 0;background:#2b3a6b;min-height:2.8rem}.row{display:flex;align-items:center;gap:.4rem}.row b{flex:1}.row button:not(.x){width:4rem}.card{background:#17224a;border-radius:.8rem;padding:.6rem;margin:.4rem 0}.card p{margin:.2rem 0}.two{display:grid;grid-template-columns:1fr 1fr;gap:.4rem}.two .card{margin:0}.next{outline:3px solid #ffe066}#cmp{display:block}.comb{display:flex;flex-direction:column;align-items:center;padding-top:14px}.hrow{display:flex;gap:3px;margin-top:-14px}.comb button.hex{width:60px!important;min-width:0!important;height:69px!important;min-height:0!important;flex:none!important;margin:0!important;padding:0;border:0;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:#2b3a6b;color:#fff;font-size:.72rem;line-height:1.2}.comb button.hex b{display:block;font-size:.95rem}.comb button.hex.on{background:#0b7f8c}.comb button.hex.dim{opacity:.45}details{background:#17224a;border-radius:.8rem;padding:.7rem;margin:.4rem 0}summary{font-weight:700}</style></head><body>
 <main>
 <a class="back" href="demos.html">&larr; All demos</a>
 <header><h1>Element Defense</h1><div id="coins"></div></header>
@@ -41,15 +41,16 @@ section{z-index:2147483647;padding-top:0}.x{position:sticky;top:0;z-index:1;marg
 <button id="maxadd">Max add<span></span></button>
 <button id="maxmerge">Max merge<span></span></button>
 </div>
-<nav><button id="openU">Upgrades</button><button id="openS">Skills</button><button id="openT">Tech tree</button><button id="openB">Atom builder</button><button id="openH">How to play</button><button id="openJ">Journal</button><button id="openX">Save / load</button><button id="openP">Transmute</button></nav>
+<nav><button id="openU">Upgrades</button><button id="openS">Affixes</button><button id="openK">Skills</button><button id="openT">Tech tree</button><button id="openB">Atom builder</button><button id="openH">How to play</button><button id="openJ">Journal</button><button id="openX">Save / load</button><button id="openP">Transmute</button></nav>
 <section id="up" hidden><button class="x">Back to game</button><h2>Upgrades</h2><p>Damage: each zap hits harder. Leyline gate: adds a gate, and orbs earn money each time they pass one. Orb speed: more laps, more money. Shock speed: orbs zap more often. Attackers: how many orbs can zap. Path density: a smaller orbit, and enemies move slower.</p><div class="acts"><button id="dmg">Damage<span></span></button><button id="gate">Leyline gate<span></span></button><button id="spd">Orb speed<span></span></button><button id="shk">Shock speed<span></span></button><button id="multi">Attackers<span></span></button><button id="den">Path density<span></span></button></div></section>
-<section id="sk" hidden><button class="x">Back to game</button><h2>Skills</h2><div id="cards"></div></section>
+<section id="sk" hidden><button class="x">Back to game</button><h2>Affixes</h2><div id="cards"></div></section>
 <section id="tt" hidden><button class="x">Back to game</button><h2>Tech tree</h2><div id="tree"></div></section>
 <section id="bd" hidden><button class="x">Back to game</button><h2>Atom builder</h2><div id="build"></div></section>
 <section id="jr" hidden><button class="x">Back to game</button><h2>Journal</h2><div id="jl"></div></section>
 <section id="io" hidden><button class="x">Back to game</button><h2>Save / load</h2><p>Your progress saves in this browser. Export it to keep a backup or move it to another device.</p><button id="ex">Export progress</button><textarea id="code" rows="6" style="width:100%" aria-label="Save code" placeholder="Paste a save code here to import it"></textarea><button id="cp">Copy code</button><button id="dl">Download as file</button><p>Or choose a saved file: <input type="file" id="file" accept=".txt"></p><button id="im">Import progress</button><p id="io_msg" role="status"></p></section>
 <section id="pr" hidden><button class="x">Back to game</button><h2>Transmute</h2><div id="pl"></div></section>
-<section id="tu" hidden><button class="x">Back to game</button><h2>How to play</h2><p id="tx"></p><button id="nx">Next</button></section>
+<section id="kl" hidden><button class="x">Back to game</button><h2>Skills</h2><div id="kb"></div></section>
+<section id="tu" hidden><button class="x">Back to game</button><h2>How to play</h2><div id="tx"></div></section>
 </main>
 <a class="report-tab" href="feedback.html?f=energy-conduits.html"><span class="long">Report an issue / Request a change</span><span class="short">Report / Request</span></a>
 <script>
@@ -67,7 +68,7 @@ const val=e=>SK[(e-1)%6][1]*(1+(sock[e]||0));
 const filled=k=>Object.entries(sock).reduce((t,[e,n])=>t+((e-1)%6===k?n:0),0);
 const bonus=k=>{let t=0;for(let e=k+1;e<=z;e+=6)t+=val(e);t*=1+.25*Math.floor(filled(k)/3);return k===4?Math.floor(t):t};
 const gain=()=>1+bonus(1)/100;
-const maxShield=()=>5+bonus(4);
+const maxShield=()=>5+bonus(4)+(X.t.chesed>=3?5:0);
 const orbSpeed=()=>.1*(1+.15*up.v),ring=()=>190-12*up.q;
 const spdCost=()=>up.v<20?Math.round(100*1.7**up.v):null,shkCost=()=>up.f<20?Math.round(150*1.7**up.f):null;
 const multiCost=()=>up.m<8?GATE[up.m-1]:null,denCost=()=>up.q<7?Math.round(500*6**up.q):null;
@@ -129,15 +130,15 @@ for(const[id,cost,k]of[["spd",spdCost,"v"],["shk",shkCost,"f"],["multi",multiCos
 act("dmg",()=>{if(coins>=dmgCost()){coins-=dmgCost();dmg++}});
 act("gate",()=>{const g=gateCost();if(g!==null&&coins>=g){coins-=g;gates++}});
 
+let aff=0;
 function skills(){
- const about=["Zaps hit harder","More money from everything","Orbs zap more often","Orbs reach farther","More shield against leaks","Enemies move slower"];
- $("cards").innerHTML=`<p><b>Skill charges to spend: ${charges}</b></p><p>Creating a new element gives one charge. Put it in a skill to make it stronger. Every 3 charges in one skill makes that whole skill 25% stronger. A skill works once its element is created.</p><div class="two"></div><button id="refund">Take all charges back</button>`;
- SK.forEach(([n,,u],k)=>{
-  const open=[];for(let e=k+1;e<=peak;e+=6)if((sock[e]||0)<3)open.push(e);
-  const e=open.find(x=>x<=z)||open[0],f=filled(k),d=document.createElement("div");d.className="card";
-  d.innerHTML=`<p><b>${n}</b></p><p>${about[k]}</p><p>Now: +${+bonus(k).toFixed(1)}${u}</p><p>${"●".repeat(f%3)}${"○".repeat(3-f%3)} to next boost</p>`;
-  const b=document.createElement("button");b.textContent=e?"Add charge ("+name(e)+")":"Create more elements";b.disabled=!e||!charges;
-  b.onclick=()=>{sock[e]=(sock[e]||0)+1;charges--;save();skills()};d.appendChild(b);$("cards").querySelector(".two").appendChild(d)});
+ const about=["Makes every zap and ability hit harder.","Increases all money from kills and gates.","Orbs charge and zap more often.","Lets orbs reach enemies farther away.","Raises the number of leaks your core survives.","Makes all enemies move slower."];
+ const open=[];for(let e=aff+1;e<=z;e+=6)if((sock[e]||0)<3)open.push(e);
+ const [n,,u]=SK[aff],e=open[0],now=bonus(aff),lv=filled(aff),f=v=>+v.toFixed(1)+u;
+ let nx=now;if(e){sock[e]=(sock[e]||0)+1;nx=bonus(aff);sock[e]--}
+ $("cards").innerHTML=`<p><b>Charges to spend: ${charges}</b></p><div class="two">${SK.map(([n],k)=>`<button data-k="${k}" style="${k===aff?"outline:3px solid #ffe066":""}">${n}<br>Level ${filled(k)}: +${+bonus(k).toFixed(1)}${SK[k][2]}</button>`).join("")}</div><div class="card"><p><b>${n}</b></p><p>${about[aff]}</p><p>Current level ${lv}: +${f(now)}</p><p>${e?`Next level ${lv+1}: +${f(nx)} (increase +${f(nx-now)})`:"No free slot. Create more elements to raise this."}</p><p>Every 3 levels multiplies this affix by an extra 25%. ${3-lv%3} to the next boost.</p><button id="add" ${e&&charges?"":"disabled"}>${e?"Raise level using "+name(e):"Locked"}</button></div><button id="refund">Take all charges back</button>`;
+ $("cards").querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{aff=+b.dataset.k;skills()});
+ $("add").onclick=()=>{sock[e]=(sock[e]||0)+1;charges--;save();skills()};
  $("refund").onclick=()=>{charges+=Object.values(sock).reduce((a,b)=>a+b,0);sock={};save();skills()};
 }
 $("openU").onclick=()=>$("up").hidden=false;
@@ -244,20 +245,20 @@ function shoot(x,y,t,d,now){
  if(L("over")&&++shots%5===0)d*=1+2*L("over");
  const zap=(f,n,px,py)=>{hurt(f,n,"zap");arcs.push({x:px,y:py,tx:f.x,ty:f.y,t:now})};
  zap(t,d,x,y);
- if(L("splash"))foes.forEach(f=>{if(f!==t&&Math.hypot(f.x-t.x,f.y-t.y)<50+10*L("splash"))hurt(f,d*.3*L("splash"),"fire")});
- let from=t;foes.filter(f=>f!==t&&f.hp>0&&Math.hypot(f.x-t.x,f.y-t.y)<160).slice(0,L("chain")).forEach(f=>{zap(f,d*.6,from.x,from.y);from=f});
+ if(L("splash"))foes.forEach(f=>{if(f!==t&&Math.hypot(f.x-t.x,f.y-t.y)<(50+10*L("splash"))*(L("splash")>=3?2:1))hurt(f,d*.3*L("splash"),"fire")});
+ let from=t;foes.filter(f=>f!==t&&f.hp>0&&Math.hypot(f.x-t.x,f.y-t.y)<160).slice(0,L("chain")).forEach(f=>{zap(f,d*(L("chain")>=3?1:.6),from.x,from.y);from=f});
 }
 const fieldR=()=>70+4*X.b+16*L("coil");
 const push=(f,n)=>{f.x+=Math.cos(f.a)*f.v*n;f.y+=Math.sin(f.a)*f.v*n};
 function extras(dt,now){
  foes.forEach(f=>{if(Math.hypot(f.x-300,f.y-300)<fieldR()){
   hurt(f,baseDmg()*(.15+.06*X.b)*(1+L("coil"))*dt,"zap");
-  if(L("drag"))push(f,(.25+.1*L("drag"))*dt)}
-  if(L("binah"))push(f,(.08+.07*L("binah"))*dt)});
+  if(L("drag"))push(f,Math.min(.5,.2+.05*L("drag"))*dt*(f.boss&&L("drag")>=3?2:1))}
+  if(L("binah"))push(f,Math.min(.35,.08+.04*L("binah"))*dt)});
  if(L("laser")&&(beam+=dt)>3&&foes.length){beam=0;[...foes].sort((a,b)=>b.hp-a.hp).slice(0,L("laser")).forEach(f=>{hurt(f,baseDmg()*40*L("laser"),"fire");arcs.push({x:300,y:300,tx:f.x,ty:f.y,t:now})})}
  if(L("chesed")&&(mercy+=dt)>15){mercy=0;shield=Math.min(maxShield(),shield+L("chesed"))}
  if(L("keter")&&(nova+=dt)>10&&foes.length){nova=0;foes.forEach(f=>{hurt(f,baseDmg()*8*L("keter"),"zap");arcs.push({x:300,y:300,tx:f.x,ty:f.y,t:now})})}
- if(!chem()&&foes.length>2)CMP.forEach((c,i)=>{if(can(i))cast(i)});
+ if(!chem()&&foes.length>2)CMP.forEach((c,i)=>{const k=((X.cl||{})[i]||1)+2;if(can(i)&&Object.entries(c[1]).every(([e,n])=>X.a[e]>=n*k))cast(i)});
 }
 function drawFoes(){
  foes.forEach(f=>{
@@ -284,7 +285,7 @@ function compounds(){
  CMP.forEach((c,i)=>{if(!X.u[i])return;const b=document.createElement("button");b.disabled=!can(i);
   b.textContent="Use "+c[0]+" ("+recipe(c)+")";b.onclick=()=>{cast(i);save()};$("cmp").appendChild(b)});
 }
-setInterval(compounds,250);
+const cmpTimer=setInterval(compounds,250);
 function bars(){
  for(const[id,list,k]of[["speed",[[0,"Pause"],[.5,"0.5×"],[1,"1×"],[2,"2×"],[3,"3×"]],"sp"],["mode",[["idle","Brain Idler"],["chem","Chemist"]],"m"]]){
   $(id).innerHTML="";list.forEach(([v,t])=>{const b=document.createElement("button");b.textContent=t;b.className=X[k]===v?"on":"";b.onclick=()=>{X[k]=v;bars();save()};$(id).appendChild(b)})}
@@ -327,13 +328,11 @@ function builder(){
    b.onclick=()=>{spend(c);X.u[i]=1;if(!i)X.a[1]=(X.a[1]||0)+2;msg=`You crafted ${c[0]}. Tap Back to game, then use it. Each use costs the same atoms.`;save();builder();$("bd").scrollTop=0};d.appendChild(b)}
   el.appendChild(d)});
 }
-const TIPS=["Your goal is to stop enemies reaching the element in the centre. The orbs circling it zap them for you. Tap Max add to get orbs and Max merge to combine them into stronger ones.","Each enemy that reaches the centre costs shield. Clear 5 waves, including the boss, to create the next element.","Abilities are molecules you craft. Brain Idler uses them for you. In Chemist you use them yourself, earn 25% more, and weaknesses count: red is weak to water, blue to zap, purple to acid.","Watch for enemy marks: a grey ring is armour, ×2 splits in two, + heals others. At element 10 you can Transmute for permanent bonuses.","Spend money in Upgrades and Tech tree. Spend skill charges in Skills. The bar at the top pauses or speeds up the game.","Now make your first ability, H₂ flare, in the Atom builder."];
-let tip=0;
 const open=id=>$(id).hidden=false;
 $("openT").onclick=()=>{tree();open("tt")};
 $("openB").onclick=()=>{msg="";builder();open("bd")};
-$("openH").onclick=()=>{tip=0;$("tx").textContent=TIPS[0];open("tu")};
-$("nx").onclick=()=>{if(++tip<TIPS.length)$("tx").textContent=TIPS[tip];else{$("tu").hidden=true;if(!X.u[0])$("openB").onclick()}};
+const HELP=[["How do I win?","Stop enemies reaching the centre element. Clear 5 waves, including the boss, to create the next element."],["I keep dying","Tap Max add and Max merge. Buy Damage and Attackers in Upgrades. Spend charges in Affixes."],["What do enemy colours and marks mean?","Red is basic, blue fast, purple tough, green drops bonus money and is harmless. More points means a higher tier. Grey ring is armour, ×2 splits, + heals, ❄ is frozen."],["How do I get abilities?","Open Atom builder, build each atom, then craft its molecule. You can also combine atoms in Skills."],["My ability is greyed out","You need more atoms. Kills drop them. The hexagon shows how many uses you have."],["How do I upgrade or reorder abilities?","Open Skills. Tap an ability hexagon to upgrade it or move it. Tap an atom to add it to a mix or upgrade it."],["How do I get Negative Matter?","Each boss drops 1. Transmuting from element 10 gives more."],["Why can't I upgrade the Tree of Life?","Levels cost Negative Matter. Higher tiers need you to hold 10, 40 or 120. Joined sephirot must also reach your current level."],["Brain Idler or Chemist?","Brain Idler uses abilities for you. Chemist is manual, pays 25% more, and weaknesses count: red to water, blue to zap, purple to acid."],["How do I keep my progress?","Use Save / load to export a code or file."],["Can I pause?","Use the speed bar at the top of the board."]];
+$("openH").onclick=()=>{$("tx").innerHTML=HELP.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join("")+(X.u[0]?"":'<button id="first">Make your first ability</button>');if($("first"))$("first").onclick=()=>{$("tu").hidden=true;$("openB").onclick()};open("tu")};
 bars();if(!X.tu){X.tu=1;$("openH").onclick()}
 // save codes: the same data as the browser save, in base64
 const say=t=>$("io_msg").textContent=t;
@@ -355,7 +354,7 @@ $("im").onclick=()=>{
  window.locked=true;document.cookie="energyorbs="+v+"; max-age=34560000; path="+location.pathname+"; SameSite=Lax";location.reload();
 };
 // achievements: [name, goal, test]. Each pays coins once.
-const ACH=[["First spark","Craft your first ability",()=>X.u[0]],["Chemist's shelf","Craft all 10 abilities",()=>Object.keys(X.u).length>=10],["Atom smith","Build 10 atoms",()=>X.b>=10],["Full table","Build all 20 atoms",()=>X.b>=20],["Hunter","Defeat 500 enemies",()=>X.n>=500],["Treasure seeker","Catch 25 green enemies",()=>X.g>=25],["Boss breaker","Defeat 10 bosses",()=>X.boss>=10],["Rooted","Raise every sephirah to level 1",()=>TREE.every(t=>L(t[0]))],["Transmuter","Transmute once",()=>X.st>0],["Stone hoard","Hold 25 stones",()=>X.st>=25],["Crowned","Get Keter to level 5",()=>L("keter")>=5]];
+const ACH=[["First spark","Craft your first ability",()=>X.u[0]],["Chemist's shelf","Craft all 10 abilities",()=>Object.keys(X.u).length>=10],["Atom smith","Build 10 atoms",()=>X.b>=10],["Full table","Build all 20 atoms",()=>X.b>=20],["Hunter","Defeat 500 enemies",()=>X.n>=500],["Treasure seeker","Catch 25 green enemies",()=>X.g>=25],["Boss breaker","Defeat 10 bosses",()=>X.boss>=10],["Rooted","Raise every sephirah to level 1",()=>TREE.every(t=>L(t[0]))],["Transmuter","Transmute once",()=>X.st>0],["Matter hoard","Hold 25 Negative Matter",()=>X.st>=25],["Crowned","Get Keter to level 5",()=>L("keter")>=5]];
 setInterval(()=>{X.ach=X.ach||{};ACH.forEach(([n,,ok],i)=>{if(!X.ach[i]&&ok()){X.ach[i]=1;coins+=z*gain()*500;$("jb").textContent="Achievement: "+n;setTimeout(()=>$("jb").textContent="",4000);save()}})},1000);
 const FACT=["The lightest and most common element in the universe.","A noble gas, lighter than air.","A very light metal used in rechargeable batteries.","A stiff, light metal. Its dust is toxic.","Used in heat-resistant glass.","The backbone of the molecules in living things.","About 78% of the air.","About 21% of the air. Fuels burning.","The most reactive element.","Glows red-orange in signs.","A soft metal that reacts strongly with water.","Burns with a bright white light.","Light metal used in cans and aircraft.","The basis of computer chips.","Part of DNA and bones.","A yellow solid found near volcanoes.","A gas used to disinfect water.","A noble gas used to shield welds.","A metal your nerves depend on.","Builds bones and teeth."];
 $("openJ").onclick=()=>{X.ach=X.ach||{};$("jl").innerHTML=`<p>Enemies defeated: ${X.n||0}. Bosses: ${X.boss||0}. Green caught: ${X.g||0}.</p><h3>Achievements</h3>`+ACH.map(([n,g],i)=>`<div class="card"><p><b>${X.ach[i]?"✅":"⬜"} ${n}</b>: ${g}</p></div>`).join("")+"<h3>Elements you have created</h3>"+FACT.slice(0,z).map((t,i)=>`<div class="card"><p><b>${i+1}. ${name(i+1)}</b>: ${t}</p></div>`).join("");open("jr")};
@@ -395,11 +394,75 @@ drawFoes=()=>{df0();foes.forEach(f=>{ctx.lineWidth=4;
 // transmutation: restart the climb for permanent bonuses
 let sureP=false;
 $("openP").onclick=()=>{sureP=false;const got=Math.max(0,peak-9);
- $("pl").innerHTML=`<p>Transmute turns your run into Philosopher stones. Each stone gives +10% damage and +10% kill money forever.</p><p><b>You hold ${X.st||0}. Transmuting now gives ${got}.</b></p><p>Restarts: element, waves, money, orbs, upgrades and skill charges.</p><p>Keeps: Tree of Life, atoms, abilities, achievements and stones.</p><button id="go" ${got?"":"disabled"}>${got?"Transmute":"Reach element 10 (Ne) first"}</button>`;
+ $("pl").innerHTML=`<p>Transmute turns your run into Negative Matter. Each Negative Matter you hold gives +10% damage and +10% kill money forever.</p><p><b>You hold ${X.st||0}. Transmuting now gives ${got}.</b></p><p>Restarts: element, waves, money, orbs, upgrades and skill charges.</p><p>Keeps: Tree of Life, atoms, abilities, achievements and Negative Matter.</p><button id="go" ${got?"":"disabled"}>${got?"Transmute":"Reach element 10 (Ne) first"}</button>`;
  $("go").onclick=()=>{if(!sureP){sureP=true;$("go").textContent="Tap again to confirm";return}
   X.st=(X.st||0)+got;const v=encodeURIComponent(JSON.stringify({c:30,h:1,p:[],x:X,t:Date.now()}));window.locked=true;
   document.cookie="energyorbs="+v+"; max-age=34560000; path="+location.pathname+"; SameSite=Lax";location.reload()};
  open("pr")};
+// Negative Matter tree: 8 levels in 4 tiers
+const NEED=[0,0,10,10,40,40,120,120],COST=[5,3,3,3,3,4,2,2,2,1];
+const PERK=["Nova also freezes for 1.5 s","Abilities have a 25% chance to keep their atoms","Armour is stripped from all enemies","+5 maximum shield","Zaps finish enemies below 15% health","Beamed enemies freeze for 1 s","Splash radius doubles","Chain jumps hit at full damage","Drag is doubled on bosses","The field pays money while it has enemies"];
+tree=()=>{
+ const what=[l=>`Nova every 10 s for ${8*l}× damage`,l=>`${Math.min(100,35+13*l)}% atom drop chance`,l=>`Enemies ${Math.min(35,8+4*l)}% slower`,l=>`+${l} shield every 15 s`,l=>`Every 5th zap hits ${1+2*l}×`,l=>`Beams ${l} enemies for ${40*l}× damage`,l=>`Splash deals ${30*l}%`,l=>`Zaps jump to ${l} more enemies`,l=>`Field slows ${Math.min(50,20+5*l)}%`,l=>`Wider field, ${1+l}× damage`];
+ const nm=X.st||0;let g="";
+ for(const[a,b]of PATHS){const p=TREE[a],q=TREE[b];g+=`<line x1="${p[2]}" y1="${p[3]}" x2="${q[2]}" y2="${q[3]}" stroke="${L(p[0])&&L(q[0])?"#ffe066":"#3a4a7a"}" stroke-width="4"/>`}
+ TREE.forEach(([k,n,x,y,col],i)=>{g+=`<g data-i="${i}" tabindex="0" role="button" aria-label="${n}"><circle cx="${x}" cy="${y}" r="29" fill="${L(k)?col:"#090d1f"}" stroke="${i===pick?"#fff":col}" stroke-width="${i===pick?6:4}"/><text text-anchor="middle" font-size="12" font-weight="800" fill="#fff" stroke="#000" stroke-width="3" paint-order="stroke"><tspan x="${x}" y="${y}">${n}</tspan><tspan x="${x}" y="${y+14}">${L(k)}/8</tspan></text></g>`});
+ const[k,n,,,,ab]=TREE[pick],l=L(k),cost=COST[pick]*(l+1),block=near(pick).filter(i=>L(TREE[i][0])<l).map(i=>TREE[i][1]),lock=nm<NEED[l];
+ $("tree").innerHTML=`<p><b>Negative Matter: ${nm}</b>. Tiers II, III and IV open while you hold 10, 40 and 120.</p><svg viewBox="0 0 320 545" style="width:100%;max-height:52vh">${g}</svg><div class="card"><p><b>${n}: ${ab}, level ${l} of 8</b></p>${l?`<p>Now: ${what[pick](l)}.</p>`:""}${l<8?`<p>Next (tier ${["I","II","III","IV"][l>>1]}): ${what[pick](l+1)}.</p>`:""}<p>Level 3: ${PERK[pick]}. Level 5: +15% damage. Level 7: +25% kill money.</p>${l<8&&block.length?`<p>First raise to level ${l}: ${block.join(", ")}.</p>`:""}<button id="buy" ${l>=8||block.length||lock||nm<cost?"disabled":""}>${l>=8?"Fully upgraded":lock?"Hold "+NEED[l]+" Negative Matter to open":"Upgrade for "+cost+" Negative Matter"}</button></div>`;
+ $("tree").querySelectorAll("g").forEach(e=>{e.onclick=()=>{pick=+e.dataset.i;tree()};e.onkeydown=v=>{if(v.key==="Enter")e.onclick()}});
+ $("buy").onclick=()=>{X.st-=cost;X.t[k]=l+1;save();tree()};
+};
+const count=n=>TREE.filter(t=>L(t[0])>=n).length;
+let boost=1;
+const hurt1=hurt;
+hurt=(f,d,t)=>{if(L("binah")>=3)f.armor=0;hurt1(f,d*boost*(1+.15*count(5)),t);if(L("over")>=3&&!f.boss&&f.hp<f.max*.15)f.hp=0};
+const rew1=reward;
+reward=f=>{const c=coins;rew1(f);coins+=(coins-c)*.25*count(7);if(f.boss)X.st=(X.st||0)+1};
+const ex1=extras;
+extras=(dt,now)=>{const n=nova,b=beam;ex1(dt,now);
+ if(L("keter")>=3&&nova<n)foes.forEach(f=>f.stun=1.5);
+ if(L("laser")>=3&&beam<b)foes.slice(0,L("laser")).forEach(f=>f.stun=1);
+ if(L("coil")>=3&&foes.some(f=>Math.hypot(f.x-300,f.y-300)<fieldR()))coins+=z*gain()*dt*2};
+// abilities and atoms can both be levelled
+const cl=i=>(X.cl||{})[i]||1,al=e=>(X.al||{})[e]||1;
+const power=i=>(1+.5*(cl(i)-1))*(1+Object.keys(CMP[i][1]).reduce((t,e)=>t+.1*(al(e)-1),0));
+const cast1=cast;
+cast=i=>{if(!can(i)||(i===9&&shield>=maxShield()))return;const keep=L("chok")>=3&&Math.random()<.25,had={...X.a},c=coins,p=power(i);
+ boost=p;cast1(i);boost=1;
+ if(i===1)shield=Math.min(maxShield(),shield+cl(i)-1);
+ if(i===5)foes.forEach(f=>f.stun=4*p);
+ if(i===8)coins+=(coins-c)*(p-1);
+ if(i===9)shield=maxShield()+cl(i)-1;
+ if(keep)X.a=had};
+const order=()=>{const o=(X.o||[]).filter(i=>X.u[i]);CMP.forEach((c,i)=>{if(X.u[i]&&!o.includes(i))o.push(i)});return o};
+function comb(el,cells){const box=document.createElement("div");box.className="comb";
+ for(let i=0,w=5;i<cells.length;i+=w,w=9-w){const row=document.createElement("div");row.className="hrow";
+  cells.slice(i,i+w).forEach(([top,sub,fn,cls,label])=>{const b=document.createElement("button");b.className="hex "+cls;b.innerHTML=`<b>${top}</b>${sub}`;b.setAttribute("aria-label",label);b.onclick=fn;row.appendChild(b)});box.appendChild(row)}
+ el.appendChild(box)}
+const form=i=>CMP[i][0].split(" ")[0],uses=c=>Math.min(...Object.entries(c[1]).map(([e,n])=>Math.floor((X.a[e]||0)/n)));
+compounds=()=>{const o=order(),key=JSON.stringify([o,X.a]);if(key===cmpKey)return;cmpKey=key;
+ $("cmp").innerHTML=o.length?"":"<p>No abilities yet. Open Atom builder to make your first one.</p>";
+ if(o.length)comb($("cmp"),o.map(i=>[form(i),"×"+uses(CMP[i]),()=>{cast(i);save()},can(i)?"on":"dim",CMP[i][0]]))};
+clearInterval(cmpTimer);setInterval(()=>compounds(),250);
+let mix={},sel=null,atom=null;
+function lab(){
+ const el=$("kb");el.innerHTML="<h3>Your abilities</h3><p>Tap one to see, upgrade or move it.</p>";
+ const o=order();comb(el,o.map(i=>[form(i),"Lv "+cl(i),()=>{sel=i;lab()},sel===i?"on":"",CMP[i][0]]));
+ const card=html=>{const d=document.createElement("div");d.className="card";d.innerHTML=html;el.appendChild(d);return d};
+ const btn=(d,t,off,fn)=>{const b=document.createElement("button");b.textContent=t;b.disabled=off;b.onclick=()=>{fn();cmpKey="";save();lab()};d.appendChild(b)};
+ if(sel!==null&&X.u[sel]){const c=CMP[sel],l=cl(sel),need=Object.fromEntries(Object.entries(c[1]).map(([e,n])=>[e,n*(l+1)])),d=card(`<p><b>${c[0]}, level ${l} of 5</b></p><p>${c[4]}.</p><p>Power ${Math.round(power(sel)*100)}%${l<5?`, next level +50% base`:""}</p>`);
+  btn(d,l<5?"Upgrade: "+recipe([0,need]):"Max level",l>=5||!has([0,need]),()=>{spend([0,need]);X.cl={...X.cl,[sel]:l+1}});
+  for(const[t,m]of[["Move left",-1],["Move right",1]])btn(d,t,!o[o.indexOf(sel)+m]&&o[o.indexOf(sel)+m]!==0,()=>{const a=o.indexOf(sel);[o[a],o[a+m]]=[o[a+m],o[a]];X.o=o})}
+ el.insertAdjacentHTML("beforeend","<h3>Atoms</h3><p>Tap atoms to add them to the mix.</p>");
+ comb(el,[1,3,6,7,8,9,11,17,20].map(e=>[name(e),(X.a[e]||0)+(mix[e]?" −"+mix[e]:""),()=>{atom=e;if((mix[e]||0)<(X.a[e]||0))mix[e]=(mix[e]||0)+1;lab()},atom===e?"on":X.a[e]?"":"dim",name(e)]));
+ const same=c=>Object.keys(c[1]).length===Object.keys(mix).length&&Object.entries(c[1]).every(([e,n])=>mix[e]===n),m=CMP.findIndex(same),locked=m>=0&&Math.max(...Object.keys(CMP[m][1]).map(Number))>X.b;
+ const d=card(`<p><b>Mix:</b> ${Object.entries(mix).map(([e,n])=>name(+e)+(n>1?n:"")).join(" + ")||"empty"}</p><p>${m<0?"No known compound yet.":CMP[m][0]+": "+CMP[m][4]+"."+(locked?" Build its atoms in the Atom builder first.":"")}</p>`);
+ btn(d,m>=0&&X.u[m]?"Already made":"Combine",m<0||locked||X.u[m]||!has(CMP[m]),()=>{spend(CMP[m]);X.u[m]=1;sel=m;mix={}});
+ btn(d,"Clear mix",!Object.keys(mix).length,()=>mix={});
+ if(atom){const l=al(atom),cost=5*l,a=card(`<p><b>${name(atom)} atom, level ${l} of 5</b></p><p>Each level gives +10% power to compounds containing it.</p>`);
+  btn(a,l<5?`Upgrade for ${cost} ${name(atom)} atoms`:"Max level",l>=5||(X.a[atom]||0)<cost,()=>{X.a[atom]-=cost;mix={};X.al={...X.al,[atom]:l+1}})}
+}
+$("openK").onclick=()=>{mix={};lab();open("kl")};
 addEventListener("pagehide",save);
 ui();requestAnimationFrame(tick);
 </script><footer style="text-align:center;font-size:12px;opacity:.7;padding:8px">&copy; 2026 Internal Ink Softworks. All rights reserved.</footer>
