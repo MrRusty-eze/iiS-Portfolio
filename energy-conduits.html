@@ -41,13 +41,14 @@ section{z-index:2147483647;padding-top:0}.x{position:sticky;top:0;z-index:1;marg
 <button id="maxadd">Max add<span></span></button>
 <button id="maxmerge">Max merge<span></span></button>
 </div>
-<nav><button id="openU">Upgrades</button><button id="openS">Skills</button><button id="openT">Tech tree</button><button id="openB">Atom builder</button><button id="openH">How to play</button><button id="openJ">Journal</button><button id="openX">Save / load</button></nav>
+<nav><button id="openU">Upgrades</button><button id="openS">Skills</button><button id="openT">Tech tree</button><button id="openB">Atom builder</button><button id="openH">How to play</button><button id="openJ">Journal</button><button id="openX">Save / load</button><button id="openP">Transmute</button></nav>
 <section id="up" hidden><button class="x">Back to game</button><h2>Upgrades</h2><p>Damage: each zap hits harder. Leyline gate: adds a gate, and orbs earn money each time they pass one. Orb speed: more laps, more money. Shock speed: orbs zap more often. Attackers: how many orbs can zap. Path density: a smaller orbit, and enemies move slower.</p><div class="acts"><button id="dmg">Damage<span></span></button><button id="gate">Leyline gate<span></span></button><button id="spd">Orb speed<span></span></button><button id="shk">Shock speed<span></span></button><button id="multi">Attackers<span></span></button><button id="den">Path density<span></span></button></div></section>
 <section id="sk" hidden><button class="x">Back to game</button><h2>Skills</h2><div id="cards"></div></section>
 <section id="tt" hidden><button class="x">Back to game</button><h2>Tech tree</h2><div id="tree"></div></section>
 <section id="bd" hidden><button class="x">Back to game</button><h2>Atom builder</h2><div id="build"></div></section>
 <section id="jr" hidden><button class="x">Back to game</button><h2>Journal</h2><div id="jl"></div></section>
 <section id="io" hidden><button class="x">Back to game</button><h2>Save / load</h2><p>Your progress saves in this browser. Export it to keep a backup or move it to another device.</p><button id="ex">Export progress</button><textarea id="code" rows="6" style="width:100%" aria-label="Save code" placeholder="Paste a save code here to import it"></textarea><button id="cp">Copy code</button><button id="dl">Download as file</button><p>Or choose a saved file: <input type="file" id="file" accept=".txt"></p><button id="im">Import progress</button><p id="io_msg" role="status"></p></section>
+<section id="pr" hidden><button class="x">Back to game</button><h2>Transmute</h2><div id="pl"></div></section>
 <section id="tu" hidden><button class="x">Back to game</button><h2>How to play</h2><p id="tx"></p><button id="nx">Next</button></section>
 </main>
 <a class="report-tab" href="feedback.html?f=energy-conduits.html"><span class="long">Report an issue / Request a change</span><span class="short">Report / Request</span></a>
@@ -220,7 +221,7 @@ function hurt(f,d,type){
 function reward(f){
  X.n=(X.n||0)+1;if(f.k==="green")X.g=(X.g||0)+1;if(f.boss)X.boss=(X.boss||0)+1;
  coins+=z*gain()*(f.boss?20:f.tier-2)*(f.k==="green"?15:1)*(chem()?1.25:1);
- if(Math.random()<.35+.13*L("chok")||f.boss){const e=Math.random()<.5?1:1+Math.floor(Math.random()*Math.min(9,peak));X.a[e]=(X.a[e]||0)+1}
+ if(Math.random()<.35+.13*L("chok")||f.boss){const e=Math.random()<.5?1:1+Math.floor(Math.random()*Math.min(20,peak));const pool=CMP.map(c=>Object.keys(c[1]).map(Number)).filter(a=>Math.max(...a)<=peak).flat(),u=Math.random()<.7&&pool.length?pool[Math.floor(Math.random()*pool.length)]:e;X.a[u]=(X.a[u]||0)+1}
 }
 // Tree of Life: [key, sephirah, x, y, colour, ability, cost, what it does]
 const TREE=[
@@ -326,7 +327,7 @@ function builder(){
    b.onclick=()=>{spend(c);X.u[i]=1;if(!i)X.a[1]=(X.a[1]||0)+2;msg=`You crafted ${c[0]}. Tap Back to game, then use it. Each use costs the same atoms.`;save();builder();$("bd").scrollTop=0};d.appendChild(b)}
   el.appendChild(d)});
 }
-const TIPS=["Your goal is to stop enemies reaching the element in the centre. The orbs circling it zap them for you. Tap Max add to get orbs and Max merge to combine them into stronger ones.","Each enemy that reaches the centre costs shield. Clear 5 waves, including the boss, to create the next element.","Abilities are molecules you craft. Brain Idler uses them for you. In Chemist you use them yourself, earn 25% more, and weaknesses count: red is weak to water, blue to zap, purple to acid.","Spend money in Upgrades and Tech tree. Spend skill charges in Skills. The bar at the top pauses or speeds up the game.","Now make your first ability, H₂ flare, in the Atom builder."];
+const TIPS=["Your goal is to stop enemies reaching the element in the centre. The orbs circling it zap them for you. Tap Max add to get orbs and Max merge to combine them into stronger ones.","Each enemy that reaches the centre costs shield. Clear 5 waves, including the boss, to create the next element.","Abilities are molecules you craft. Brain Idler uses them for you. In Chemist you use them yourself, earn 25% more, and weaknesses count: red is weak to water, blue to zap, purple to acid.","Watch for enemy marks: a grey ring is armour, ×2 splits in two, + heals others. At element 10 you can Transmute for permanent bonuses.","Spend money in Upgrades and Tech tree. Spend skill charges in Skills. The bar at the top pauses or speeds up the game.","Now make your first ability, H₂ flare, in the Atom builder."];
 let tip=0;
 const open=id=>$(id).hidden=false;
 $("openT").onclick=()=>{tree();open("tt")};
@@ -354,10 +355,51 @@ $("im").onclick=()=>{
  window.locked=true;document.cookie="energyorbs="+v+"; max-age=34560000; path="+location.pathname+"; SameSite=Lax";location.reload();
 };
 // achievements: [name, goal, test]. Each pays coins once.
-const ACH=[["First spark","Craft your first ability",()=>X.u[0]],["Chemist's shelf","Craft all 5 abilities",()=>Object.keys(X.u).length>=5],["Atom smith","Build 10 atoms",()=>X.b>=10],["Full table","Build all 20 atoms",()=>X.b>=20],["Hunter","Defeat 500 enemies",()=>X.n>=500],["Treasure seeker","Catch 25 green enemies",()=>X.g>=25],["Boss breaker","Defeat 10 bosses",()=>X.boss>=10],["Rooted","Raise every sephirah to level 1",()=>TREE.every(t=>L(t[0]))],["Crowned","Get Keter to level 5",()=>L("keter")>=5]];
+const ACH=[["First spark","Craft your first ability",()=>X.u[0]],["Chemist's shelf","Craft all 10 abilities",()=>Object.keys(X.u).length>=10],["Atom smith","Build 10 atoms",()=>X.b>=10],["Full table","Build all 20 atoms",()=>X.b>=20],["Hunter","Defeat 500 enemies",()=>X.n>=500],["Treasure seeker","Catch 25 green enemies",()=>X.g>=25],["Boss breaker","Defeat 10 bosses",()=>X.boss>=10],["Rooted","Raise every sephirah to level 1",()=>TREE.every(t=>L(t[0]))],["Transmuter","Transmute once",()=>X.st>0],["Stone hoard","Hold 25 stones",()=>X.st>=25],["Crowned","Get Keter to level 5",()=>L("keter")>=5]];
 setInterval(()=>{X.ach=X.ach||{};ACH.forEach(([n,,ok],i)=>{if(!X.ach[i]&&ok()){X.ach[i]=1;coins+=z*gain()*500;$("jb").textContent="Achievement: "+n;setTimeout(()=>$("jb").textContent="",4000);save()}})},1000);
 const FACT=["The lightest and most common element in the universe.","A noble gas, lighter than air.","A very light metal used in rechargeable batteries.","A stiff, light metal. Its dust is toxic.","Used in heat-resistant glass.","The backbone of the molecules in living things.","About 78% of the air.","About 21% of the air. Fuels burning.","The most reactive element.","Glows red-orange in signs.","A soft metal that reacts strongly with water.","Burns with a bright white light.","Light metal used in cans and aircraft.","The basis of computer chips.","Part of DNA and bones.","A yellow solid found near volcanoes.","A gas used to disinfect water.","A noble gas used to shield welds.","A metal your nerves depend on.","Builds bones and teeth."];
 $("openJ").onclick=()=>{X.ach=X.ach||{};$("jl").innerHTML=`<p>Enemies defeated: ${X.n||0}. Bosses: ${X.boss||0}. Green caught: ${X.g||0}.</p><h3>Achievements</h3>`+ACH.map(([n,g],i)=>`<div class="card"><p><b>${X.ach[i]?"✅":"⬜"} ${n}</b>: ${g}</p></div>`).join("")+"<h3>Elements you have created</h3>"+FACT.slice(0,z).map((t,i)=>`<div class="card"><p><b>${i+1}. ${name(i+1)}</b>: ${t}</p></div>`).join("");open("jr")};
+// more molecules (game effects, not real reactions)
+CMP.push(["NH₃ freeze",{7:1,1:3},null,0,"Freezes every enemy for 4 s"],["CO₂ smother",{6:1,8:2},"water",30,"Smothers every enemy"],["NaOH surge",{11:1,8:1,1:1},"acid",45,"A caustic wave hits every enemy"],["NaCl crystal",{11:1,17:1},null,1,"Pays a burst of money"],["CaCO₃ wall",{20:1,6:1,8:3},null,2,"Refills your whole shield"]);
+const cast0=cast;
+cast=i=>{if(i===9&&shield>=maxShield())return;if(i<5)return cast0(i);if(!can(i))return;const c=CMP[i];spend(c);
+ if(c[2])foes.forEach(f=>hurt(f,baseDmg()*c[3],c[2]));else if(c[3]===0)foes.forEach(f=>f.stun=4);else if(c[3]===1)coins+=z*gain()*300;else shield=maxShield()};
+let born=[],clock=0,healT=0,bossT=0;
+const say2=t=>{$("jb").textContent=t;setTimeout(()=>$("jb").textContent="",5000)};
+const BOSS=[["Summoner","calls helpers"],["Regenerator","heals itself"],["Bulwark","has a huge armour ring"]];
+const mk0=mkfoe;
+mkfoe=()=>{mk0();const f=foes[foes.length-1];
+ if(f.boss){f.bt=z%3;if(f.bt===2)f.armor=f.max;say2(BOSS[f.bt][0]+" boss: "+BOSS[f.bt][1])}
+ else if(f.k!=="green"&&z>1&&Math.random()<Math.min(.45,.1+z*.03)){f.ab=["split","armor","heal"][Math.floor(Math.random()*(z>3?3:2))];if(f.ab==="armor")f.armor=f.max*.6}};
+const hurt0=hurt;
+hurt=(f,d,t)=>{d*=1+.1*(X.st||0);if(f.armor>0){const a=Math.min(f.armor,d*.7);f.armor-=a;d-=a}hurt0(f,d,t)};
+const rew0=reward;
+reward=f=>{const c=coins;rew0(f);coins+=(coins-c)*.1*(X.st||0);
+ if(f.ab==="split")for(const o of[-25,25])born.push({...f,ab:null,x:f.x+o,hp:f.max*.3,max:f.max*.3,r:f.r*.7,tier:3,hit:1})};
+const ex0=extras;
+extras=(dt,now)=>{ex0(dt,now);
+ foes.push(...born);born=[];
+ foes.forEach(f=>{if(f.stun>0){f.stun-=dt;push(f,f.v?dt:0)}
+  if(f.ab==="heal")foes.forEach(g=>{if(g!==f&&Math.hypot(g.x-f.x,g.y-f.y)<80)g.hp=Math.min(g.max,g.hp+g.max*.04*dt)});
+  if(f.boss&&f.bt===1)f.hp=Math.min(f.max,f.hp+f.max*.012*dt);
+  if(f.boss&&f.bt===0&&(bossT+=dt)>4){bossT=0;born.push({...f,boss:false,bt:null,armor:0,stun:0,x:f.x+30,hp:f.max*.04,max:f.max*.04,r:12,tier:3,hit:1,v:f.v*2,col:"#5db4ff",k:"blue"})}});
+ if((clock+=dt)>75){clock=0;const e=Math.floor(Math.random()*3);
+  if(e===0){for(let i=0;i<5;i++){const a=i*1.26;born.push({k:"green",tier:3,col:"#4dff88",x:300+270*Math.cos(a),y:300+270*Math.sin(a),a,hp:baseDmg()*6,max:baseDmg()*6,v:28,r:15,hit:0})}say2("Event: green rush!")}
+  else if(e===1){CMP.forEach((c,i)=>{if(X.u[i])for(const[k,n]of Object.entries(c[1]))X.a[k]=(X.a[k]||0)+n});say2("Event: atom rain! One free use of each ability.")}
+  else{shield=maxShield();say2("Event: calm field. Shield refilled.")}}};
+const df0=drawFoes;
+drawFoes=()=>{df0();foes.forEach(f=>{ctx.lineWidth=4;
+ if(f.armor>0){ctx.strokeStyle="#cfd8e8";ctx.beginPath();ctx.arc(f.x,f.y,f.r*1.35+7,0,7);ctx.stroke()}
+ const m=f.stun>0?"❄":f.ab==="split"?"×2":f.ab==="heal"?"+":"";
+ if(m){ctx.font="800 20px sans-serif";ctx.strokeStyle="#000";ctx.strokeText(m,f.x,f.y);ctx.fillStyle="#fff";ctx.fillText(m,f.x,f.y)}})};
+// transmutation: restart the climb for permanent bonuses
+let sureP=false;
+$("openP").onclick=()=>{sureP=false;const got=Math.max(0,peak-9);
+ $("pl").innerHTML=`<p>Transmute turns your run into Philosopher stones. Each stone gives +10% damage and +10% kill money forever.</p><p><b>You hold ${X.st||0}. Transmuting now gives ${got}.</b></p><p>Restarts: element, waves, money, orbs, upgrades and skill charges.</p><p>Keeps: Tree of Life, atoms, abilities, achievements and stones.</p><button id="go" ${got?"":"disabled"}>${got?"Transmute":"Reach element 10 (Ne) first"}</button>`;
+ $("go").onclick=()=>{if(!sureP){sureP=true;$("go").textContent="Tap again to confirm";return}
+  X.st=(X.st||0)+got;const v=encodeURIComponent(JSON.stringify({c:30,h:1,p:[],x:X,t:Date.now()}));window.locked=true;
+  document.cookie="energyorbs="+v+"; max-age=34560000; path="+location.pathname+"; SameSite=Lax";location.reload()};
+ open("pr")};
 addEventListener("pagehide",save);
 ui();requestAnimationFrame(tick);
 </script><footer style="text-align:center;font-size:12px;opacity:.7;padding:8px">&copy; 2026 Internal Ink Softworks. All rights reserved.</footer>
