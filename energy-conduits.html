@@ -213,12 +213,24 @@ function hurt(f,d,type){
 }
 function reward(f){
  coins+=z*gain()*(f.boss?20:f.tier-2)*(f.k==="green"?15:1)*(chem()?1.25:1);
- if(Math.random()<.35||f.boss){const e=Math.random()<.5?1:1+Math.floor(Math.random()*Math.min(9,peak));X.a[e]=(X.a[e]||0)+1}
+ if(Math.random()<(X.t.chok?.7:.35)||f.boss){const e=Math.random()<.5?1:1+Math.floor(Math.random()*Math.min(9,peak));X.a[e]=(X.a[e]||0)+1}
 }
-// [name, needs, cost, what it does]
-const TECH={chain:["Chain lightning",null,500,"Zaps jump to a second enemy"],over:["Overcharge","chain",2e4,"Every 5th zap hits 3×"],
-splash:["Plasma splash",null,800,"Zaps burn enemies nearby"],laser:["Core laser","splash",5e4,"The core fires a beam every 3 s"],
-coil:["Field coil",null,300,"Stronger, wider EM field"],drag:["Magnetic drag","coil",1e4,"The field slows enemies"]};
+// Tree of Life: [key, sephirah, x, y, colour, ability, cost, what it does]
+const TREE=[
+["keter","Keter",160,36,"#f4f4ff","Crown nova",1e7,"Every 10 s, a burst hits every enemy"],
+["chok","Chokmah",265,100,"#a9b4c6","Atomic wisdom",5e5,"Kills drop atoms twice as often"],
+["binah","Binah",55,100,"#4b3d6e","Deep understanding",5e5,"All enemies move 20% slower"],
+["chesed","Chesed",265,215,"#3f7fe0","Mercy",2e4,"Restores 1 shield every 15 s"],
+["over","Gevurah",55,215,"#d23c4a","Overcharge",2e4,"Every 5th zap hits 3×"],
+["laser","Tiferet",160,275,"#f2c53d","Core laser",5e4,"The core fires a beam every 3 s"],
+["splash","Netzach",265,365,"#2fa866","Plasma splash",1e3,"Zaps burn enemies nearby"],
+["chain","Hod",55,365,"#e8833a","Chain lightning",1e3,"Zaps jump to a second enemy"],
+["drag","Yesod",160,420,"#8a5cd0","Magnetic drag",2e3,"The EM field slows enemies"],
+["coil","Malkuth",160,510,"#8b6b45","Field coil",300,"Stronger, wider EM field"]];
+// the 22 paths, as pairs of positions in TREE
+const PATHS="01 02 05 12 15 13 25 24 34 35 36 45 47 56 58 57 67 68 69 78 79 89".split(" ").map(p=>[+p[0],+p[1]]);
+const reach=i=>i===9||PATHS.some(([a,b])=>(a===i&&X.t[TREE[b][0]])||(b===i&&X.t[TREE[a][0]]));
+let pick=9,mercy=0,nova=0;
 let shots=0,beam=0;
 function shoot(x,y,t,d,now){
  if(X.t.over&&++shots%5===0)d*=3;
@@ -233,6 +245,9 @@ function extras(dt,now){
   hurt(f,baseDmg()*(.15+.06*X.b)*(X.t.coil?2:1)*dt,"zap");
   if(X.t.drag){f.x+=Math.cos(f.a)*f.v*.35*dt;f.y+=Math.sin(f.a)*f.v*.35*dt}}});
  if(X.t.laser&&(beam+=dt)>3&&foes.length){beam=0;const f=foes.reduce((a,b)=>b.hp>a.hp?b:a);hurt(f,baseDmg()*8,"fire");arcs.push({x:300,y:300,tx:f.x,ty:f.y,t:now})}
+ if(X.t.binah)foes.forEach(f=>{f.x+=Math.cos(f.a)*f.v*.2*dt;f.y+=Math.sin(f.a)*f.v*.2*dt});
+ if(X.t.chesed&&(mercy+=dt)>15){mercy=0;shield=Math.min(maxShield(),shield+1)}
+ if(X.t.keter&&(nova+=dt)>10&&foes.length){nova=0;foes.forEach(f=>{hurt(f,baseDmg()*5,"zap");arcs.push({x:300,y:300,tx:f.x,ty:f.y,t:now})})}
  if(!chem())CMP.forEach((c,i)=>{if(foes.length>4&&can(c))cast(i)});
 }
 function drawFoes(){
@@ -265,10 +280,13 @@ function bars(){
   $(id).innerHTML="";list.forEach(([v,t])=>{const b=document.createElement("button");b.textContent=t;b.className=X[k]===v?"on":"";b.onclick=()=>{X[k]=v;bars();save()};$(id).appendChild(b)})}
 }
 function tree(){
- $("tree").innerHTML="<p>⚡ "+fmt(coins)+"</p>";
- for(const[k,[n,need,c,d]]of Object.entries(TECH)){const b=document.createElement("button");
-  b.textContent=(need?"↳ ":"")+n+": "+d+". "+(X.t[k]?"Owned":need&&!X.t[need]?"Needs "+TECH[need][0]:"Cost "+fmt(c));
-  b.disabled=!!X.t[k]||coins<c||!!(need&&!X.t[need]);b.onclick=()=>{coins-=c;X.t[k]=1;save();tree()};$("tree").appendChild(b)}
+ let g="";
+ for(const[a,b]of PATHS){const p=TREE[a],q=TREE[b],on=X.t[p[0]]&&X.t[q[0]];g+=`<line x1="${p[2]}" y1="${p[3]}" x2="${q[2]}" y2="${q[3]}" stroke="${on?"#ffe066":"#3a4a7a"}" stroke-width="${on?6:4}"/>`}
+ TREE.forEach(([k,n,x,y,col],i)=>{const own=X.t[k];g+=`<g data-i="${i}" tabindex="0" role="button" aria-label="${n}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="29" fill="${own?col:"#090d1f"}" stroke="${i===pick?"#fff":col}" stroke-width="${i===pick?6:4}" ${own||reach(i)?"":'stroke-dasharray="5 5"'}/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="12" font-weight="800" fill="#fff" stroke="#000" stroke-width="3" paint-order="stroke">${n}</text></g>`});
+ const[k,n,,,,ab,c,d]=TREE[pick],own=X.t[k],ok=reach(pick);
+ $("tree").innerHTML=`<p>⚡ ${fmt(coins)}</p><svg viewBox="0 0 320 545" style="width:100%;max-height:62vh">${g}</svg><p><b>${n}: ${ab}</b><br>${d}.</p><button id="buy" ${own||!ok||coins<c?"disabled":""}>${own?"Owned":ok?"Unlock for "+fmt(c):"Unlock a connected sephirah first"}</button>`;
+ $("tree").querySelectorAll("g").forEach(e=>{e.onclick=()=>{pick=+e.dataset.i;tree()};e.onkeydown=v=>{if(v.key==="Enter")e.onclick()}});
+ $("buy").onclick=()=>{coins-=c;X.t[k]=1;save();tree()};
 }
 // neutrons in the most common isotope, elements 1 to 20
 const NEU=[0,2,4,5,6,6,7,8,10,10,12,12,14,14,16,16,18,22,20,20];
@@ -287,7 +305,7 @@ function builder(){
   if(bad<0){X.b=e;made=[0,0,0,0,0,0];msg="Built "+name(e)+". Your EM field grew.";save()}else msg=["Check the protons.","Check the neutrons.","Check shell 1.","Check shell 2.","Check shell 3.","Check shell 4."][bad];builder()};
  el.appendChild(b);el.append(msg);
 }
-const TIPS=["Orbs circle the leyline and zap enemies. Use Max add and Max merge to grow them.","Colour is the type. Points are the tier: more points, tougher enemy. Green is a money trove that never hurts your shield, so catch it.","Kills drop atoms. Spend them on the compound buttons for chemical attacks.","Tech tree adds attacks. Atom builder strengthens the field around your core.","Brain Idler casts compounds for you. Chemist: you cast them, earn 25% more, and types matter. Red is weak to water, blue to zap, purple to acid.","The bar above the board pauses or changes speed."];
+const TIPS=["Orbs circle the leyline and zap enemies. Use Max add and Max merge to grow them.","Colour is the type. Points are the tier: more points, tougher enemy. Green is a money trove that never hurts your shield, so catch it.","Kills drop atoms. Spend them on the compound buttons for chemical attacks.","The Tree of Life adds abilities: start at Malkuth and follow the paths up. Atom builder strengthens the field around your core.","Brain Idler casts compounds for you. Chemist: you cast them, earn 25% more, and types matter. Red is weak to water, blue to zap, purple to acid.","The bar above the board pauses or changes speed."];
 let tip=0;
 const open=id=>$(id).hidden=false;
 $("openT").onclick=()=>{tree();open("tt")};
