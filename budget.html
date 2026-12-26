@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<!-- © 2026 Internal Ink Softworks. All rights reserved. -->
+<html lang="en" style="background-color:#2A1E30">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Monthly Budget Planner | Internal Ink Softworks</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Internal Ink Softworks">
+<meta property="og:title" content="Monthly Budget Planner | Internal Ink Softworks">
+<meta property="og:description" content="A modular monthly budget with debt payoff, savings and emergency fund planners.">
+<meta property="og:url" content="https://mrrusty-eze.github.io/iiS_Productions/budget.html">
+<meta property="og:image" content="https://mrrusty-eze.github.io/iiS_Productions/logo.png">
+<meta name="twitter:card" content="summary">
+<meta name="description" content="A modular monthly budget with debt payoff, savings and emergency fund planners.">
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Fraunces:wght@500;700&family=Montserrat:wght@400;600;700&family=Unbounded:wght@500;600&display=swap" rel="stylesheet">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#2D1036">
+<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="iis-forms.css?v=2">
+<style>
+.monthbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.monthbar h2{margin:0}.monthbar h2::after{display:none}
+.lsec>.tbtns,.lsec>.trow+.tbtns{margin-bottom:16px}
+.trow>.chip{margin-top:8px}
+.bar{height:10px;border-radius:99px;background:var(--deep);overflow:hidden;margin:4px 0 12px}
+.bar i{display:block;height:100%;background:var(--sage)}
+.bar.over i{background:var(--lotus)}
+.mini{font-size:.88rem;margin:8px 0 2px}
+.printhead{display:none}
+@media print{.printhead{display:block;font-weight:700}.lsec .chip,.lsec .btn{display:none!important}}
+</style>
+<link rel="stylesheet" href="report-tab.css?v=2">
+</head>
+<body style="background-color:#2A1E30;color:#F1E2C6">
+<header class="site-header"><div class="wrap">
+<a class="brand" href="index.html">Internal Ink Softworks</a>
+<nav aria-label="Main"><ul class="site-nav"><li><a href="index.html">Home</a></li><li><a href="index.html#about">About</a></li><li><a href="index.html#work">Our work</a></li><li><a href="minecraft.html">Minecraft mods</a></li><li><a href="questionnaires.html" aria-current="page">Questionnaires</a></li></ul></nav>
+</div></header>
+<main>
+<section class="hero"><div class="wrap"><div>
+<p class="crumbs" style="padding:0"><a href="questionnaires.html">&larr; Questionnaires</a></p>
+<h1>Monthly Budget</h1>
+<p class="lead">Plan the month, pay down debt and build your cushion. Turn sections on, off or into your own.</p>
+</div></div></section>
+<section><div class="wrap">
+<div id="app" aria-live="polite"></div>
+<a class="back noprint" href="questionnaires.html">&larr; Back to questionnaires</a>
+</div></section>
+</main>
+<footer class="site-footer"><div class="wrap">&copy; 2026 Internal Ink Softworks. All rights reserved. &middot; <a href="privacy.html">Privacy</a></div></footer>
+<a class="report-tab" href="feedback.html"><span class="long">Report an issue / Request a change</span><span class="short">Report / Request</span></a>
+<noscript><div class="wrap"><p class="note">The budget planner needs JavaScript.</p></div></noscript>
+<script src="iis-save.js?v=5"></script>
+<script src="budget-core.js?v=1"></script>
+<script src="budget-ui.js?v=1"></script>
+</body>
+</html>
