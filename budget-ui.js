@@ -2,60 +2,37 @@
 (function () {
   var B = window.BUDGET, N = B.num, KEY = "iis-budget-v1", app = document.getElementById("app");
   var now = new Date(), NOW = now.getFullYear() + "-" + ("0" + (now.getMonth() + 1)).slice(-2);
-  var MONTH_LISTS = ["income", "bills", "subs", "recur", "cats", "tx"];
-  var BUILTIN = [["summary", "Month at a glance"], ["income", "Income"], ["bills", "Bills"], ["subs", "Subscriptions"], ["recur", "Recurring purchases"],
-    ["cats", "Spending limits"], ["tx", "Spending log"], ["debt", "Get out of debt"], ["emergency", "Emergency fund"], ["goals", "Savings planner"],
-    ["sinking", "Irregular expenses"], ["worth", "Net worth"]];
+  var MONTH_LISTS = B.MONTH_LISTS, BUILTIN = B.BUILTIN, fresh = B.fresh, clean = B.clean, uid = B.uid, blankMonth = B.blankMonth;
   var FREQS = [["monthly", "Monthly"], ["weekly", "Weekly"], ["biweekly", "Every 2 weeks"], ["semimonthly", "Twice a month"], ["quarterly", "Every 3 months"], ["yearly", "Yearly"], ["once", "Just this month"]];
   var TYPES = [["need", "Need"], ["want", "Want"], ["save", "Saving"]];
 
+  var PAID = ["credit", "Paid with", "lines"];
   var F = {
     income: [["name", "Source"], ["amount", "Take-home amount", "money"], ["freq", "How often", FREQS]],
-    bills: [["name", "Bill"], ["amount", "Amount", "money"], ["freq", "How often", FREQS], ["day", "Due day (1-31)", "num"], ["type", "Kind", TYPES], ["paid", "Paid", "check"]],
-    subs: [["name", "Subscription"], ["amount", "Price", "money"], ["freq", "Billed", FREQS], ["day", "Renews on day", "num"], ["type", "Kind", TYPES, "want"], ["paid", "Paid", "check"]],
-    recur: [["name", "Purchase"], ["amount", "Usual cost", "money"], ["freq", "How often", FREQS], ["type", "Kind", TYPES], ["paid", "Bought", "check"]],
+    bills: [["name", "Bill"], ["amount", "Amount", "money"], ["freq", "How often", FREQS], ["day", "Due day (1-31)", "num"], ["type", "Kind", TYPES], PAID, ["paid", "Paid", "check"]],
+    subs: [["name", "Subscription"], ["amount", "Price", "money"], ["freq", "Billed", FREQS], ["day", "Renews on day", "num"], ["type", "Kind", TYPES, "want"], PAID, ["paid", "Paid", "check"]],
+    recur: [["name", "Purchase"], ["amount", "Usual cost", "money"], ["freq", "How often", FREQS], ["type", "Kind", TYPES], PAID, ["paid", "Bought", "check"]],
     cats: [["name", "Category"], ["amount", "Monthly limit", "money"], ["type", "Kind", TYPES]],
-    tx: [["date", "Date", "date"], ["name", "What it was"], ["amount", "Amount", "money"], ["cat", "Category", "cats"]],
-    custom: [["name", "Item"], ["amount", "Amount", "money"], ["freq", "How often", FREQS], ["type", "Kind", TYPES], ["paid", "Done", "check"]],
+    tx: [["date", "Date", "date"], ["name", "What it was"], ["amount", "Amount", "money"], ["cat", "Category", "cats"], PAID],
+    gifts: [["name", "Who it is for"], ["what", "Gift or occasion"], ["amount", "Cost", "money"], ["status", "Status", [["planned", "Planned"], ["bought", "Already purchased"]]], PAID],
+    lines: [["name", "Card or line (nickname)"], ["limit", "Credit limit", "money"], ["balance", "Balance on latest statement", "money"], ["apr", "Interest rate (APR %)", "num"], ["min", "Minimum payment", "money"], ["pay", "I'll pay each month (blank = minimum)", "money"], ["promo", "Months left at 0% (if any)", "num"]],
+    custom: [["name", "Item"], ["amount", "Amount", "money"], ["freq", "How often", FREQS], ["type", "Kind", TYPES], PAID, ["paid", "Done", "check"]],
     debts: [["name", "Debt"], ["balance", "Balance owed", "money"], ["apr", "Interest rate (APR %)", "num"], ["min", "Minimum payment", "money"], ["promo", "Months left at 0% (if any)", "num"]],
     goals: [["name", "Goal"], ["target", "Target", "money"], ["saved", "Saved so far", "money"], ["monthly", "I'll add each month", "money"], ["date", "Needed by (optional)", "month"], ["apy", "Savings rate APY % (optional)", "num"]],
-    sinking: [["name", "Expense (car registration, gifts…)"], ["cost", "Expected cost", "money"], ["saved", "Set aside so far", "money"], ["due", "Due month", "month"]],
+    sinking: [["name", "Expense (car registration, gifts…)"], ["cost", "Expected cost", "money"], ["type", "Kind", [["need", "Need"], ["want", "Want"]]], ["saved", "Set aside so far", "money"], ["due", "Due month", "month"]],
     assets: [["name", "Account or item"], ["amount", "Value", "money"]]
   };
 
-  function fresh() {
-    return { v: 1, months: {}, debts: [], goals: [], sinking: [], assets: [], custom: [], order: BUILTIN.map(function (m) { return m[0]; }), off: {}, closed: {},
-      debt: { months: 12, extra: "", method: "avalanche" }, em: { months: 3, saved: "", monthly: "" } };
-  }
-  function uid() { return Math.random().toString(36).slice(2, 9); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
   function money(n) { return (n < -0.004 ? "-$" : "$") + Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
   function monthName(k) { var p = k.split("-"); return new Date(+p[0], +p[1] - 1, 1).toLocaleString("en-US", { month: "long", year: "numeric" }); }
   function span(m) { if (m === null) return "never at this pace"; if (!m) return "done"; var y = Math.floor(m / 12), r = m % 12; return (y ? y + " yr " : "") + (r ? r + " mo" : ""); }
 
-  /* Fill in anything a saved or imported file is missing, and keep ids safe. */
-  function clean(d) {
-    var base = fresh(), k;
-    if (!d || typeof d !== "object" || !d.months) return null;
-    for (k in base) if (d[k] === undefined || d[k] === null) d[k] = base[k];
-    function rows(a) { return (Array.isArray(a) ? a : []).filter(function (x) { return x && typeof x === "object"; }).map(function (x) { if (!/^[a-z0-9]{1,12}$/.test(x.id)) x.id = uid(); return x; }); }
-    ["debts", "goals", "sinking", "assets", "custom"].forEach(function (n) { d[n] = rows(d[n]); });
-    Object.keys(d.months).forEach(function (mk) {
-      var m = d.months[mk] || {}; if (!/^\d{4}-\d{2}$/.test(mk)) { delete d.months[mk]; return; }
-      MONTH_LISTS.forEach(function (n) { m[n] = rows(m[n]); });
-      m.custom = m.custom || {}; Object.keys(m.custom).forEach(function (id) { m.custom[id] = rows(m.custom[id]); });
-      d.months[mk] = m;
-    });
-    BUILTIN.forEach(function (b) { if (d.order.indexOf(b[0]) < 0) d.order.push(b[0]); });
-    d.custom.forEach(function (c) { if (d.order.indexOf(c.id) < 0) d.order.push(c.id); });
-    return d;
-  }
-
-  var S, cur = NOW, msg = "", picking = false;
+  var asked = (/[?&]m=(\d{4}-(0[1-9]|1[0-2]))/.exec(location.search) || [])[1];
+  var S, cur = asked || NOW, msg = "", picking = false;
   try { S = clean(JSON.parse(IISSave.get(KEY))); } catch (e) {}
   if (!S) S = fresh();
   function save() { IISSave.set(KEY, JSON.stringify(S)); }
-  function blankMonth() { var m = { custom: {} }; MONTH_LISTS.forEach(function (n) { m[n] = []; }); return m; }
   function M() { return S.months[cur] || blankMonth(); }
   function Mw() { if (!S.months[cur]) S.months[cur] = blankMonth(); return S.months[cur]; }
   function listOf(name, write) {
@@ -65,41 +42,15 @@
   }
   function title(id) { var b = BUILTIN.filter(function (x) { return x[0] === id; })[0]; if (b) return b[1]; var c = S.custom.filter(function (x) { return x.id === id; })[0]; return c ? c.name : id; }
 
-  /* ---------- totals ---------- */
-  function totals() {
-    var m = M(), t = { income: B.sum(m.income, B.monthly), need: 0, want: 0, save: 0 };
-    var fixed = m.bills.concat(m.subs, m.recur);
-    S.custom.forEach(function (c) { fixed = fixed.concat(m.custom[c.id] || []); });
-    fixed.forEach(function (x) { t[x.type || "need"] += B.monthly(x); });
-    var logged = 0;
-    m.cats.forEach(function (c) {
-      var spent = B.sum(m.tx.filter(function (x) { return x.cat === c.id; }), function (x) { return N(x.amount); });
-      t[c.type || "need"] += Math.max(spent, N(c.amount)); logged += spent;
-    });
-    var all = B.sum(m.tx, function (x) { return N(x.amount); });
-    t.want += all - logged; // spending with no category
-    var active = S.debts.filter(function (d) { return N(d.balance) > 0; });
-    t.mins = S.off.debt ? 0 : B.sum(active, function (d) { return Math.min(N(d.min), N(d.balance) * (1 + N(d.apr) / 1200)); });
-    t.extra = S.off.debt || !active.length ? 0 : N(S.debt.extra);
-    t.goals = S.off.goals ? 0 : B.sum(S.goals, function (g) { return B.goal(g, cur).months === 0 ? 0 : N(g.monthly); });
-    t.em = S.off.emergency ? 0 : N(S.em.monthly);
-    t.sink = S.off.sinking ? 0 : B.sum(S.sinking, function (s) { return B.sinking(s, cur); });
-    t.need += t.mins;
-    t.save += t.extra + t.goals + t.em + t.sink;
-    t.out = t.need + t.want + t.save;
-    t.left = t.income - t.out;
-    // essentials for the emergency fund: needs only
-    t.essential = t.need;
-    return t;
-  }
+  function totals() { return B.totals(S, cur); }
 
   /* ---------- building blocks ---------- */
   function field(list, row, f) {
     var k = f[0], kind = f[2], v = row[k] === undefined ? (typeof f[3] === "string" ? f[3] : "") : row[k], at = 'data-list="' + list + '" data-id="' + row.id + '" data-key="' + k + '" id="f-' + row.id + "-" + k + '"';
     if (kind === "check") return '<div class="fld"><label class="chk"><input type="checkbox" ' + at + (v ? " checked" : "") + "> " + f[1] + "</label></div>";
     var input;
-    if (Array.isArray(kind) || kind === "cats") {
-      var opts = kind === "cats" ? [["", "No category"]].concat(M().cats.map(function (c) { return [c.id, c.name || "Unnamed"]; })) : kind;
+    if (Array.isArray(kind) || kind === "cats" || kind === "lines") {
+      var opts = kind === "lines" ? [["", "Cash or debit"]].concat(S.lines.map(function (l) { return [l.id, "Credit: " + (l.name || "Unnamed line")]; })) : kind === "cats" ? [["", "No category"]].concat(M().cats.map(function (c) { return [c.id, c.name || "Unnamed"]; })) : kind;
       input = "<select " + at + ">" + opts.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === v ? " selected" : "") + ">" + esc(o[1]) + "</option>"; }).join("") + "</select>";
     } else {
       var type = kind === "date" || kind === "month" ? kind : "text";
@@ -127,8 +78,10 @@
   var VIEW = {
     summary: function () {
       var t = totals(), base = t.income || 1;
-      var h = stats([["Income", money(t.income)], ["Planned outgoing", money(t.out)], [t.left < 0 ? "Short this month" : "Left to assign", money(t.left)]]);
-      if (t.left < -0.004) h += '<p class="crisis">This plan spends ' + money(-t.left) + " more than comes in. Trim wants, lower extra payments or savings, or add income.</p>";
+      var h = stats([["Income", money(t.income)], ["Planned spending and saving", money(t.out)], ["Paid with credit", money(t.charged)], ["Cash going out", money(t.cash)], [t.left < 0 ? "Short this month" : "Left to assign", money(t.left)]]);
+      if (t.left < -0.004) h += '<p class="crisis">This plan spends ' + money(-t.left) + " more cash than comes in. Trim wants, lower extra payments or savings, or add income.</p>";
+      if (t.borrowed > 0.004) h += '<p class="note">' + money(t.borrowed) + " of this month's credit purchases is not covered by your card payments, so it adds to what you owe.</p>";
+      h += '<p class="btns noprint"><a class="btn" href="budget-calculations.html?m=' + cur + '">View calculations</a></p>';
       h += "<h3>50 / 30 / 20 check</h3>";
       [["Needs", t.need, 50], ["Wants", t.want, 30], ["Savings and extra debt payments", t.save, 20]].forEach(function (r) {
         var pct = t.income ? r[1] / base * 100 : 0;
@@ -149,6 +102,21 @@
       });
     },
     tx: function () { return table("tx", F.tx, "Log a purchase") + '<p class="sumline">Logged this month: ' + money(B.sum(M().tx, function (x) { return N(x.amount); })) + '</p><p class="stepl">Log only spending that is not already listed under bills, subscriptions or recurring purchases.</p>'; },
+    gifts: function () {
+      var g = M().gifts, total = function (s) { return B.sum(g.filter(function (x) { return (x.status || "planned") === s; }), function (x) { return N(x.amount); }); };
+      return table("gifts", F.gifts, "Add gift") + stats([["Planned", money(total("planned"))], ["Already purchased", money(total("bought"))], ["Gift money this month", money(total("planned") + total("bought"))]]);
+    },
+    lines: function () {
+      var t = totals(), used = B.sum(S.lines, function (l) { return N(l.balance); }), limit = B.sum(S.lines, function (l) { return N(l.limit); });
+      var h = '<p class="note">Add a card or line here, then choose it under "Paid with" on any purchase. Balances here are included in the payoff plan, so do not add them again as debts. Update each balance when a new statement arrives. Never enter card numbers.</p>';
+      h += table("lines", F.lines, "Add line of credit", function (l) {
+        var x = t.lines.filter(function (r) { return r.line.id === l.id; })[0]; if (!x) return "";
+        var out = stats([["Charged this month", money(x.charged)], ["Interest this month", money(x.interest)], ["Payment", money(x.pay)], ["Estimated balance after", money(x.after)]]);
+        if (x.use !== null) out += '<p class="mini">' + Math.round(x.use) + "% of the limit in use</p>" + bar(x.use, x.use > 30);
+        return out;
+      });
+      return h + (S.lines.length ? '<p class="sumline">Statement balances: ' + money(used) + (limit ? " of " + money(limit) + " available" : "") + "</p>" : "");
+    },
     debt: function () {
       var target = Math.max(1, Math.round(N(S.debt.months)) || 12);
       var h = '<p class="note">Interest builds on any balance that is charging a rate. Extra payments shrink it. Only paying a balance off (or a card statement in full every month) stops it.</p>' +
@@ -161,8 +129,9 @@
         x += '<p class="mini">Minimum only: ' + span(i.minOnly.months) + (i.minOnly.never ? "" : ", " + money(i.minOnly.interest) + " interest") + ". " + target + "-month plan: " + span(i.atTarget.months) + (i.atTarget.never ? "" : ", " + money(i.atTarget.interest) + " interest") + ".</p>";
         return x;
       });
-      if (S.debts.some(function (d) { return N(d.balance) > 0; })) {
-        var plan = B.simulate(S.debts, S.debt.extra, S.debt.method, true), min = B.simulate(S.debts, 0, S.debt.method, false);
+      var all = totals().debts;
+      if (all.length) {
+        var plan = B.simulate(all, S.debt.extra, S.debt.method, true), min = B.simulate(all, 0, S.debt.method, false);
         h += "<h3>Payoff plan for all debts</h3><div class=\"fgrid\">" + setting("debt.extra", "Extra I can pay each month") +
           setting("debt.method", "Pay off first", "", [["avalanche", "Highest rate (saves most)"], ["snowball", "Smallest balance (quick wins)"]]) + "</div>";
         h += stats([["Debt-free in", span(plan.months)], ["Total interest", plan.never ? "n/a" : money(plan.interest)], ["Saved vs minimums only", plan.never || min.never ? "n/a" : money(Math.max(0, min.interest - plan.interest))]]);
@@ -172,10 +141,10 @@
       return h;
     },
     emergency: function () {
-      var t = totals(), months = N(S.em.months) || 3, target = t.essential * months, g = B.goal({ target: target, saved: S.em.saved, monthly: S.em.monthly }, cur);
+      var t = totals(), months = N(S.em.months) || 3, target = t.need * months, g = B.goal({ target: target, saved: S.em.saved, monthly: S.em.monthly }, cur);
       return '<div class="fgrid">' + setting("em.months", "Cover how long", "", [[1, "1 month (starter)"], [3, "3 months"], [6, "6 months"], [9, "9 months"], [12, "12 months"]]) +
         setting("em.saved", "Saved so far") + setting("em.monthly", "I'll add each month") + "</div>" +
-        stats([["Essential costs a month", money(t.essential)], ["Target", money(target)], ["Still needed", money(g.left)], ["Time to get there", target ? span(g.months) : "add your needs first"]]) + bar(g.pct) +
+        stats([["Essential costs a month", money(t.need)], ["Target", money(target)], ["Still needed", money(g.left)], ["Time to get there", target ? span(g.months) : "add your needs first"]]) + bar(g.pct) +
         '<p class="stepl">Essentials are everything marked Need, plus debt minimums.</p>';
     },
     goals: function () {
@@ -193,8 +162,8 @@
       });
     },
     worth: function () {
-      var a = B.sum(S.assets, function (x) { return N(x.amount); }), d = B.sum(S.debts, function (x) { return N(x.balance); });
-      return table("assets", F.assets, "Add account or item") + stats([["You own", money(a)], ["You owe (from debts)", money(d)], ["Net worth", money(a - d)]]) + '<p class="stepl">Never enter account or card numbers.</p>';
+      var a = B.sum(S.assets, function (x) { return N(x.amount); }), d = B.sum(S.debts.concat(S.lines), function (x) { return N(x.balance); });
+      return table("assets", F.assets, "Add account or item") + stats([["You own", money(a)], ["You owe (debts and credit lines)", money(d)], ["Net worth", money(a - d)]]) + '<p class="stepl">Never enter account or card numbers.</p>';
     }
   };
 
@@ -202,11 +171,11 @@
   function prevKey() { return Object.keys(S.months).filter(function (k) { return k < cur; }).sort().pop(); }
   function carryable() {
     var p = prevKey(), out = []; if (!p) return out;
-    var src = S.months[p], names = ["income", "bills", "subs", "recur", "cats"].concat(S.custom.map(function (c) { return "c:" + c.id; }));
+    var src = S.months[p], names = ["income", "bills", "subs", "recur", "cats", "gifts"].concat(S.custom.map(function (c) { return "c:" + c.id; }));
     names.forEach(function (n) {
       var rows = n.indexOf("c:") === 0 ? src.custom[n.slice(2)] || [] : src[n];
       var have = listOf(n).map(function (x) { return String(x.name).toLowerCase() + "|" + x.amount; });
-      rows.forEach(function (r) { if (r.freq !== "once" && have.indexOf(String(r.name).toLowerCase() + "|" + r.amount) < 0) out.push({ list: n, row: r }); });
+      rows.forEach(function (r) { if (r.freq !== "once" && !(n === "gifts" && r.status === "bought") && have.indexOf(String(r.name).toLowerCase() + "|" + r.amount) < 0) out.push({ list: n, row: r }); });
     });
     return out;
   }
@@ -237,9 +206,9 @@
 
     var hidden = S.order.filter(function (id) { return S.off[id]; });
     h += '<div class="panel noprint"><h2>Build your budget</h2>';
-    if (hidden.length) h += '<p>Hidden sections (not counted in totals for debt, savings, emergency and irregular expenses):</p><div class="lprompts">' + hidden.map(function (id) { return '<button type="button" class="chip" data-act="show" data-id="' + id + '">+ ' + esc(title(id)) + "</button>"; }).join("") + "</div>";
+    if (hidden.length) h += '<p>Hidden sections (left out of the totals, except income):</p><div class="lprompts">' + hidden.map(function (id) { return '<button type="button" class="chip" data-act="show" data-id="' + id + '">+ ' + esc(title(id)) + "</button>"; }).join("") + "</div>";
     h += '<div class="addbar"><div class="fld"><label for="newmod">Make your own section (Pets, Kids, Side business…)</label><input type="text" id="newmod" maxlength="40"></div><button type="button" class="btn sm" data-act="addmod">Add section</button></div>';
-    h += '<div class="toolbar"><button type="button" class="btn sm" data-act="export">Save budget file</button><label class="btn sm alt">Open budget file<input type="file" id="importfile" accept=".json,.txt"></label>' +
+    h += '<div class="toolbar"><a class="btn sm" href="budget-calculations.html?m=' + cur + '">View calculations</a><button type="button" class="btn sm" data-act="export">Save budget file</button><label class="btn sm alt">Open budget file<input type="file" id="importfile" accept=".json,.txt"></label>' +
       '<button type="button" class="btn sm" data-act="csv">Export month to CSV</button><button type="button" class="btn sm" data-act="print">Print</button></div>';
     h += '<p class="stepl">Your budget is saved only in this browser. Save a budget file now and then as a backup.</p></div>';
     app.innerHTML = h;
@@ -252,11 +221,11 @@
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500);
   }
   function csv() {
-    var rows = [["Section", "Name", "Amount", "How often", "Date or due day"]], m = M();
+    var rows = [["Section", "Name", "Amount", "How often", "Date or due day", "Paid with", "Status"]], m = M();
     function cell(v) { v = String(v == null ? "" : v); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; }
     S.order.forEach(function (id) {
       var list = m[id] && Array.isArray(m[id]) ? m[id] : m.custom[id];
-      (list || []).forEach(function (r) { rows.push([title(id), r.name, N(r.amount), r.freq || "", r.date || r.day || ""]); });
+      (list || []).forEach(function (r) { rows.push([title(id), r.name, N(r.amount), r.freq || "", r.date || r.day || "", (S.lines.filter(function (l) { return l.id === r.credit; })[0] || {}).name || (r.credit ? "" : "Cash or debit"), r.status || ""]); });
     });
     download("budget-" + cur + ".csv", rows.map(function (r) { return r.map(cell).join(","); }).join("\r\n"), "text/csv");
   }
@@ -269,6 +238,7 @@
     else if (a === "add") {
       var row = { id: uid() };
       if (list === "tx") row.date = cur === NOW ? cur + "-" + ("0" + now.getDate()).slice(-2) : cur + "-01";
+      else if (list === "gifts") row.status = "planned";
       else if (list === "subs") { row.freq = "monthly"; row.type = "want"; }
       listOf(list, true).push(row);
     } else if (a === "del") {
