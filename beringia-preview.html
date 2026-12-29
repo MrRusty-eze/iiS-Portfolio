@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en" style="background-color:#2A1E30">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The System in Beringia | Internal Ink Softworks</title>
+<meta name="description" content="Cross Beringia, 12,900 years ago, in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Internal Ink Softworks">
+<meta property="og:title" content="The System in Beringia | Internal Ink Softworks">
+<meta property="og:description" content="Cross Beringia, 12,900 years ago, in your browser.">
+<meta property="og:url" content="https://mrrusty-eze.github.io/iiS-Portfolio/beringia.html">
+<meta property="og:image" content="https://mrrusty-eze.github.io/iiS-Portfolio/logo.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Fraunces:wght@500;700&family=Montserrat:wght@400;600;700&family=Unbounded:wght@500;600&display=swap" rel="stylesheet">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#2D1036">
+<style>/* © 2026 Internal Ink Softworks. All rights reserved. */
+/* Internal Ink Softworks - shared theme. Palette: Honeycomb, Lotus, Dusk Blue, Japanese Indigo, Bleached Cedar. */
+:root{
+  --cedar:#302337; --thorn:#2D1036; --indigo:#2A4241; --dusk:#206289; --honey:#DD9B51; --lotus:#BF6475;
+  --opal:#6850AD; --fae:#D97352; --sage:#6DA37F; --turq:#90BBB3; --peach:#F5BCA4;
+  --cream:#F1E2C6; --muted:#CDB9A7; --ink:#1F1226; --deep:#1B1220; --line:rgba(241,226,198,.18);
+  --accent:var(--honey);
+  --radius:28px;
+  --display:"Chelsea Market","Trebuchet MS","Segoe UI",system-ui,sans-serif;
+  --body:"Montserrat","Segoe UI",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+html{color-scheme:dark;scroll-behavior:smooth;background:#2A1E30}
+body{
+  margin:0;min-height:100vh;color:var(--cream);font-family:var(--body);font-size:17px;line-height:1.65;
+  background:
+    radial-gradient(900px 520px at 88% -4%, rgba(32,98,137,.38), transparent 70%),
+    radial-gradient(760px 520px at -6% 104%, rgba(191,100,117,.26), transparent 70%),
+    linear-gradient(180deg,var(--thorn) 0%, var(--cedar) 48%, #251B2C 100%);
+}
+::selection{background:var(--honey);color:var(--ink)}
+a{color:var(--accent);text-underline-offset:3px}
+a:hover{color:var(--peach)}
+img,video{max-width:100%}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px}
+
+/* accents per page */
+.a-honey{--accent:var(--honey)} .a-lotus{--accent:#D98A99} .a-dusk{--accent:#6DB0D6}
+.a-opal{--accent:#A593E6} .a-sage{--accent:var(--sage)} .a-fae{--accent:var(--fae)} .a-turq{--accent:var(--turq)}
+
+/* header */
+.site-header{position:sticky;top:0;z-index:20;background:rgba(45,16,54,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.site-header .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 18px;padding-top:10px;padding-bottom:10px}
+.brand{font-family:var(--display);font-size:1.15rem;color:var(--honey);text-decoration:none}
+.site-nav{display:flex;flex-wrap:wrap;gap:4px 6px;list-style:none;margin:0;padding:0}
+.site-nav a{display:block;padding:6px 12px;border-radius:999px;color:var(--cream);text-decoration:none;font-size:.92rem;font-weight:600}
+.site-nav a:hover,.site-nav a[aria-current]{background:rgba(221,155,81,.2);color:var(--honey)}
+
+/* headings */
+h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.15;margin:0 0 .5em}
+h1{font-size:clamp(2.1rem,7vw,3.4rem);color:var(--honey);text-shadow:3px 3px 0 rgba(0,0,0,.28)}
+h2{font-size:clamp(1.5rem,4.6vw,2rem);color:var(--accent);margin-top:2.2em}
+h2::after{content:"";display:block;height:3px;width:64px;margin-top:.35em;border-radius:3px;background:var(--lotus)}
+h3{font-size:1.25rem;color:var(--honey)}
+.lead{font-size:1.15rem;color:var(--muted);max-width:44rem}
+.pull{margin:0 0 1.1em;max-width:44rem;padding:.2em 0 .2em 18px;border-left:4px solid var(--honey);font-family:var(--sub);font-size:1.2rem;font-style:italic;line-height:1.5;color:var(--cream)}
+hr{border:0;height:1px;background:var(--line);margin:1.6em 0}
+
+/* buttons */
+.btn,.get-it a{display:inline-block;padding:12px 22px;border-radius:999px;background:var(--honey);color:var(--ink);
+  font-weight:700;text-decoration:none;box-shadow:0 5px 0 #9A6830;transition:transform .12s,box-shadow .12s}
+.btn:hover,.get-it a:hover{transform:translateY(2px);box-shadow:0 3px 0 #9A6830;color:var(--ink);background:#E8A964}
+.btn.alt{background:var(--lotus);box-shadow:0 5px 0 #7E3F4D}
+.btn.alt:hover{background:#CC7383;box-shadow:0 3px 0 #7E3F4D}
+.btns{display:flex;flex-wrap:wrap;gap:14px;margin-top:1.4rem}
+.get-it{margin:1.2rem 0 0}
+
+/* hero */
+.hero{padding:56px 0 24px}
+.hero .wrap{display:grid;gap:28px;align-items:center}
+@media(min-width:760px){.hero .wrap{grid-template-columns:1.25fr .75fr}}
+.hero h1{word-break:break-word}
+.logo-frame{background:var(--indigo);border-radius:34px;padding:16px;box-shadow:0 10px 0 rgba(0,0,0,.25),0 0 0 2px rgba(221,155,81,.28);justify-self:center;max-width:300px}
+.logo-frame img{display:block;width:100%;height:auto;border-radius:22px}
+
+/* sections and cards */
+section{padding:6px 0 18px}
+.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
+.card{position:relative;display:block;border-radius:var(--radius);padding:22px 24px;text-decoration:none;
+  box-shadow:0 8px 0 rgba(0,0,0,.28);transition:transform .15s,box-shadow .15s;background:var(--indigo);color:var(--cream)}
+.card:hover{transform:translateY(-3px);box-shadow:0 11px 0 rgba(0,0,0,.28)}
+.card h3{margin:0 0 .3em;font-size:1.45rem}
+.card p{margin:.2em 0 0}
+.card .go{display:block;margin-top:.9em;font-weight:700}
+.grid>.card:nth-child(5n+1){background:var(--honey);color:var(--ink)} .grid>.card:nth-child(5n+1) h3{color:var(--cedar)}
+.grid>.card:nth-child(5n+2){background:var(--lotus);color:var(--ink)} .grid>.card:nth-child(5n+2) h3{color:#2A1530}
+.grid>.card:nth-child(5n+3){background:var(--dusk);color:var(--cream)} .grid>.card:nth-child(5n+3) h3{color:#F6C27F}
+.grid>.card:nth-child(5n+4){background:var(--indigo);color:var(--cream)} .grid>.card:nth-child(5n+4) h3{color:var(--honey)}
+.grid>.card:nth-child(5n+5){background:#40304B;color:var(--cream)} .grid>.card:nth-child(5n+5) h3{color:#7FB8DE}
+.card .go{color:inherit}
+
+/* mod list cards with icons */
+.mod{display:flex;gap:18px;align-items:center}
+.mod img.ico{flex:0 0 auto;width:84px;height:84px;border-radius:20px;object-fit:cover;background:var(--deep);box-shadow:0 0 0 3px rgba(0,0,0,.25)}
+.mod .body{min-width:0}
+.badge{display:inline-block;margin-bottom:.35em;padding:2px 11px;border-radius:999px;font-size:.74rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:var(--ink);color:var(--honey)}
+
+/* mod page */
+.crumbs{padding:22px 0 0}
+.crumbs a{font-weight:700;text-decoration:none}
+.mod-head{display:flex;gap:20px;align-items:center;margin:18px 0 10px}
+.mod-head img{width:104px;height:104px;border-radius:24px;object-fit:cover;background:var(--deep);box-shadow:0 8px 0 rgba(0,0,0,.28),0 0 0 3px var(--accent)}
+.mod-head h1{margin:0;color:var(--accent)}
+.notice{display:inline-block;margin:.2em 0 .4em;padding:6px 14px;border-radius:14px;background:rgba(191,100,117,.22);border:1px solid rgba(191,100,117,.5);color:var(--cream)}
+.notice strong{color:var(--peach)}
+ul.feat{list-style:none;padding:0;margin:0 0 1em}
+ul.feat li{position:relative;padding:8px 0 8px 30px;border-bottom:1px dashed var(--line)}
+ul.feat li::before{content:"";position:absolute;left:4px;top:1.05em;width:12px;height:12px;border-radius:4px;background:var(--accent);transform:rotate(45deg)}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em;padding:2px 7px;border-radius:8px;background:var(--deep);color:var(--peach)}
+.ver{color:var(--muted)}
+
+/* gallery */
+.gallery{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}
+.tile{margin:0;background:var(--deep);border-radius:22px;overflow:hidden;box-shadow:0 8px 0 rgba(0,0,0,.28)}
+.tile img,.tile video{display:block;width:100%;height:auto;max-height:420px;object-fit:contain;background:var(--deep)}
+.tile img{cursor:zoom-in}
+.tile video{aspect-ratio:16/9;object-fit:contain}
+.tile figcaption{padding:12px 16px 16px;color:var(--muted);font-size:.93rem;line-height:1.45}
+.tile figcaption .d{opacity:.7;white-space:nowrap}
+.empty{padding:18px 22px;border-radius:20px;background:rgba(27,18,32,.7);color:var(--muted);border:1px dashed var(--line)}
+.lightbox{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(27,18,32,.95);padding:16px;cursor:zoom-out}
+.lightbox.on{display:flex}
+.lightbox img{max-width:100%;max-height:100%;border-radius:14px}
+
+/* page footer nav */
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:2.6em 0 0;padding-top:1.2em;border-top:1px solid var(--line)}
+.pager a{font-weight:700}
+.back{display:inline-block;margin-top:1.4em;font-weight:700}
+.soon{margin:30px 0 10px;padding:26px 28px;border-radius:var(--radius);background:var(--indigo);box-shadow:0 8px 0 rgba(0,0,0,.28)}
+.soon h3{color:var(--honey)}
+footer.site-footer{margin-top:56px;padding:26px 0 40px;text-align:center;color:var(--muted);font-size:.9rem;border-top:1px solid var(--line);background:rgba(27,18,32,.45)}
+
+/* listing bar: always-visible Previous / Main Page / Next strip under the header (used inside a section, e.g. between mods) */
+.listing-bar{border-top:1px solid var(--line);background:rgba(27,18,32,.6)}
+.listing-bar .wrap{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding-top:7px;padding-bottom:7px}
+.lb-btn{display:inline-flex;align-items:center;gap:7px;padding:6px 14px;border-radius:999px;font-size:.88rem;font-weight:700;line-height:1.3;text-decoration:none;white-space:nowrap;color:var(--cream);background:rgba(241,226,198,.08);border:1px solid var(--line);transition:background .12s,color .12s,border-color .12s,transform .12s,box-shadow .12s}
+.lb-btn:hover{background:rgba(221,155,81,.2);color:var(--honey);border-color:rgba(221,155,81,.5)}
+.lb-btn small{display:none;font-size:.78rem;font-weight:600;color:var(--muted);overflow:hidden;text-overflow:ellipsis;max-width:11em}
+.lb-prev{justify-self:start}.lb-next{justify-self:end}
+.lb-main{justify-self:center;background:var(--honey);color:var(--ink);border-color:transparent;box-shadow:0 3px 0 #9A6830}
+.lb-main:hover{background:#E8A964;color:var(--ink);border-color:transparent;transform:translateY(1px);box-shadow:0 2px 0 #9A6830}
+.lb-btn.off{opacity:.38;pointer-events:none;cursor:default}
+@media(min-width:720px){.lb-btn small{display:inline}}
+@media(max-width:380px){.lb-btn{padding:6px 11px;font-size:.82rem}.listing-bar .wrap{padding-left:12px;padding-right:12px}}
+
+/* fonts: Caprasimo = headings, Fraunces = subheadings, Montserrat = body, Unbounded = buttons and accents */
+:root{--display:"Caprasimo","Trebuchet MS","Segoe UI",system-ui,sans-serif;--sub:"Fraunces",Georgia,"Times New Roman",serif;--accent-font:"Unbounded","Montserrat","Segoe UI",system-ui,sans-serif}
+h3{font-family:var(--sub);font-weight:700}
+.btn,.get-it a,.badge,.lb-btn{font-family:var(--accent-font)}
+.btn,.get-it a{font-size:.85rem;font-weight:600}
+.badge{font-size:.68rem;font-weight:600}
+.lb-btn{font-size:.72rem;font-weight:600}
+.lb-btn small{font-family:var(--body);font-size:.78rem}
+@media(max-width:380px){.lb-btn{font-size:.66rem;padding:6px 10px}}
+</style>
+<style>
+.site-nav a.nav-report{background:var(--honey);color:var(--ink);font-family:var(--accent-font);font-size:.74rem;font-weight:600;padding:7px 14px;box-shadow:0 3px 0 #9A6830}
+.site-nav a.nav-report:hover{background:#E8A964;color:var(--ink);transform:translateY(1px);box-shadow:0 2px 0 #9A6830}
+</style>
+<style>/* © 2026 Internal Ink Softworks. All rights reserved. */
+/* Always-visible tab at the TOP RIGHT of every page: links to the Errors, Issues & Requests page.
+   A slim bar sits above the site header and the tab hangs from its right end, so nothing is covered. */
+:root{--rt-h:36px}
+html{padding-top:var(--rt-h);scroll-padding-top:calc(var(--rt-h) + 80px)}
+body::before{
+  content:"";position:fixed;top:0;left:0;right:0;height:var(--rt-h);z-index:39;
+  background:#2D1036;border-bottom:1px solid rgba(241,226,198,.18);
+}
+.report-tab{
+  position:fixed;top:0;right:max(12px,env(safe-area-inset-right,0px));z-index:40;
+  display:inline-flex;align-items:center;gap:8px;white-space:nowrap;height:var(--rt-h);
+  padding:0 16px;border-radius:0 0 14px 14px;background:#DD9B51;color:#1F1226;text-decoration:none;
+  font:700 .74rem/1.2 "Unbounded","Montserrat","Segoe UI",system-ui,sans-serif;
+  box-shadow:0 3px 0 rgba(0,0,0,.28),0 0 0 2px rgba(31,18,38,.35);
+  transition:background-color .12s,height .12s;
+}
+.report-tab:hover{background:#E8A964;color:#1F1226;height:calc(var(--rt-h) + 4px)}
+.report-tab:focus-visible{outline:3px solid #F1E2C6;outline-offset:2px}
+.report-tab .short{display:none}
+@media(max-width:420px){.report-tab .long{display:none}.report-tab .short{display:inline}}
+/* sticky bars that used to stick to the very top now stick under the tab bar */
+.site-header{top:var(--rt-h)!important}
+.chapnav{top:var(--rt-h)!important}
+@media(max-width:640px){.site-header:not(:has(.listing-bar)){position:static!important}}
+@media print{html{padding-top:0}body::before,.report-tab{display:none!important}}
+</style>
+<style>
+.gf{margin:4px 0 0;border-radius:var(--radius);background:var(--indigo);box-shadow:0 10px 0 rgba(0,0,0,.28),0 0 0 2px rgba(221,155,81,.28);padding:12px}
+.gf [hidden]{display:none!important}
+.gf-screen{position:relative;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:var(--deep)}
+.gf-screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:var(--deep)}
+.gf-start{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px}
+.gf-start svg{position:absolute;inset:0;width:100%;height:100%}
+.gf-start>div{position:relative;max-width:30rem;padding:16px 20px;border-radius:22px;background:rgba(27,18,32,.86)}
+.gf-start p{margin:0 0 .9em}
+.gf-start .btns{justify-content:center;margin:0}
+.gf button.btn{border:0;cursor:pointer}
+.gf button:focus-visible{outline:3px solid var(--cream);outline-offset:3px}
+.gf-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 6px 6px}
+.gf-bar p{margin:0;flex:1 1 200px;font-size:.93rem}
+.gf-bar .lb-btn{cursor:pointer;font-family:var(--accent-font);padding:9px 16px}
+.gf-bar .lb-btn:disabled{opacity:.4;cursor:default}
+.gf-screen:fullscreen{aspect-ratio:auto;width:100%;height:100%;border-radius:0}
+.gf.fill{position:fixed;inset:0;z-index:100;margin:0;border-radius:0;padding:0;display:flex;flex-direction:column}
+.gf.fill .gf-screen{flex:1;aspect-ratio:auto;border-radius:0}.gf.fill .gf-bar{padding:8px 12px max(8px,env(safe-area-inset-bottom))}.gf.fill .gf-bar p{display:none}
+.keys{width:100%;border-collapse:collapse}.keys th,.keys td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px dashed var(--line);vertical-align:top}.keys thead th{color:var(--accent)}.keys tbody th{font-weight:600;color:var(--muted)}
+@media(max-width:620px){.gf{padding:8px;margin-left:-10px;margin-right:-10px}.gf-screen{aspect-ratio:4/5}.gf-bar p{flex-basis:100%}}
+</style>
+</head>
+<body class="" style="background-color:#2A1E30;color:#F1E2C6">
+<header class="site-header"><div class="wrap">
+<a class="brand" href="index.html">Internal Ink Softworks</a>
+<nav aria-label="Main"><ul class="site-nav"><li><a href="index.html">Home</a></li><li><a href="index.html#about">About</a></li><li><a href="index.html#work">Our work</a></li><li><a href="minecraft.html">Minecraft mods</a></li><li><a href="questionnaires.html">Questionnaires</a></li></ul></nav>
+</div></header>
+<main class="a-turq">
+<section class="hero"><div class="wrap"><div>
+<h1>The System in Beringia</h1>
+<p class="lead">Cross Beringia, 12,900 years ago, in your browser.</p>
+</div></div></section>
+<section><div class="wrap">
+<div class="gf" id="gf">
+<div class="gf-screen" id="screen">
+<div class="gf-start" id="start">
+<svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#AEBCC9" d="M0 0h160v90H0z"/><path fill="#8D929C" d="M0 52l18-20 9 8 17-23 14 20 11-9 20 24 17-19 13 11 19-26 22 30v42H0z"/><path fill="#66904F" d="M0 58c30-8 52 3 82-1s50-8 78 0v33H0z"/><path fill="#C7AD78" d="M0 72c36-9 60-1 92-3s46-5 68 0v21H0z"/><path fill="#6DADCC" d="M0 80c40-8 70 0 104-2s40-2 56 0v12H0z"/></svg>
+<div><p id="intro" role="status">Checking for the game…</p>
+<div class="btns"><button class="btn" id="play" type="button" disabled>Play</button><button class="btn alt" id="test" type="button" hidden>Controller test</button></div></div>
+</div>
+</div>
+<div class="gf-bar"><p id="state" role="status">Not started</p><button class="lb-btn" id="full" type="button" disabled>Full screen</button><button class="lb-btn" id="stop" type="button" disabled>Stop</button></div>
+</div>
+<noscript><p class="empty">The game needs JavaScript turned on.</p></noscript>
+<div id="roomKeys">
+<h2>Test room controls</h2>
+<table class="keys"><thead><tr><th scope="col">Action</th><th scope="col">Controller</th><th scope="col">Keyboard and mouse</th></tr></thead><tbody>
+<tr><th scope="row">Move</th><td>Left stick</td><td>W A S D</td></tr><tr><th scope="row">Look</th><td>Right stick</td><td>Mouse</td></tr><tr><th scope="row">Light a fire</th><td>X</td><td>E</td></tr><tr><th scope="row">Jump</th><td>A</td><td>Space</td></tr><tr><th scope="row">Run</th><td>RT</td><td>Shift</td></tr><tr><th scope="row">Input check</th><td>Menu</td><td>P</td></tr></tbody></table>
+<p>On a phone, drag the left side to move and the right side to look.</p>
+</div>
+<h2>Playing on Xbox</h2>
+<p>Open this page in Microsoft Edge on the console and choose Play. If the stick moves a pointer and not the character, hold the Menu button to switch Edge to controller mode.</p>
+<a class="back" href="demos.html">← Back to Playable Demos</a>
+</div></section>
+<script>
+(function(){
+"use strict";
+/* The Godot web export goes in this folder. When its index.html is there, Play opens the game. Until then, Play opens the test room. */
+var GAME="beringia-game/index.html",ROOM="beringia-test.html";
+var $=function(i){return document.getElementById(i)},gf=$("gf"),screenEl=$("screen"),frame=null,hasGame=false,ready=false,running="",arm=0;
+function state(t){if($("state").textContent!==t)$("state").textContent=t}
+function setup(found){hasGame=found;ready=true;$("play").disabled=false;$("test").hidden=!found;$("roomKeys").hidden=found;
+ $("play").textContent=found?"Play":"Enter the test room";
+ $("intro").textContent=found?"Ready. The first load can take a while.":"The game is still being built. Try the test room: walk, light five fires and check your controller."}
+function open(room){if(!ready||frame)return;running=room?"test room":"game";
+ frame=document.createElement("iframe");frame.title=room?"Controller test room":"The System in Beringia";frame.allow="fullscreen; gamepad; autoplay; pointer-lock";frame.allowFullscreen=true;
+ frame.addEventListener("load",function(){if(frame===this){this.focus();who()}});
+ frame.srcdoc="<!DOCTYPE html>\n<\u0021-- \u00a9 2026 Internal Ink Softworks. All rights reserved. -->\n<\u0021-- Controller test room. This is NOT the Godot game. It checks 3D drawing, controller, keyboard, mouse, touch, speed and saving in a browser. -->\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<meta name=\"robots\" content=\"noindex\">\n<title>Controller test room | Internal Ink Softworks<\/title>\n<style>\n*{box-sizing:border-box}[hidden]{display:none!important}\nhtml,body{margin:0;height:100%;overflow:hidden;background:#1B1220;color:#F1E2C6;font:600 14px/1.45 Montserrat,\"Segoe UI\",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}\ncanvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:0}\n.top{position:fixed;left:10px;right:10px;top:10px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}\n.pill{background:rgba(27,18,32,.82);border-radius:99px;padding:5px 12px;font-size:13px;font-variant-numeric:tabular-nums;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\nbutton{font:700 13px Montserrat,\"Segoe UI\",system-ui,sans-serif;color:#1F1226;background:#DD9B51;border:0;border-radius:99px;padding:8px 14px;cursor:pointer;touch-action:manipulation}\nbutton:focus-visible{outline:3px solid #F1E2C6;outline-offset:2px}\n.top button{pointer-events:auto;margin-left:auto}\n#prompt{position:fixed;left:50%;top:56px;transform:translateX(-50%);background:rgba(27,18,32,.88);border-radius:14px;padding:9px 16px;text-align:center;pointer-events:none;width:max-content;max-width:calc(100% - 24px)}\n@media(max-width:560px){#prompt{top:134px}}\n#panel{position:fixed;inset:52px 10px 10px auto;width:min(390px,calc(100% - 20px));overflow:auto;background:rgba(27,18,32,.95);border:1px solid rgba(241,226,198,.25);border-radius:18px;padding:14px 16px}\n#panel h2{font-size:15px;margin:0 0 6px;color:#DD9B51}#panel h2:not(:first-child){margin-top:14px}\n#panel p{margin:0 0 6px;overflow-wrap:anywhere}\n#seen{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:5px;list-style:none;margin:0;padding:0}\n#seen li{background:#46344F;border-radius:8px;padding:3px 8px;font-size:12px}\n#seen li.ok{background:#6DA37F;color:#14100f}#seen li.ok::after{content:\" \u2713\"}#seen li.now{outline:2px solid #F1E2C6}\ndl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:0;font-size:13px}dt{color:#CDB9A7}dd{margin:0;font-variant-numeric:tabular-nums}\n.touch{position:fixed;right:14px;bottom:14px;display:none;gap:10px}.touch button{width:66px;height:66px;padding:0;background:rgba(221,155,81,.88)}\nbody.t .touch{display:flex}\n#fail{position:fixed;inset:0;display:grid;place-content:center;text-align:center;padding:24px;background:#1B1220}\n<\/style>\n<\/head>\n<body>\n<canvas id=\"c\" tabindex=\"0\" aria-label=\"Test land. Move with W A S D or the left stick.\"><\/canvas>\n<div class=\"top\"><span class=\"pill\" id=\"fps\">-- FPS<\/span><span class=\"pill\" id=\"fires\">Fires 0/5<\/span><span class=\"pill\" id=\"pad\">No controller yet: press a button<\/span><button id=\"open\" aria-expanded=\"false\" aria-controls=\"panel\">Input check<\/button><\/div>\n<div id=\"prompt\" role=\"status\"><\/div>\n<div class=\"touch\"><button id=\"tLight\">Light<\/button><button id=\"tJump\">Jump<\/button><\/div>\n<section id=\"panel\" aria-label=\"Input check\" hidden>\n<h2>Controller check: <span id=\"count\">0/18<\/span><\/h2>\n<p>Press everything once. Each one ticks when the browser sees it.<\/p>\n<ul id=\"seen\"><\/ul>\n<h2>Readings<\/h2>\n<dl><dt>Left stick<\/dt><dd id=\"rL\">0, 0<\/dd><dt>Right stick<\/dt><dd id=\"rR\">0, 0<\/dd><dt>LT / RT<\/dt><dd id=\"rT\">0 / 0<\/dd><dt>Slowest second<\/dt><dd id=\"rLow\">--<\/dd><dt>Picture size<\/dt><dd id=\"rRes\">--<\/dd><dt>Graphics<\/dt><dd id=\"rGpu\">--<\/dd><dt>Memory in use<\/dt><dd id=\"rMem\">Not reported by this browser<\/dd><dt>Saving<\/dt><dd id=\"rSave\">--<\/dd><\/dl>\n<h2>Controls<\/h2>\n<dl><dt>Move<\/dt><dd>Left stick, W A S D, or drag the left side<\/dd><dt>Look<\/dt><dd>Right stick, mouse, or drag the right side<\/dd><dt>Light a fire<\/dt><dd>X on the controller, or E<\/dd><dt>Jump<\/dt><dd>A, or Space<\/dd><dt>Run<\/dt><dd>RT, or Shift<\/dd><dt>Zoom<\/dt><dd>LT, or right mouse button<\/dd><dt>Shoulder<\/dt><dd>D-pad left and right, or Q<\/dd><dt>This panel<\/dt><dd>Menu, or P<\/dd><\/dl>\n<p style=\"margin-top:12px\"><button id=\"reset\">Put the fires out<\/button><\/p>\n<\/section>\n<div id=\"fail\" hidden><p id=\"why\"><\/p><\/div>\n<script>\n(function(){\n\"use strict\";\nvar $=function(i){return document.getElementById(i)},cv=$(\"c\");\nfunction fail(m){$(\"why\").textContent=m;$(\"fail\").hidden=false}\nvar gl=cv.getContext(\"webgl2\",{antialias:true,powerPreference:\"high-performance\"});\nif(!gl){fail(\"This browser could not start WebGL 2, so the Godot game will not run in it either.\");return}\nvar dead=false;cv.addEventListener(\"webglcontextlost\",function(e){e.preventDefault();dead=true;fail(\"The graphics stopped (the browser ran out of memory or reset the display). Reload to try again.\")});\n\n/* ---------- land: the same whole-number noise runs here and on the graphics card, so feet match the ground ---------- */\nfunction hash(x,y){var n=(Math.imul(x,374761393)+Math.imul(y,668265263))|0;n=Math.imul(n^(n>>>13),1274126177);n=n^(n>>>16);return(n&65535)/65535}\nfunction vn(x,y){var i=Math.floor(x),j=Math.floor(y),f=x-i,g=y-j;f=f*f*(3-2*f);g=g*g*(3-2*g);\n var a=hash(i,j),b=hash(i+1,j),c=hash(i,j+1),d=hash(i+1,j+1);return(a+(b-a)*f)*(1-g)+(c+(d-c)*f)*g}\nfunction sst(a,b,x){x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)}\nfunction land(x,z){var h=(vn(x/240,z/240)-.4)*58+(vn(x/70+9,z/70)-.5)*14+(vn(x/20,z/20+5)-.5)*2.4;return h+sst(.58,.9,vn(x/330+40,z/330))*95*vn(x/52,z/52+70)}\nvar NOISE=\"float hash(int x,int y){uint n=uint(x)*374761393u+uint(y)*668265263u;n=(n^(n>>13))*1274126177u;n^=n>>16;return float(n&65535u)/65535.;}\"+\n\"float vn(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);int x=int(i.x),y=int(i.y);return mix(mix(hash(x,y),hash(x+1,y),f.x),mix(hash(x,y+1),hash(x+1,y+1),f.x),f.y);}\"+\n\"float land(vec2 p){float h=(vn(p/240.)-.4)*58.+(vn(p/70.+vec2(9,0))-.5)*14.+(vn(p/20.+vec2(0,5))-.5)*2.4;return h+smoothstep(.58,.9,vn(p/330.+vec2(40,0)))*95.*vn(p/52.+vec2(0,70));}\";\nvar HEAD=\"#version 300 es\\nprecision highp float;precision highp int;\\n\",FOG=\"const vec3 SKY=vec3(.66,.72,.78);vec3 fog(vec3 c,float d){return mix(c,SKY,smoothstep(110.,195.,d));}\";\nfunction prog(v,f){var p=gl.createProgram();[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]].forEach(function(s){var o=gl.createShader(s[0]);gl.shaderSource(o,HEAD+s[1]);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));gl.attachShader(p,o)});\n gl.bindAttribLocation(p,0,\"a\");gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));\n return{p:p,u:function(n){return this[n]||(this[n]=gl.getUniformLocation(p,n))}}}\nvar ground,solid;\ntry{\nground=prog(\"in vec2 a;uniform mat4 vp;uniform vec2 o;uniform vec3 eye;out vec3 w;out float h;\"+NOISE+\"void main(){vec2 p=a+o;h=land(p);w=vec3(p.x,max(h,0.),p.y);gl_Position=vp*vec4(w-eye,1);}\",\n \"in vec3 w;in float h;uniform vec3 eye;out vec4 c;\"+FOG+\"void main(){vec3 n=normalize(cross(dFdx(w),dFdy(w)));if(n.y<0.)n=-n;vec3 k;\"+\n \"if(h<-9.)k=vec3(.05,.13,.25);else if(h<-4.)k=vec3(.11,.28,.46);else if(h<0.)k=vec3(.43,.68,.8);else if(h<1.8)k=vec3(.78,.68,.47);else k=vec3(.4,.54,.29);\"+\n \"if(h>=0.)k=mix(k,vec3(.47,.47,.49),max(smoothstep(20.,30.,h),1.-smoothstep(.62,.78,n.y)));\"+\n \"float l=h<0.?1.:.45+.68*max(0.,dot(n,normalize(vec3(.5,.75,.3))));c=vec4(fog(k*l,distance(w.xz,eye.xz)),1);}\");\nsolid=prog(\"in vec3 a;uniform mat4 vp,m;uniform vec3 eye;out vec3 w;void main(){vec4 q=m*vec4(a,1);w=q.xyz;gl_Position=vp*vec4(w-eye,1);}\",\n \"in vec3 w;uniform vec3 eye;uniform vec4 col;uniform float glow;out vec4 c;\"+FOG+\"void main(){vec3 n=normalize(cross(dFdx(w),dFdy(w)));if(dot(n,eye-w)<0.)n=-n;float l=mix(.5+.6*max(0.,dot(n,normalize(vec3(.5,.75,.3)))),1.,glow);float d=distance(w.xz,eye.xz);c=vec4(glow>.5?col.rgb:fog(col.rgb*l,d),col.a);}\");\n}catch(e){fail(\"The graphics test failed: \"+e.message);return}\n/* 400 m square of 2 m tiles that follows the player */\nvar N=200,S=2,v=new Float32Array((N+1)*(N+1)*2),ix=new Uint32Array(N*N*6),k=0,i,j;\nfor(j=0;j<=N;j++)for(i=0;i<=N;i++){v[k++]=(i-N/2)*S;v[k++]=(j-N/2)*S}\nfor(k=0,j=0;j<N;j++)for(i=0;i<N;i++){var q=j*(N+1)+i;ix[k++]=q;ix[k++]=q+N+1;ix[k++]=q+1;ix[k++]=q+1;ix[k++]=q+N+1;ix[k++]=q+N+2}\nfunction mesh(vs,is,n){var a=gl.createVertexArray();gl.bindVertexArray(a);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,vs,gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,n,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,is,gl.STATIC_DRAW);return a}\nvar gMesh=mesh(v,ix,2),bMesh=mesh(new Float32Array([-.5,0,-.5,.5,0,-.5,.5,1,-.5,-.5,1,-.5,-.5,0,.5,.5,0,.5,.5,1,.5,-.5,1,.5]),new Uint32Array([0,1,2,0,2,3,4,5,6,4,6,7,0,4,7,0,7,3,1,5,6,1,6,2,3,2,6,3,6,7,0,1,5,0,5,4]),3);\n\n/* ---------- places ---------- */\nvar P={x:0,y:0,z:0,vy:0,f:0,step:0},yaw=0,pitch=-.16,side=1,shoulder=1,dist=6.4;\n(function(){for(var r=0;r<900;r+=6)for(var a=0;a<12;a++){var x=Math.cos(a*.524)*r,z=Math.sin(a*.524)*r,ok=true;\n for(var d=0;d<=18&&ok;d+=3){var h=land(x,z-d);ok=h>2.2&&h<16&&Math.abs(h-land(x,z))<4}\n if(ok){P.x=x;P.z=z;P.y=land(x,z);return}}})();\nvar fires=[{x:P.x,z:P.z-14}];\nfor(i=1;i<5;i++){var an=i*1.35,fx,fz,r=48+i*14;for(j=0;j<60;j++){fx=P.x+Math.cos(an)*r;fz=P.z+Math.sin(an)*r;var fh=land(fx,fz);if(fh>1&&fh<24)break;an+=.21;if(j%10===9)r+=9}fires.push({x:fx,z:fz})}\nvar KEY=\"iis-beringia-test-v1\",canSave=true;\nfunction store(x){try{localStorage.setItem(KEY,JSON.stringify(x));}catch(e){canSave=false}}\nvar had=null;try{had=JSON.parse(localStorage.getItem(KEY)||\"null\")}catch(e){canSave=false}\nif(had&&Array.isArray(had.lit))fires.forEach(function(f,n){f.lit=!!had.lit[n]});\nvar oldSave=!!had;\nfunction save(){store({lit:fires.map(function(f){return!!f.lit})});showSave()}\nfunction showSave(){$(\"rSave\").textContent=!canSave?\"Blocked by this browser\":oldSave?\"Working: an earlier visit was loaded\":\"Light a fire, then reload to check\"}\nfunction lit(){return fires.filter(function(f){return f.lit}).length}\nfunction hud(){$(\"fires\").textContent=\"Fires \"+lit()+\"/5\"}\n\n/* ---------- input ---------- */\nvar keys={},mx=0,my=0,jump=false,use=false,zoomKey=false;\nvar NAMES=[\"A\",\"B\",\"X\",\"Y\",\"LB\",\"RB\",\"LT\",\"RT\",\"View\",\"Menu\",\"L3\",\"R3\",\"D-pad up\",\"D-pad down\",\"D-pad left\",\"D-pad right\"],SEEN={},LI={};\nNAMES.concat([\"Left stick\",\"Right stick\"]).forEach(function(n){var l=document.createElement(\"li\");l.textContent=n;$(\"seen\").appendChild(l);LI[n]=l});\nfunction see(n){if(!SEEN[n]){SEEN[n]=1;LI[n].className=\"ok\";$(\"count\").textContent=Object.keys(SEEN).length+\"/18\"}}\nfunction panel(on){var p=$(\"panel\");p.hidden=on===undefined?!p.hidden:!on;$(\"open\").setAttribute(\"aria-expanded\",String(!p.hidden));$(\"open\").textContent=p.hidden?\"Input check\":\"Close\";if(!p.hidden&&document.pointerLockElement)document.exitPointerLock()}\naddEventListener(\"keydown\",function(e){if(e.target.tagName===\"BUTTON\"&&(e.code===\"Space\"||e.code===\"Enter\"))return;if(/^(Arrow|Space|Page)/.test(e.code))e.preventDefault();if(e.repeat||e.ctrlKey||e.metaKey)return;keys[e.code]=1;\n if(e.code===\"Space\")jump=true;if(e.code===\"KeyE\")use=true;if(e.code===\"KeyP\")panel();if(e.code===\"KeyQ\")side=-side});\naddEventListener(\"keyup\",function(e){keys[e.code]=0});\nfunction drop(){keys={};zoomKey=false;tm=tl=null}addEventListener(\"blur\",drop);\nvar tm=null,tl=null;\ncv.addEventListener(\"contextmenu\",function(e){e.preventDefault()});\ncv.addEventListener(\"pointerdown\",function(e){cv.focus();\n if(e.pointerType===\"mouse\"){if(e.button===2)zoomKey=true;else if(!document.pointerLockElement&&cv.requestPointerLock){try{var r=cv.requestPointerLock();if(r&&r.catch)r.catch(function(){})}catch(x){}}tl=tl||{id:e.pointerId,x:e.clientX,y:e.clientY,mouse:1};return}\n document.body.classList.add(\"t\");e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(x){}\n if(e.clientX<innerWidth*.45&&!tm)tm={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0};else if(!tl)tl={id:e.pointerId,x:e.clientX,y:e.clientY}});\naddEventListener(\"pointermove\",function(e){if(document.pointerLockElement){mx+=e.movementX;my+=e.movementY;return}\n if(tm&&e.pointerId===tm.id){tm.dx=Math.max(-1,Math.min(1,(e.clientX-tm.x)/46));tm.dy=Math.max(-1,Math.min(1,(e.clientY-tm.y)/46))}\n else if(tl&&e.pointerId===tl.id){mx+=(e.clientX-tl.x)*1.7;my+=(e.clientY-tl.y)*1.7;tl.x=e.clientX;tl.y=e.clientY}});\nfunction up(e){if(e.button===2)zoomKey=false;if(tm&&e.pointerId===tm.id)tm=null;if(tl&&e.pointerId===tl.id)tl=null}\naddEventListener(\"pointerup\",up);addEventListener(\"pointercancel\",up);\nif(matchMedia(\"(pointer:coarse)\").matches)document.body.classList.add(\"t\");\n$(\"tJump\").onclick=function(){jump=true};$(\"tLight\").onclick=function(){use=true};\n$(\"open\").onclick=function(){panel();cv.focus()};\n$(\"reset\").onclick=function(){fires.forEach(function(f){f.lit=false});save();hud();panel(false);cv.focus()};\nfunction dz(x,y){var m=Math.hypot(x,y);if(m<.18)return[0,0];var s=Math.min(1,(m-.18)/.8)/m;return[x*s,y*s]}\nvar was=[],armed=false,padName=null;\nfunction readPad(){var out={l:[0,0],r:[0,0],lt:0,rt:0},g=null,list=[];try{list=navigator.getGamepads?navigator.getGamepads():[]}catch(e){}\n for(var n=0;n<list.length;n++)if(list[n]&&list[n].connected&&(!g||(g.mapping!==\"standard\"&&list[n].mapping===\"standard\")))g=list[n];\n var name=g?g.id:\"\";if(name!==padName){padName=name;$(\"pad\").textContent=g?\"Controller: \"+name.replace(/\\s*\\(.*$/,\"\"):\"No controller yet: press a button\";was=[];armed=false}\n if(!g)return out;\n var b=g.buttons.map(function(q){return q.pressed||q.value>.4});\n /* wait until the press that opened this page is let go */\n if(!armed){if(!b.some(Boolean))armed=true;else return out}\n function hit(n){return b[n]&&!was[n]}\n NAMES.forEach(function(nm,n){if(b[n])see(nm);LI[nm].classList.toggle(\"now\",!!b[n])});\n var a=g.axes;out.l=dz(a[0]||0,a[1]||0);out.r=dz(a[2]||0,a[3]||0);if(Math.hypot(a[0],a[1])>.7)see(\"Left stick\");if(Math.hypot(a[2],a[3])>.7)see(\"Right stick\");\n out.lt=g.buttons[6]?g.buttons[6].value:0;out.rt=g.buttons[7]?g.buttons[7].value:0;\n if(hit(0))jump=true;if(hit(2))use=true;if(hit(9))panel();if(hit(1)&&!$(\"panel\").hidden)panel(false);if(hit(14))side=-1;if(hit(15))side=1;if(hit(11)){yaw=P.f;pitch=-.16}\n was=b;\n if(!$(\"panel\").hidden){$(\"rL\").textContent=(a[0]||0).toFixed(2)+\", \"+(a[1]||0).toFixed(2);$(\"rR\").textContent=(a[2]||0).toFixed(2)+\", \"+(a[3]||0).toFixed(2);$(\"rT\").textContent=out.lt.toFixed(2)+\" / \"+out.rt.toFixed(2)}\n return out}\n\n/* ---------- maths ---------- */\nfunction view(asp,fov,y,p){var f=1/Math.tan(fov/2),n=.1,r=420,cy=Math.cos(y),sy=Math.sin(y),cp=Math.cos(p),sp=Math.sin(p);\n /* right, up, back rows of the camera */\n var R=[cy,0,sy],B=[-sy*cp,-sp,cy*cp],U=[sy*sp,cp,-cy*sp],m=new Float32Array(16),c;\n for(c=0;c<3;c++){m[c*4]=R[c]*f/asp;m[c*4+1]=U[c]*f;m[c*4+2]=B[c]*(r+n)/(n-r);m[c*4+3]=-B[c]}m[14]=2*r*n/(n-r);return m}\nfunction box(x,y,z,sx,sy,sz,rot,ox,oz,tilt){var c=Math.cos(rot||0),s=Math.sin(rot||0),t=tilt||0,ct=Math.cos(t),st=Math.sin(t);ox=ox||0;oz=oz||0;\n return new Float32Array([c*sx,0,s*sx,0, -s*st*sy,ct*sy,c*st*sy,0, -s*ct*sz,-st*sz,c*ct*sz,0, x+c*ox-s*oz,y,z+s*ox+c*oz,1])}\nfunction draw(m,col,glow){gl.uniformMatrix4fv(solid.u(\"m\"),false,m);gl.uniform4fv(solid.u(\"col\"),col);gl.uniform1f(solid.u(\"glow\"),glow||0);gl.drawElements(gl.TRIANGLES,36,gl.UNSIGNED_INT,0)}\n\n/* ---------- loop ---------- */\nvar last=0,fr=0,ft=0,low=1e9,warm=0,msg=\"\",flash=0;\nfunction say(t){if(t!==msg){msg=t;$(\"prompt\").textContent=t;$(\"prompt\").hidden=!t}}\ndocument.addEventListener(\"visibilitychange\",function(){last=0;fr=ft=0});\nfunction frame(t){if(dead)return;requestAnimationFrame(frame);\n var raw=last?(t-last)/1000:0;last=t;var dt=Math.min(.05,raw);\n fr++;ft+=raw;if(ft>=1){var fps=fr/ft;$(\"fps\").textContent=Math.round(fps)+\" FPS\";if(warm++>2&&fps<low)low=fps;fr=ft=0;\n  if(low<1e9)$(\"rLow\").textContent=Math.round(low)+\" FPS\";$(\"rRes\").textContent=cv.width+\" \u00d7 \"+cv.height;if(performance.memory)$(\"rMem\").textContent=Math.round(performance.memory.usedJSHeapSize/1048576)+\" MB (page only)\"}\n var g=readPad();\n yaw+=g.r[0]*2.6*dt+mx*.0025;pitch=Math.max(-1.1,Math.min(.7,pitch-g.r[1]*1.9*dt-my*.0025));mx=my=0;\n var x=g.l[0]+(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+(tm?tm.dx:0),y=g.l[1]+(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+(tm?tm.dy:0),m=Math.hypot(x,y);if(m>1){x/=m;y/=m;m=1}\n var run=g.rt>.4||keys.ShiftLeft||keys.ShiftRight,wet=land(P.x,P.z)<-.3,sp=(run?11:5.5)*(wet?.55:1);\n if(m>.05){var c=Math.cos(yaw),s=Math.sin(yaw);P.x+=(x*c-y*s)*sp*dt;P.z+=(x*s+y*c)*sp*dt;var want=Math.atan2(x*c-y*s,-(x*s+y*c)),df=Math.atan2(Math.sin(want-P.f),Math.cos(want-P.f));P.f+=df*Math.min(1,dt*12);P.step+=sp*m*dt*1.5}\n var floor=Math.max(land(P.x,P.z),-1),on=P.y<=floor+.06;if(jump&&on){P.vy=7;on=false}jump=false;\n if(on&&P.vy<=0){P.y=floor;P.vy=0}else{P.vy-=18*dt;P.y+=P.vy*dt;if(P.y<floor){P.y=floor;P.vy=0}}\n var near=null,nd=1e9;fires.forEach(function(f){var d=Math.hypot(f.x-P.x,f.z-P.z);if(!f.lit&&d<nd){nd=d;near=f}});\n if(use&&near&&nd<3.6){near.lit=true;save();hud();flash=t+1800}use=false;\n say(!near?(t<flash+3000?\"All five fires lit. Movement, buttons and saving work here.\":\"\"):t<flash?\"Fire lit\":nd<3.6?(document.body.classList.contains(\"t\")&&!padName?\"Tap Light\":\"Press X or E to light the fire\"):t<9000&&!lit()?\"Walk to the tall light and light the fire\":\"\");\n var zoom=g.lt>.4||zoomKey;dist+=((zoom?2.6:6.4)-dist)*Math.min(1,dt*9);shoulder+=(side-shoulder)*Math.min(1,dt*9);\n var cp=Math.cos(pitch),sh=shoulder*.75,e=[P.x+Math.cos(yaw)*sh-Math.sin(yaw)*cp*dist,P.y+1.45-Math.sin(pitch)*dist,P.z+Math.sin(yaw)*sh+Math.cos(yaw)*cp*dist];\n e[1]=Math.max(e[1],Math.max(land(e[0],e[2]),0)+.55);\n var pr=Math.min(devicePixelRatio||1,2),W=Math.max(1,Math.round(cv.clientWidth*pr)),H=Math.max(1,Math.round(cv.clientHeight*pr));if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}\n gl.viewport(0,0,W,H);gl.clearColor(.66,.72,.78,1);gl.enable(gl.DEPTH_TEST);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);\n var vp=view(W/H,W<H?1.25:1.05,yaw,pitch);\n gl.useProgram(ground.p);gl.uniformMatrix4fv(ground.u(\"vp\"),false,vp);gl.uniform3fv(ground.u(\"eye\"),e);gl.uniform2f(ground.u(\"o\"),Math.round(P.x/S)*S,Math.round(P.z/S)*S);gl.bindVertexArray(gMesh);gl.drawElements(gl.TRIANGLES,ix.length,gl.UNSIGNED_INT,0);\n gl.useProgram(solid.p);gl.uniformMatrix4fv(solid.u(\"vp\"),false,vp);gl.uniform3fv(solid.u(\"eye\"),e);gl.bindVertexArray(bMesh);\n var sw=m>.05&&on?Math.sin(P.step)*.55:0,hide=[.42,.27,.17,1],fur=[.68,.55,.38,1],f=P.f;\n draw(box(P.x,P.y,P.z,.2,.85,.24,f,-.15,0,sw),hide);draw(box(P.x,P.y,P.z,.2,.85,.24,f,.15,0,-sw),hide);\n draw(box(P.x,P.y+.75,P.z,.62,.72,.36,f),fur);draw(box(P.x,P.y+.8,P.z,.16,.62,.2,f,-.4,0,-sw*.7),hide);draw(box(P.x,P.y+.8,P.z,.16,.62,.2,f,.4,0,sw*.7),hide);draw(box(P.x,P.y+1.46,P.z,.34,.34,.34,f),[.55,.38,.27,1]);\n fires.forEach(function(q){var h=Math.max(land(q.x,q.z),0)-.1;for(var n=0;n<6;n++)draw(box(q.x,h,q.z,.5,.4,.45,n*1.047,0,.85),[.36,.35,.38,1]);\n  if(q.lit){var w=.8+Math.sin(t*.011+q.x)*.14;draw(box(q.x,h,q.z,.75,1.5*w,.75,t*.002),[.42,.82,.95,1],1);draw(box(q.x,h,q.z,.4,2*w,.4,-t*.003),[.86,.97,1,1],1)}});\n gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);\n fires.forEach(function(q){if(!q.lit)draw(box(q.x,Math.max(land(q.x,q.z),0),q.z,.5,60,.5),[1,.78,.36,.6],1)});\n gl.depthMask(true);gl.disable(gl.BLEND);\n}\ntry{var x=gl.getExtension(\"WEBGL_debug_renderer_info\");$(\"rGpu\").textContent=x?gl.getParameter(x.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER)}catch(e){}\nhud();showSave();cv.focus();requestAnimationFrame(frame);\n})();\n<\/script>\n<\/body>\n<\/html>\n";$("start").hidden=true;screenEl.appendChild(frame);$("full").disabled=$("stop").disabled=false;$("roomKeys").hidden=!room;state("Loading the "+running+"…")}
+function close(){if(document.fullscreenElement)document.exitFullscreen();fill(false);if(frame)frame.remove();frame=null;disarm();$("start").hidden=false;$("full").disabled=$("stop").disabled=true;$("roomKeys").hidden=hasGame;state("Stopped");$("play").focus();poll()}
+function disarm(){clearTimeout(arm);arm=0;$("stop").textContent="Stop"}
+function who(){if(!frame)return;state(document.activeElement===frame?"Your controls are going to the "+running+".":"Select the "+running+" to control it.")}
+function fill(on){gf.classList.toggle("fill",on);document.documentElement.style.overflow=on?"hidden":"";$("full").textContent=on?"Exit full screen":"Full screen"}
+$("play").onclick=function(){open(!hasGame)};$("test").onclick=function(){open(true)};
+$("stop").onclick=function(){if(arm){close();return}$("stop").textContent="Select again to stop";arm=setTimeout(disarm,3000)};
+/* iPhones do not allow real full screen here, so the frame fills the window there. */
+$("full").onclick=function(){if(gf.classList.contains("fill")){fill(false);if(frame)frame.focus();return}
+ var p=null;try{p=screenEl.requestFullscreen?screenEl.requestFullscreen():null}catch(e){}
+ if(p&&p.then)p.then(function(){if(frame)frame.focus()},function(){fill(true);if(frame)frame.focus()});else{fill(true);if(frame)frame.focus()}};
+addEventListener("blur",function(){setTimeout(who,0)});addEventListener("focus",function(){setTimeout(who,0)});
+addEventListener("beforeunload",function(e){if(frame&&running==="game")e.preventDefault()});
+/* On the start screen, A on a controller also starts. */
+var down=false;
+function poll(){if(frame)return;var a=false,list=[];try{list=navigator.getGamepads?navigator.getGamepads():[]}catch(e){}
+ for(var i=0;i<list.length;i++)if(list[i]&&list[i].buttons[0]&&list[i].buttons[0].pressed)a=true;
+ if(down&&!a&&ready){down=false;open(!hasGame);return}down=a;requestAnimationFrame(poll)}
+poll();
+if(1)setup(false);
+else fetch(GAME,{method:"HEAD",cache:"no-store"}).then(function(r){setup(r.ok)},function(){setup(false)});
+})();
+</script>
+</main>
+<footer class="site-footer"><div class="wrap">&copy; 2026 Internal Ink Softworks. All Rights Reserved. &middot; <a href="privacy.html">Privacy</a></div></footer>
+<a class="report-tab" href="feedback.html"><span class="long">Report an issue / Request a change</span><span class="short">Report / Request</span></a>
+</body>
+</html>
