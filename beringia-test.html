@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<!-- © 2026 Internal Ink Softworks. All rights reserved. -->
+<!-- Controller test room. This is NOT the Godot game. It checks 3D drawing, controller, keyboard, mouse, touch, speed and saving in a browser. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Controller test room | Internal Ink Softworks</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#1B1220;color:#F1E2C6;font:600 14px/1.45 Montserrat,"Segoe UI",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:0}
+.top{position:fixed;left:10px;right:10px;top:10px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
+.pill{background:rgba(27,18,32,.82);border-radius:99px;padding:5px 12px;font-size:13px;font-variant-numeric:tabular-nums;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+button{font:700 13px Montserrat,"Segoe UI",system-ui,sans-serif;color:#1F1226;background:#DD9B51;border:0;border-radius:99px;padding:8px 14px;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #F1E2C6;outline-offset:2px}
+.top button{pointer-events:auto;margin-left:auto}
+#prompt{position:fixed;left:50%;top:56px;transform:translateX(-50%);background:rgba(27,18,32,.88);border-radius:14px;padding:9px 16px;text-align:center;pointer-events:none;width:max-content;max-width:calc(100% - 24px)}
+@media(max-width:560px){#prompt{top:134px}}
+#panel{position:fixed;inset:52px 10px 10px auto;width:min(390px,calc(100% - 20px));overflow:auto;background:rgba(27,18,32,.95);border:1px solid rgba(241,226,198,.25);border-radius:18px;padding:14px 16px}
+#panel h2{font-size:15px;margin:0 0 6px;color:#DD9B51}#panel h2:not(:first-child){margin-top:14px}
+#panel p{margin:0 0 6px;overflow-wrap:anywhere}
+#seen{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:5px;list-style:none;margin:0;padding:0}
+#seen li{background:#46344F;border-radius:8px;padding:3px 8px;font-size:12px}
+#seen li.ok{background:#6DA37F;color:#14100f}#seen li.ok::after{content:" ✓"}#seen li.now{outline:2px solid #F1E2C6}
+dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:0;font-size:13px}dt{color:#CDB9A7}dd{margin:0;font-variant-numeric:tabular-nums}
+.touch{position:fixed;right:14px;bottom:14px;display:none;gap:10px}.touch button{width:66px;height:66px;padding:0;background:rgba(221,155,81,.88)}
+body.t .touch{display:flex}
+#fail{position:fixed;inset:0;display:grid;place-content:center;text-align:center;padding:24px;background:#1B1220}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="Test land. Move with W A S D or the left stick."></canvas>
+<div class="top"><span class="pill" id="fps">-- FPS</span><span class="pill" id="fires">Fires 0/5</span><span class="pill" id="pad">No controller yet: press a button</span><button id="open" aria-expanded="false" aria-controls="panel">Input check</button></div>
+<div id="prompt" role="status"></div>
+<div class="touch"><button id="tLight">Light</button><button id="tJump">Jump</button></div>
+<section id="panel" aria-label="Input check" hidden>
+<h2>Controller check: <span id="count">0/18</span></h2>
+<p>Press everything once. Each one ticks when the browser sees it.</p>
+<ul id="seen"></ul>
+<h2>Readings</h2>
+<dl><dt>Left stick</dt><dd id="rL">0, 0</dd><dt>Right stick</dt><dd id="rR">0, 0</dd><dt>LT / RT</dt><dd id="rT">0 / 0</dd><dt>Slowest second</dt><dd id="rLow">--</dd><dt>Picture size</dt><dd id="rRes">--</dd><dt>Graphics</dt><dd id="rGpu">--</dd><dt>Memory in use</dt><dd id="rMem">Not reported by this browser</dd><dt>Saving</dt><dd id="rSave">--</dd></dl>
+<h2>Controls</h2>
+<dl><dt>Move</dt><dd>Left stick, W A S D, or drag the left side</dd><dt>Look</dt><dd>Right stick, mouse, or drag the right side</dd><dt>Light a fire</dt><dd>X on the controller, or E</dd><dt>Jump</dt><dd>A, or Space</dd><dt>Run</dt><dd>RT, or Shift</dd><dt>Zoom</dt><dd>LT, or right mouse button</dd><dt>Shoulder</dt><dd>D-pad left and right, or Q</dd><dt>This panel</dt><dd>Menu, or P</dd></dl>
+<p style="margin-top:12px"><button id="reset">Put the fires out</button></p>
+</section>
+<div id="fail" hidden><p id="why"></p></div>
+<script>
+(function(){
+"use strict";
+var $=function(i){return document.getElementById(i)},cv=$("c");
+function fail(m){$("why").textContent=m;$("fail").hidden=false}
+var gl=cv.getContext("webgl2",{antialias:true,powerPreference:"high-performance"});
+if(!gl){fail("This browser could not start WebGL 2, so the Godot game will not run in it either.");return}
+var dead=false;cv.addEventListener("webglcontextlost",function(e){e.preventDefault();dead=true;fail("The graphics stopped (the browser ran out of memory or reset the display). Reload to try again.")});
+
+/* ---------- land: the same whole-number noise runs here and on the graphics card, so feet match the ground ---------- */
+function hash(x,y){var n=(Math.imul(x,374761393)+Math.imul(y,668265263))|0;n=Math.imul(n^(n>>>13),1274126177);n=n^(n>>>16);return(n&65535)/65535}
+function vn(x,y){var i=Math.floor(x),j=Math.floor(y),f=x-i,g=y-j;f=f*f*(3-2*f);g=g*g*(3-2*g);
+ var a=hash(i,j),b=hash(i+1,j),c=hash(i,j+1),d=hash(i+1,j+1);return(a+(b-a)*f)*(1-g)+(c+(d-c)*f)*g}
+function sst(a,b,x){x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)}
+function land(x,z){var h=(vn(x/240,z/240)-.4)*58+(vn(x/70+9,z/70)-.5)*14+(vn(x/20,z/20+5)-.5)*2.4;return h+sst(.58,.9,vn(x/330+40,z/330))*95*vn(x/52,z/52+70)}
+var NOISE="float hash(int x,int y){uint n=uint(x)*374761393u+uint(y)*668265263u;n=(n^(n>>13))*1274126177u;n^=n>>16;return float(n&65535u)/65535.;}"+
+"float vn(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);int x=int(i.x),y=int(i.y);return mix(mix(hash(x,y),hash(x+1,y),f.x),mix(hash(x,y+1),hash(x+1,y+1),f.x),f.y);}"+
+"float land(vec2 p){float h=(vn(p/240.)-.4)*58.+(vn(p/70.+vec2(9,0))-.5)*14.+(vn(p/20.+vec2(0,5))-.5)*2.4;return h+smoothstep(.58,.9,vn(p/330.+vec2(40,0)))*95.*vn(p/52.+vec2(0,70));}";
+var HEAD="#version 300 es\nprecision highp float;precision highp int;\n",FOG="const vec3 SKY=vec3(.66,.72,.78);vec3 fog(vec3 c,float d){return mix(c,SKY,smoothstep(110.,195.,d));}";
+function prog(v,f){var p=gl.createProgram();[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]].forEach(function(s){var o=gl.createShader(s[0]);gl.shaderSource(o,HEAD+s[1]);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));gl.attachShader(p,o)});
+ gl.bindAttribLocation(p,0,"a");gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));
+ return{p:p,u:function(n){return this[n]||(this[n]=gl.getUniformLocation(p,n))}}}
+var ground,solid;
+try{
+ground=prog("in vec2 a;uniform mat4 vp;uniform vec2 o;uniform vec3 eye;out vec3 w;out float h;"+NOISE+"void main(){vec2 p=a+o;h=land(p);w=vec3(p.x,max(h,0.),p.y);gl_Position=vp*vec4(w-eye,1);}",
+ "in vec3 w;in float h;uniform vec3 eye;out vec4 c;"+FOG+"void main(){vec3 n=normalize(cross(dFdx(w),dFdy(w)));if(n.y<0.)n=-n;vec3 k;"+
+ "if(h<-9.)k=vec3(.05,.13,.25);else if(h<-4.)k=vec3(.11,.28,.46);else if(h<0.)k=vec3(.43,.68,.8);else if(h<1.8)k=vec3(.78,.68,.47);else k=vec3(.4,.54,.29);"+
+ "if(h>=0.)k=mix(k,vec3(.47,.47,.49),max(smoothstep(20.,30.,h),1.-smoothstep(.62,.78,n.y)));"+
+ "float l=h<0.?1.:.45+.68*max(0.,dot(n,normalize(vec3(.5,.75,.3))));c=vec4(fog(k*l,distance(w.xz,eye.xz)),1);}");
+solid=prog("in vec3 a;uniform mat4 vp,m;uniform vec3 eye;out vec3 w;void main(){vec4 q=m*vec4(a,1);w=q.xyz;gl_Position=vp*vec4(w-eye,1);}",
+ "in vec3 w;uniform vec3 eye;uniform vec4 col;uniform float glow;out vec4 c;"+FOG+"void main(){vec3 n=normalize(cross(dFdx(w),dFdy(w)));if(dot(n,eye-w)<0.)n=-n;float l=mix(.5+.6*max(0.,dot(n,normalize(vec3(.5,.75,.3)))),1.,glow);float d=distance(w.xz,eye.xz);c=vec4(glow>.5?col.rgb:fog(col.rgb*l,d),col.a);}");
+}catch(e){fail("The graphics test failed: "+e.message);return}
+/* 400 m square of 2 m tiles that follows the player */
+var N=200,S=2,v=new Float32Array((N+1)*(N+1)*2),ix=new Uint32Array(N*N*6),k=0,i,j;
+for(j=0;j<=N;j++)for(i=0;i<=N;i++){v[k++]=(i-N/2)*S;v[k++]=(j-N/2)*S}
+for(k=0,j=0;j<N;j++)for(i=0;i<N;i++){var q=j*(N+1)+i;ix[k++]=q;ix[k++]=q+N+1;ix[k++]=q+1;ix[k++]=q+1;ix[k++]=q+N+1;ix[k++]=q+N+2}
+function mesh(vs,is,n){var a=gl.createVertexArray();gl.bindVertexArray(a);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,vs,gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,n,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,is,gl.STATIC_DRAW);return a}
+var gMesh=mesh(v,ix,2),bMesh=mesh(new Float32Array([-.5,0,-.5,.5,0,-.5,.5,1,-.5,-.5,1,-.5,-.5,0,.5,.5,0,.5,.5,1,.5,-.5,1,.5]),new Uint32Array([0,1,2,0,2,3,4,5,6,4,6,7,0,4,7,0,7,3,1,5,6,1,6,2,3,2,6,3,6,7,0,1,5,0,5,4]),3);
+
+/* ---------- places ---------- */
+var P={x:0,y:0,z:0,vy:0,f:0,step:0},yaw=0,pitch=-.16,side=1,shoulder=1,dist=6.4;
+(function(){for(var r=0;r<900;r+=6)for(var a=0;a<12;a++){var x=Math.cos(a*.524)*r,z=Math.sin(a*.524)*r,ok=true;
+ for(var d=0;d<=18&&ok;d+=3){var h=land(x,z-d);ok=h>2.2&&h<16&&Math.abs(h-land(x,z))<4}
+ if(ok){P.x=x;P.z=z;P.y=land(x,z);return}}})();
+var fires=[{x:P.x,z:P.z-14}];
+for(i=1;i<5;i++){var an=i*1.35,fx,fz,r=48+i*14;for(j=0;j<60;j++){fx=P.x+Math.cos(an)*r;fz=P.z+Math.sin(an)*r;var fh=land(fx,fz);if(fh>1&&fh<24)break;an+=.21;if(j%10===9)r+=9}fires.push({x:fx,z:fz})}
+var KEY="iis-beringia-test-v1",canSave=true;
+function store(x){try{localStorage.setItem(KEY,JSON.stringify(x));}catch(e){canSave=false}}
+var had=null;try{had=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){canSave=false}
+if(had&&Array.isArray(had.lit))fires.forEach(function(f,n){f.lit=!!had.lit[n]});
+var oldSave=!!had;
+function save(){store({lit:fires.map(function(f){return!!f.lit})});showSave()}
+function showSave(){$("rSave").textContent=!canSave?"Blocked by this browser":oldSave?"Working: an earlier visit was loaded":"Light a fire, then reload to check"}
+function lit(){return fires.filter(function(f){return f.lit}).length}
+function hud(){$("fires").textContent="Fires "+lit()+"/5"}
+
+/* ---------- input ---------- */
+var keys={},mx=0,my=0,jump=false,use=false,zoomKey=false;
+var NAMES=["A","B","X","Y","LB","RB","LT","RT","View","Menu","L3","R3","D-pad up","D-pad down","D-pad left","D-pad right"],SEEN={},LI={};
+NAMES.concat(["Left stick","Right stick"]).forEach(function(n){var l=document.createElement("li");l.textContent=n;$("seen").appendChild(l);LI[n]=l});
+function see(n){if(!SEEN[n]){SEEN[n]=1;LI[n].className="ok";$("count").textContent=Object.keys(SEEN).length+"/18"}}
+function panel(on){var p=$("panel");p.hidden=on===undefined?!p.hidden:!on;$("open").setAttribute("aria-expanded",String(!p.hidden));$("open").textContent=p.hidden?"Input check":"Close";if(!p.hidden&&document.pointerLockElement)document.exitPointerLock()}
+addEventListener("keydown",function(e){if(e.target.tagName==="BUTTON"&&(e.code==="Space"||e.code==="Enter"))return;if(/^(Arrow|Space|Page)/.test(e.code))e.preventDefault();if(e.repeat||e.ctrlKey||e.metaKey)return;keys[e.code]=1;
+ if(e.code==="Space")jump=true;if(e.code==="KeyE")use=true;if(e.code==="KeyP")panel();if(e.code==="KeyQ")side=-side});
+addEventListener("keyup",function(e){keys[e.code]=0});
+function drop(){keys={};zoomKey=false;tm=tl=null}addEventListener("blur",drop);
+var tm=null,tl=null;
+cv.addEventListener("contextmenu",function(e){e.preventDefault()});
+cv.addEventListener("pointerdown",function(e){cv.focus();
+ if(e.pointerType==="mouse"){if(e.button===2)zoomKey=true;else if(!document.pointerLockElement&&cv.requestPointerLock){try{var r=cv.requestPointerLock();if(r&&r.catch)r.catch(function(){})}catch(x){}}tl=tl||{id:e.pointerId,x:e.clientX,y:e.clientY,mouse:1};return}
+ document.body.classList.add("t");e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(x){}
+ if(e.clientX<innerWidth*.45&&!tm)tm={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0};else if(!tl)tl={id:e.pointerId,x:e.clientX,y:e.clientY}});
+addEventListener("pointermove",function(e){if(document.pointerLockElement){mx+=e.movementX;my+=e.movementY;return}
+ if(tm&&e.pointerId===tm.id){tm.dx=Math.max(-1,Math.min(1,(e.clientX-tm.x)/46));tm.dy=Math.max(-1,Math.min(1,(e.clientY-tm.y)/46))}
+ else if(tl&&e.pointerId===tl.id){mx+=(e.clientX-tl.x)*1.7;my+=(e.clientY-tl.y)*1.7;tl.x=e.clientX;tl.y=e.clientY}});
+function up(e){if(e.button===2)zoomKey=false;if(tm&&e.pointerId===tm.id)tm=null;if(tl&&e.pointerId===tl.id)tl=null}
+addEventListener("pointerup",up);addEventListener("pointercancel",up);
+if(matchMedia("(pointer:coarse)").matches)document.body.classList.add("t");
+$("tJump").onclick=function(){jump=true};$("tLight").onclick=function(){use=true};
+$("open").onclick=function(){panel();cv.focus()};
+$("reset").onclick=function(){fires.forEach(function(f){f.lit=false});save();hud();panel(false);cv.focus()};
+function dz(x,y){var m=Math.hypot(x,y);if(m<.18)return[0,0];var s=Math.min(1,(m-.18)/.8)/m;return[x*s,y*s]}
+var was=[],armed=false,padName=null;
+function readPad(){var out={l:[0,0],r:[0,0],lt:0,rt:0},g=null,list=[];try{list=navigator.getGamepads?navigator.getGamepads():[]}catch(e){}
+ for(var n=0;n<list.length;n++)if(list[n]&&list[n].connected&&(!g||(g.mapping!=="standard"&&list[n].mapping==="standard")))g=list[n];
+ var name=g?g.id:"";if(name!==padName){padName=name;$("pad").textContent=g?"Controller: "+name.replace(/\s*\(.*$/,""):"No controller yet: press a button";was=[];armed=false}
+ if(!g)return out;
+ var b=g.buttons.map(function(q){return q.pressed||q.value>.4});
+ /* wait until the press that opened this page is let go */
+ if(!armed){if(!b.some(Boolean))armed=true;else return out}
+ function hit(n){return b[n]&&!was[n]}
+ NAMES.forEach(function(nm,n){if(b[n])see(nm);LI[nm].classList.toggle("now",!!b[n])});
+ var a=g.axes;out.l=dz(a[0]||0,a[1]||0);out.r=dz(a[2]||0,a[3]||0);if(Math.hypot(a[0],a[1])>.7)see("Left stick");if(Math.hypot(a[2],a[3])>.7)see("Right stick");
+ out.lt=g.buttons[6]?g.buttons[6].value:0;out.rt=g.buttons[7]?g.buttons[7].value:0;
+ if(hit(0))jump=true;if(hit(2))use=true;if(hit(9))panel();if(hit(1)&&!$("panel").hidden)panel(false);if(hit(14))side=-1;if(hit(15))side=1;if(hit(11)){yaw=P.f;pitch=-.16}
+ was=b;
+ if(!$("panel").hidden){$("rL").textContent=(a[0]||0).toFixed(2)+", "+(a[1]||0).toFixed(2);$("rR").textContent=(a[2]||0).toFixed(2)+", "+(a[3]||0).toFixed(2);$("rT").textContent=out.lt.toFixed(2)+" / "+out.rt.toFixed(2)}
+ return out}
+
+/* ---------- maths ---------- */
+function view(asp,fov,y,p){var f=1/Math.tan(fov/2),n=.1,r=420,cy=Math.cos(y),sy=Math.sin(y),cp=Math.cos(p),sp=Math.sin(p);
+ /* right, up, back rows of the camera */
+ var R=[cy,0,sy],B=[-sy*cp,-sp,cy*cp],U=[sy*sp,cp,-cy*sp],m=new Float32Array(16),c;
+ for(c=0;c<3;c++){m[c*4]=R[c]*f/asp;m[c*4+1]=U[c]*f;m[c*4+2]=B[c]*(r+n)/(n-r);m[c*4+3]=-B[c]}m[14]=2*r*n/(n-r);return m}
+function box(x,y,z,sx,sy,sz,rot,ox,oz,tilt){var c=Math.cos(rot||0),s=Math.sin(rot||0),t=tilt||0,ct=Math.cos(t),st=Math.sin(t);ox=ox||0;oz=oz||0;
+ return new Float32Array([c*sx,0,s*sx,0, -s*st*sy,ct*sy,c*st*sy,0, -s*ct*sz,-st*sz,c*ct*sz,0, x+c*ox-s*oz,y,z+s*ox+c*oz,1])}
+function draw(m,col,glow){gl.uniformMatrix4fv(solid.u("m"),false,m);gl.uniform4fv(solid.u("col"),col);gl.uniform1f(solid.u("glow"),glow||0);gl.drawElements(gl.TRIANGLES,36,gl.UNSIGNED_INT,0)}
+
+/* ---------- loop ---------- */
+var last=0,fr=0,ft=0,low=1e9,warm=0,msg="",flash=0;
+function say(t){if(t!==msg){msg=t;$("prompt").textContent=t;$("prompt").hidden=!t}}
+document.addEventListener("visibilitychange",function(){last=0;fr=ft=0});
+function frame(t){if(dead)return;requestAnimationFrame(frame);
+ var raw=last?(t-last)/1000:0;last=t;var dt=Math.min(.05,raw);
+ fr++;ft+=raw;if(ft>=1){var fps=fr/ft;$("fps").textContent=Math.round(fps)+" FPS";if(warm++>2&&fps<low)low=fps;fr=ft=0;
+  if(low<1e9)$("rLow").textContent=Math.round(low)+" FPS";$("rRes").textContent=cv.width+" × "+cv.height;if(performance.memory)$("rMem").textContent=Math.round(performance.memory.usedJSHeapSize/1048576)+" MB (page only)"}
+ var g=readPad();
+ yaw+=g.r[0]*2.6*dt+mx*.0025;pitch=Math.max(-1.1,Math.min(.7,pitch-g.r[1]*1.9*dt-my*.0025));mx=my=0;
+ var x=g.l[0]+(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+(tm?tm.dx:0),y=g.l[1]+(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+(tm?tm.dy:0),m=Math.hypot(x,y);if(m>1){x/=m;y/=m;m=1}
+ var run=g.rt>.4||keys.ShiftLeft||keys.ShiftRight,wet=land(P.x,P.z)<-.3,sp=(run?11:5.5)*(wet?.55:1);
+ if(m>.05){var c=Math.cos(yaw),s=Math.sin(yaw);P.x+=(x*c-y*s)*sp*dt;P.z+=(x*s+y*c)*sp*dt;var want=Math.atan2(x*c-y*s,-(x*s+y*c)),df=Math.atan2(Math.sin(want-P.f),Math.cos(want-P.f));P.f+=df*Math.min(1,dt*12);P.step+=sp*m*dt*1.5}
+ var floor=Math.max(land(P.x,P.z),-1),on=P.y<=floor+.06;if(jump&&on){P.vy=7;on=false}jump=false;
+ if(on&&P.vy<=0){P.y=floor;P.vy=0}else{P.vy-=18*dt;P.y+=P.vy*dt;if(P.y<floor){P.y=floor;P.vy=0}}
+ var near=null,nd=1e9;fires.forEach(function(f){var d=Math.hypot(f.x-P.x,f.z-P.z);if(!f.lit&&d<nd){nd=d;near=f}});
+ if(use&&near&&nd<3.6){near.lit=true;save();hud();flash=t+1800}use=false;
+ say(!near?(t<flash+3000?"All five fires lit. Movement, buttons and saving work here.":""):t<flash?"Fire lit":nd<3.6?(document.body.classList.contains("t")&&!padName?"Tap Light":"Press X or E to light the fire"):t<9000&&!lit()?"Walk to the tall light and light the fire":"");
+ var zoom=g.lt>.4||zoomKey;dist+=((zoom?2.6:6.4)-dist)*Math.min(1,dt*9);shoulder+=(side-shoulder)*Math.min(1,dt*9);
+ var cp=Math.cos(pitch),sh=shoulder*.75,e=[P.x+Math.cos(yaw)*sh-Math.sin(yaw)*cp*dist,P.y+1.45-Math.sin(pitch)*dist,P.z+Math.sin(yaw)*sh+Math.cos(yaw)*cp*dist];
+ e[1]=Math.max(e[1],Math.max(land(e[0],e[2]),0)+.55);
+ var pr=Math.min(devicePixelRatio||1,2),W=Math.max(1,Math.round(cv.clientWidth*pr)),H=Math.max(1,Math.round(cv.clientHeight*pr));if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+ gl.viewport(0,0,W,H);gl.clearColor(.66,.72,.78,1);gl.enable(gl.DEPTH_TEST);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ var vp=view(W/H,W<H?1.25:1.05,yaw,pitch);
+ gl.useProgram(ground.p);gl.uniformMatrix4fv(ground.u("vp"),false,vp);gl.uniform3fv(ground.u("eye"),e);gl.uniform2f(ground.u("o"),Math.round(P.x/S)*S,Math.round(P.z/S)*S);gl.bindVertexArray(gMesh);gl.drawElements(gl.TRIANGLES,ix.length,gl.UNSIGNED_INT,0);
+ gl.useProgram(solid.p);gl.uniformMatrix4fv(solid.u("vp"),false,vp);gl.uniform3fv(solid.u("eye"),e);gl.bindVertexArray(bMesh);
+ var sw=m>.05&&on?Math.sin(P.step)*.55:0,hide=[.42,.27,.17,1],fur=[.68,.55,.38,1],f=P.f;
+ draw(box(P.x,P.y,P.z,.2,.85,.24,f,-.15,0,sw),hide);draw(box(P.x,P.y,P.z,.2,.85,.24,f,.15,0,-sw),hide);
+ draw(box(P.x,P.y+.75,P.z,.62,.72,.36,f),fur);draw(box(P.x,P.y+.8,P.z,.16,.62,.2,f,-.4,0,-sw*.7),hide);draw(box(P.x,P.y+.8,P.z,.16,.62,.2,f,.4,0,sw*.7),hide);draw(box(P.x,P.y+1.46,P.z,.34,.34,.34,f),[.55,.38,.27,1]);
+ fires.forEach(function(q){var h=Math.max(land(q.x,q.z),0)-.1;for(var n=0;n<6;n++)draw(box(q.x,h,q.z,.5,.4,.45,n*1.047,0,.85),[.36,.35,.38,1]);
+  if(q.lit){var w=.8+Math.sin(t*.011+q.x)*.14;draw(box(q.x,h,q.z,.75,1.5*w,.75,t*.002),[.42,.82,.95,1],1);draw(box(q.x,h,q.z,.4,2*w,.4,-t*.003),[.86,.97,1,1],1)}});
+ gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
+ fires.forEach(function(q){if(!q.lit)draw(box(q.x,Math.max(land(q.x,q.z),0),q.z,.5,60,.5),[1,.78,.36,.6],1)});
+ gl.depthMask(true);gl.disable(gl.BLEND);
+}
+try{var x=gl.getExtension("WEBGL_debug_renderer_info");$("rGpu").textContent=x?gl.getParameter(x.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER)}catch(e){}
+hud();showSave();cv.focus();requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
