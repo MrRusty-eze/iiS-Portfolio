@@ -15,4 +15,8 @@ Paste ONE line near the top of each page (under the <h1> title or the tagline).
 005-crouched-miner.html
 <p class="get-it"><a href="https://www.curseforge.com/minecraft-bedrock/addons/iis-crouched-miner">Get it on CurseForge</a></p>
 
-Not included: 006 Food Insight (no CurseForge link given yet).
+006-food-insight.html
+<p class="get-it"><a href="https://www.curseforge.com/minecraft-bedrock/addons/iis-food-insight" target="_blank" rel="noopener">Get it on CurseForge</a></p>
+
+009-reality-block.html
+<p class="get-it"><a href="https://www.curseforge.com/minecraft-bedrock/maps/iis-reality-block-world" target="_blank" rel="noopener">Get it on CurseForge</a></p>
