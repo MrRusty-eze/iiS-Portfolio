@@ -80,6 +80,11 @@ textarea{width:100%;min-height:70px;font:16px ui-monospace,Menlo,Consolas,monosp
 label.file{display:block;width:100%;font-weight:800;background:var(--cell);border-radius:12px;padding:9px;cursor:pointer}label.file input{position:absolute;opacity:0;width:1px;height:1px}
 #tut{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--gold);color:#1F1226;border-radius:10px;padding:4px 8px;font-size:12px}#tut button{padding:2px 8px;font-size:11px}
 #build{padding:6px;gap:4px;font-size:11px}#build .row button{padding:5px 8px;font-size:11px}
+button.ad{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.25}button.ad small{font-size:9px;opacity:.8;font-weight:700}
+#gift{background:var(--mint);color:#102015}
+.adgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}.adgrid button{min-height:46px}
+#banner{height:50px;flex:none;display:flex;align-items:center;justify-content:center;border:2px dashed var(--dim);border-radius:8px;color:var(--dim);font-size:12px}
+#testad{position:fixed;inset:0;z-index:50;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px}
 #warn{background:#8a2f3f;border-radius:10px;padding:5px;font-size:12px}
 #toast{position:fixed;left:50%;top:92px;transform:translateX(-50%);background:var(--ink);color:var(--sky);border-radius:99px;padding:7px 14px;width:max-content;max-width:90%;z-index:40}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:35}
@@ -94,6 +99,7 @@ label.file{display:block;width:100%;font-weight:800;background:var(--cell);borde
 @media(max-height:700px){#vMoon{overflow-y:auto}#vMoon>*{flex:none}#stage{height:250px}}
 @media(max-width:340px){header h1{font-size:14px}.pill,header button{padding:3px 6px;font-size:12px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.policy{color:var(--gold);font-size:12px}
 </style>
 </head>
 <body>
@@ -106,7 +112,8 @@ label.file{display:block;width:100%;font-weight:800;background:var(--cell);borde
   <div class="meter"><b id="lvl"></b><div class="bar"><i id="xpbar"></i></div><span id="count"></span></div>
   <div id="orders"></div>
   <div id="boardwrap"><div id="board"></div></div>
-  <div id="chestrow"><button id="store" hidden></button><div class="meter"><span>Chest</span><div class="bar"><i id="chestbar"></i></div></div><button id="chest">Open</button></div>
+  <div id="chestrow"><button id="store" hidden></button><div class="meter"><span>Chest</span><div class="bar"><i id="chestbar"></i></div></div><button id="chest">Open</button><button id="gift" hidden>▶ Free</button></div>
+  <div id="offer" class="row" hidden></div>
   <div id="info"></div>
 </main>
 <main id="vForge" hidden><div class="scroll" id="forge"></div></main>
@@ -119,8 +126,9 @@ label.file{display:block;width:100%;font-weight:800;background:var(--cell);borde
 </main>
 <main id="vPets" hidden><div class="scroll" id="pets"></div></main>
 <main id="vMore" hidden>
-  <div class="row" id="subs"><button data-s="quests">Quests</button><button data-s="coll">Collection</button><button data-s="save">Save</button></div>
+  <div class="row" id="subs"><button data-s="quests">Quests</button><button data-s="rewards">Rewards</button><button data-s="coll">Collection</button><button data-s="save">Save</button></div>
   <div class="scroll" id="quests"></div>
+  <div class="scroll" id="rewards" hidden></div>
   <div class="scroll" id="coll" hidden></div>
   <div class="scroll" id="save" hidden>
     <div class="box"><h2>Export progress</h2><p>Your game saves on this device by itself. Export a copy to move it or keep it safe.</p>
@@ -129,13 +137,17 @@ label.file{display:block;width:100%;font-weight:800;background:var(--cell);borde
       <textarea id="code" aria-label="Progress code" placeholder="Or paste a progress code here" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea><button id="imCode">Load code</button>
       <div id="confirm" hidden><p id="found"></p><div class="row"><button class="go" id="yes">Replace my progress</button><button id="no">Cancel</button></div></div>
       <button id="undo" hidden>Undo last import</button></div>
+    <button id="consent" hidden>Ad privacy choices</button>
+    <p><a class="policy" href="https://mrrusty-eze.github.io/iiS_Productions/moonpatch-privacy.html">Privacy policy</a></p>
     <button id="reset">Start over</button>
   </div>
 </main>
+<div id="banner" hidden>Test banner ad</div>
 <nav><button data-v="Merge">Merge</button><button data-v="Forge">Forge</button><button data-v="Moon">Moon</button><button data-v="Pets">Pets</button><button data-v="More">More</button></nav>
 <footer>&copy; 2026 Internal Ink Softworks. All Rights Reserved. &middot; <a href="privacy.html">Privacy</a></footer>
 </div>
 <div id="toast" role="status" hidden></div>
+<div id="testad" hidden role="dialog" aria-label="Test ad"><b>TEST AD</b><p>A real ad plays here once your ad account is connected.</p><p id="adcount"></p><button class="go" id="adclose">Close</button></div>
 <canvas id="fx" aria-hidden="true"></canvas><div id="reveal" hidden></div>
 <div id="show" hidden role="dialog" aria-label="Showcase"><h2 id="showName"></h2><canvas></canvas><p id="showSub"></p><button class="go" id="showClose">Close</button></div>
 <a class="report-tab" href="feedback.html?f=moonpatch.html"><span class="long">Report an issue / Request a change</span><span class="short">Report / Request</span></a>
@@ -401,6 +413,95 @@ function icon(key,prims,ground){
 }
 const itemIcon=id=>icon(id,model(id),isSpecial(id)?null:groundOf(id));
 const petIcon=(s,c)=>icon('p'+s+'.'+c,petModel(s,c),null);
+/* ---------- ads: rewarded, full-screen and banner ----------
+   Runs only where window.MOON_ADS is set (the apps and the preview). On Android, window.NativeAds
+   shows real AdMob ads. Elsewhere a clearly marked test ad stands in, so the rewards can be tried. */
+const ADS=!!window.MOON_ADS;
+const AD_LIMIT=5,AD_WINDOW=2*3600e3; /* views per reward in each 2 hours. Set AD_LIMIT to 0 for unlimited */
+const AD_BONUS={4:1.5,5:2};          /* the 4th and 5th view of a window pay more */
+const AD_KEYS=['res0','res1','res2','res3','chest','double','daily','boost','energy','egg'];
+function adState(k){
+  const a=S.ads[k];if(!a||Date.now()-a[1]>=AD_WINDOW||a[1]>Date.now()){return {used:0,left:AD_LIMIT||Infinity,wait:0};}
+  return {used:a[0],left:AD_LIMIT?Math.max(0,AD_LIMIT-a[0]):Infinity,wait:a[1]+AD_WINDOW-Date.now()};
+}
+const adNth=k=>{const u=adState(k).used;return AD_LIMIT?u+1:u%5+1;};
+const adMult=k=>AD_BONUS[adNth(k)]||1;
+const clock=ms=>{const m=Math.ceil(ms/60000);return m>=60?Math.floor(m/60)+'h '+(m%60)+'m':m+'m';};
+const adLabel=k=>{const s=adState(k),m=adMult(k);return !s.left?'Back in '+clock(s.wait):(s.left===Infinity?'':s.left+' left')+(m>1?' · BONUS x'+m:'');};
+function adUsed(k){const s=adState(k);S.ads[k]=s.used?[s.used+1,S.ads[k][1]]:[1,Date.now()];}
+
+let adBusy=false,adWait=null;
+window.__adResult=(ok,none)=>{const done=adWait;adWait=null;adBusy=false;if(done)done(!!ok,!!none);};
+/* stand-in ad for testing. seconds: how long before it can be finished */
+function testAd(seconds,rewarded){
+  const o=$('#testad');o.hidden=false;let left=seconds;
+  const close=ok=>{clearInterval(t);o.hidden=true;window.__adResult(ok);};
+  const draw_=()=>{$('#adcount').textContent=left>0?(rewarded?'Reward in '+left+'s':'Skip in '+left+'s'):(rewarded?'Reward ready':'');
+    $('#adclose').textContent=left>0&&rewarded?'Close (no reward)':rewarded?'Collect reward':'Close';$('#adclose').disabled=left>0&&!rewarded;};
+  const t=setInterval(()=>{if(--left<0)left=0;draw_();},1000);draw_();
+  $('#adclose').onclick=()=>close(rewarded&&left<=0);
+}
+function watchAd(k,reward){
+  if(!ADS||adBusy)return;
+  if(!adState(k).left)return toast('That reward is back in '+clock(adState(k).wait));
+  const mult=adMult(k);adBusy=true;
+  adWait=(ok,none)=>{if(!ok)return toast(none?'No ad is ready yet. Try again in a moment.':'No reward: the ad did not finish');adUsed(k);reward(mult);save();hud();adRefresh();chime([660,880,1175]);party(3);};
+  if(window.NativeAds)NativeAds.showRewarded();else testAd(5,true);
+}
+/* full-screen ad at a natural pause, at most once every 3 minutes, never during the guided start */
+let lastPause=Date.now();
+function pauseAd(){
+  if(!ADS||adBusy||guided()||Date.now()-lastPause<180000)return;
+  setTimeout(()=>{if(adBusy)return;lastPause=Date.now();adBusy=true;adWait=()=>{};
+    if(window.NativeAds)NativeAds.showInterstitial();else testAd(3,false);},1800);
+}
+function banner(){
+  const on=ADS&&!$('#vMore').hidden&&(sub==='coll'||sub==='save');
+  if(window.NativeAds)NativeAds.setBanner(on);else $('#banner').hidden=!on;
+}
+
+/* ---------- what each reward gives ---------- */
+const resAmount=(m,mult)=>{
+  let base=50+5*Math.min(S.level,50);
+  const t=tool==='build'&&spot!==null&&S.tiles[spot];
+  if(t&&has(t)&&!isSpecial(t.i)&&(famOf(t.i)/5|0)===m&&tierOf(t.i)<8)base=Math.max(base,Math.ceil(upCost(t.i)/3)); /* three views cover any upgrade */
+  return Math.round(base*mult);
+};
+function putOnBoard(id){const at=free(20)[0];if(at===undefined)back(id);else{S.b[at]=id;popAt=[at];}}
+const REWARDS={
+  res0:null,res1:null,res2:null,res3:null,
+  chest:['Ad chest','A chest right now, without filling the bar',m=>{chestReward();if(m>1){const d=Math.round(40*m);S.dust+=d;toast('Bonus +✦'+d);}}],
+  boost:['Boost tile','A Level 5 tile (6 or 7 on bonus views)',m=>{const id=mk(famMade(anyMaker()),roll(),m>=2?6:m>1?5:4);discover(id);putOnBoard(id);reveal(name(id),'Boost tile',itemIcon(id),'#FFD166',2000);}],
+  energy:['Full energy','Refills your energy',m=>{S.energy=MAXE;if(m>1)S.dust+=Math.round(20*m);toast('Energy refilled'+(m>1?' with bonus stardust':''));}],
+  egg:['Free pet egg','Bonus views hatch a rarer pet',m=>{if(S.pets.length>=24){S.dust+=80;return toast('Pet home is full: +✦80 instead');}
+    const p=hatch(m>=2?2:m>1?1:0);reveal(FURN[p.c]+' '+SPECIES[p.s]+'!','Free egg',petIcon(p.s,p.c),'#ff8ad8',2400);}],
+};
+RES.forEach((n,i)=>REWARDS['res'+i]=[n,'Upgrade and decorating material',m=>{const q=resAmount(i,m);S.res[i]+=q;toast('+'+q+' '+n+(m>1?' (bonus)':''));}]);
+const adText=k=>k.startsWith('res')?'+'+resAmount(+k[3],adMult(k))+' '+RES[+k[3]]:REWARDS[k][0];
+function adButton(k,text,cls=''){
+  const b=button(`▶ ${text||adText(k)}<small>${adLabel(k)}</small>`,'ad '+cls,()=>watchAd(k,REWARDS[k][2]));
+  b.disabled=!adState(k).left;return b;
+}
+/* one-time "double it" offer after a chest or the daily bonus */
+let offerT;
+function adOffer(k,text,give){
+  if(!ADS||guided()||!adState(k).left)return;
+  const o=$('#offer');o.innerHTML='';o.hidden=false;clearTimeout(offerT);
+  o.append(button(`▶ ${text}<small>${adLabel(k)}</small>`,'ad go',()=>{o.hidden=true;watchAd(k,give);}),button('✕','',()=>o.hidden=true));
+  offerT=setTimeout(()=>o.hidden=true,30000);
+}
+function renderRewards(){
+  const R=$('#rewards');R.innerHTML=`<div class="box"><h2>Free rewards</h2><p>Watch an ad to collect. ${AD_LIMIT?AD_LIMIT+' of each every 2 hours, and the 4th and 5th pay a bonus.':'No limit, and every 4th and 5th pays a bonus.'}</p></div>`;
+  for(const [title,keys] of [['Building materials',['res0','res1','res2','res3']],['Chests and more',['chest','boost','egg','energy']]]){
+    const d=document.createElement('div');d.className='box';d.innerHTML=`<h3>${title}</h3>${title.startsWith('Build')?`<p>You have ${RES.map((n,i)=>S.res[i]+' '+n).join(' · ')}</p>`:''}`;
+    const g_=document.createElement('div');g_.className='adgrid';keys.forEach(k=>g_.append(adButton(k)));d.append(g_);R.append(d);}
+}
+function adRefresh(){
+  if(!$('#vMerge').hidden)renderBoard();
+  if(!$('#vMoon').hidden)renderMoon();
+  if(!$('#vPets').hidden)renderPets();
+  if(!$('#vMore').hidden&&sub==='rewards')renderRewards();
+}
 /* ---------- state and saving ---------- */
 const COLS=6,ROWS=7,CELLS=COLS*ROWS,MAXE=100,GENS=[13,16,25,28],CHEST=40,FREQ=[2,3,4,5,6,7,8,9,10,12,14];
 const KEY='iis-moonpatch-v1',BACKUP='iis-moonpatch-backup';
@@ -419,7 +520,7 @@ const today=(d=new Date())=>d.toLocaleDateString('en-CA');
 const STATS=['merges','placed','care','forged','chests','legend'];
 function fresh(){
   const b=Array(CELLS).fill(null);b[GENS[0]]={g:0};
-  return {v:3,b,energy:MAXE,dust:30,xp:0,level:1,made:[0,0,0,0],mute:false,t:Date.now(),lib:{},seen:{},stage:0,taps:0,mc:0,tips:{},
+  return {v:3,b,energy:MAXE,dust:30,xp:0,level:1,made:[0,0,0,0],mute:false,t:Date.now(),lib:{},seen:{},stage:0,taps:0,mc:0,tips:{},ads:{},
     n:2,tiles:{},orders:[{f:0,t:2},{f:0,t:3}],pets:[newPet(0,0)],stat:Object.fromEntries(STATS.map(k=>[k,0])),claimed:{},res:[20,20,20,20],tut:0,chest:0,daily:{d:'',streak:0}};
 }
 function newPet(s,c){return {s,c,food:80,joy:80,job:0,cell:null,bank:0,bond:0,last:Date.now()};}
@@ -455,7 +556,8 @@ function clean(o){
   for(const [k] of QUESTS)claimed[k]=int(o.claimed&&o.claimed[k],0,1e6,0);
   const tips={};
   for(const [k,v] of Object.entries(o.tips||{}))if(/^(d|p?\d{1,2})$/.test(k)&&(v===-1||isId(v))&&(k[0]!=='p'||+k.slice(1)<PIECES)&&(k==='d'||k[0]==='p'||+k<20))tips[k]=v;
-  return {v:3,stage,taps:int(o.taps,0,9,0),mc:int(o.mc,0,4,0),tips,b,tiles,lib,seen,orders,made,n,level,pets,stat,claimed,res:[0,1,2,3].map(i=>int(o.res&&o.res[i],0,1e9,d.res[i])),tut:legacy?9:int(o.tut,0,9,9),xp:int(o.xp,0,1e9,0),mute:o.mute===true,energy:int(o.energy,0,MAXE,MAXE),dust:int(old?o.stars:o.dust,0,1e9,0),
+  const ads={};for(const k of AD_KEYS){const a=o.ads&&o.ads[k];if(Array.isArray(a))ads[k]=[int(a[0],0,99999,0),int(a[1],0,Date.now(),0)];}
+  return {v:3,ads,stage,taps:int(o.taps,0,9,0),mc:int(o.mc,0,4,0),tips,b,tiles,lib,seen,orders,made,n,level,pets,stat,claimed,res:[0,1,2,3].map(i=>int(o.res&&o.res[i],0,1e9,d.res[i])),tut:legacy?9:int(o.tut,0,9,9),xp:int(o.xp,0,1e9,0),mute:o.mute===true,energy:int(o.energy,0,MAXE,MAXE),dust:int(old?o.stars:o.dust,0,1e9,0),
     t:int(o.t,0,Date.now(),Date.now()),chest:int(o.chest,0,CHEST,0),daily:{d:o.daily&&typeof o.daily.d==='string'?o.daily.d.slice(0,10):'',streak:int(o.daily&&o.daily.streak,0,1e5,0)}};
 }
 /* quests repeat forever with a bigger target each time: [id, label, step, value] */
@@ -598,7 +700,7 @@ function renderBoard(){
         d.insertAdjacentHTML('beforeend',`<em>${off?'wait':'TAP'}</em>`);}else d.insertAdjacentHTML('beforeend',`<u style="background:${RARE(thOf(it))[1]}"></u>`);}
     if(i===sel)d.classList.add('sel');else if(sel!==null&&mergeable(S.b[sel],it))d.classList.add('match');
     if(popAt.includes(i))d.classList.add('pop');B.append(d);});
-  popAt=[];idle=Date.now();noteTypes();tutor();storeButton();badges();renderInfo();layout();pulse();renderOrders();hud();
+  popAt=[];idle=Date.now();$('#gift').hidden=!ADS||guided();noteTypes();tutor();storeButton();badges();renderInfo();layout();pulse();renderOrders();hud();
 }
 function layout(){
   const w=$('#boardwrap');if(!w.clientWidth)return;
@@ -681,7 +783,7 @@ function spawn(i){
   const m=S.b[i].g;tapped[m]=Date.now();
   if(tapLocked()){sel=null;renderBoard();return toast('Merge what you have first');}
   if(!free(i).length){renderBoard();return toast('Board is full. Merge, store or recycle something.');}
-  if(S.energy<1)return toast('Out of energy. It refills by itself, or buy a refill under More.');
+  if(S.energy<1)return toast('Out of energy. It refills by itself, or get a refill under More.');
   const d=drop1(i,famMade(m),!guided()&&Math.random()<.15?1:0);S.energy--;step(0);sel=S.tut<=LOCKSTEP?null:i;tone(300+Math.random()*120,.08,0,'square',.05);
   save();renderBoard();const [x,y]=centre(d.at);burst(x,y,[groundOf(d.id),'#ffffff'],8,.6);
   if(d.isNew){reveal(name(d.id),'New! '+RARE(thOf(d.id))[0],itemIcon(d.id),RARE(thOf(d.id))[1],800);chime([660,880]);}
@@ -757,7 +859,11 @@ function renderOrders(){
     b.disabled=at<0;d.append(b);O.append(d);});
 }
 function openChest(){
-  if(S.chest<CHEST)return;S.chest=0;S.stat.chests++;
+  if(S.chest<CHEST)return;S.chest=0;chestReward();
+  adOffer('double','Double it: one more chest',m=>{chestReward();if(m>1)S.dust+=Math.round(40*m);});
+}
+function chestReward(){
+  S.stat.chests++;
   const dust=20+(Math.random()*30|0);S.dust+=dust;
   const r=Math.random(),f=famMade(anyMaker());let title='+'+dust+' stardust',img=icon('gemD',gem(0,0,.6,.6,'#ffd166'),null),col='#FFD166';
   if(r<.15&&S.pets.length<24){const p=hatch();title=FURN[p.c]+' '+SPECIES[p.s]+' and +'+dust+' stardust';img=petIcon(p.s,p.c);col='#ff8ad8';}
@@ -791,7 +897,7 @@ function forge(k){
   for(const r of recipe(k)){let n=r[2];for(const i of matches(r).sort((a,b)=>thOf(b)-thOf(a))){const use=Math.min(n,S.lib[i]);if(use){S.lib[i]-=use;if(!S.lib[i])delete S.lib[i];n-=use;h=Math.max(h,thOf(i));}}}
   const id=mkP(k,h);if(!discover(id))back(id);
   S.stat.forged++;S.dust+=k<12?60:k<FINAL?200:k===FINAL?1000:120;gain(k<12?300:k<FINAL?900:k===FINAL?5000:450);save();renderForge();hud();
-  showcase(id,'Forged!');party(k<12?8:16);shake();chime([262,330,392,523,659,784,1046,1318,1568]);
+  showcase(id,'Forged!');pauseAd();party(k<12?8:16);shake();chime([262,330,392,523,659,784,1046,1318,1568]);
 }
 function renderForge(){
   const F=$('#forge'),top=F.scrollTop;F.innerHTML='';
@@ -838,7 +944,7 @@ function tickPets(){
     if(p.job&&p.cell!==null)p.bank=Math.min(48,p.bank+happy/PER[p.job]*(favOn(p)?1.5:1)*(1+p.bond/200));
     p.food=Math.max(0,p.food-min*df);p.joy=Math.max(0,p.joy-min*dj);}
 }
-function hatch(){const r=Math.random(),c=r<.5?0:r<.75?1:r<.9?2:r<.98?3:4,p=newPet(Math.random()*SPECIES.length|0,c);S.pets.push(p);return p;}
+function hatch(min=0){const r=Math.random(),c=Math.max(min,r<.5?0:r<.75?1:r<.9?2:r<.98?3:4),p=newPet(Math.random()*SPECIES.length|0,c);S.pets.push(p);return p;}
 function collect(p){
   const n=Math.floor(p.bank);if(!n)return;p.bank-=n;
   if(p.job===1){S.dust+=n;toast('+'+n+' stardust');}
@@ -983,6 +1089,9 @@ function sparkle(){const v=(cv._hit||[]).find(v=>v.c.i===spot);if(!v)return;cons
 function pay(r,c){if(S.res[r]<c){toast('Needs '+c+' '+RES[r]+'. Merge items from the '+MAKERS[r].toLowerCase()+'.');return false;}S.res[r]-=c;return true;}
 function renderBuild(){
   const B=$('#build');B.innerHTML=`<div>${RES.map((n,i)=>`${RESI[i]} ${n} ${S.res[i]}`).join(' &nbsp; ')}</div>`;
+  if(ADS){const d=document.createElement('div');d.className='row';
+    const sel_=spot!==null&&S.tiles[spot],need_=sel_&&has(sel_)&&!isSpecial(sel_.i)?famOf(sel_.i)/5|0:null;
+    (need_===null?[0,1,2,3]:[need_,...[0,1,2,3].filter(i=>i!==need_)]).forEach(i=>d.append(adButton('res'+i,'',i===need_?'go':'')));B.append(d);}
   if(spot===null){B.insertAdjacentHTML('beforeend','<p>Tap any spot on the moon to build there.</p>');return;}
   const t=S.tiles[spot],row=()=>{const d=document.createElement('div');d.className='row';B.append(d);return d;};
   B.insertAdjacentHTML('beforeend',`<b>${has(t)?name(t.i)+' · Level '+lv(t.i):'Empty spot'}</b>`);
@@ -1004,7 +1113,7 @@ function grow(){
   const nearest=(m,skip)=>fine.reduce((best,c)=>!skip.has(c.i)&&(!best||dot(c.m,m)>dot(best.m,m))?c:best,null).i;
   const t={};for(const [k,v] of Object.entries(S.tiles).sort((a,b)=>has(b[1])-has(a[1]))){const i=nearest(old[k].m,used);used.add(i);where[k]=i;t[i]=v;}
   const petUsed=new Set();for(const p of S.pets)if(p.cell!==null){p.cell=where[p.cell]!==undefined&&!petUsed.has(where[p.cell])?where[p.cell]:nearest(old[p.cell].m,petUsed);petUsed.add(p.cell);}
-  S.tiles=t;S.n=next;spot=null;S.dust+=50;build();toast('Your moon grew! +50 stardust');chime([392,523,659,784,1046]);shake();party(6);
+  S.tiles=t;S.n=next;spot=null;S.dust+=50;build();pauseAd();toast('Your moon grew! +50 stardust');chime([392,523,659,784,1046]);shake();party(6);
 }
 function renderMoon(){
   const count=tiles(),goalNow=goal(S.n),i=FREQ.indexOf(S.n),prev=i?goal(FREQ[i-1]):0;
@@ -1042,6 +1151,7 @@ function renderQuests(){
   shop.append(button('Head start: Level 5 item · ✦90','',()=>{if(S.dust<90)return toast('Costs 90 stardust');S.dust-=90;const id=mk(famMade(anyMaker()),roll(),4);discover(id);const at=free(20)[0];if(at===undefined)back(id);else S.b[at]=id;save();hud();renderQuests();reveal(name(id),'On your board',itemIcon(id),'#FFD166',1600);chime([660,990]);}));
   shop.append(button('Full energy · ✦30','',()=>{if(S.energy>=MAXE)return toast('Energy is already full');if(S.dust<30)return toast('Costs 30 stardust');S.dust-=30;S.energy=MAXE;save();hud();renderQuests();chime([660,880]);}));
   Qs.append(shop);
+  Qs.insertAdjacentHTML('beforeend',`<div class="box"><h2>Moonpatch ${VERSION}</h2>${NEWS.map(([v,t])=>`<p><b>${v}</b> · ${t}</p>`).join('')}<p>More updates are on the way. Your progress carries over.</p></div>`);
 }
 let libFam=0;
 function renderColl(){
@@ -1055,8 +1165,10 @@ function renderColl(){
     L.append(r);});
   L.scrollTop=top;
 }
+/* newest first: add a line here with every update */
+const VERSION='1.0',NEWS=[['1.0','First release. Merge, forge set pieces, raise pets and build your moon.']];
 let sub='quests';
-function showSub(s){sub=s;['quests','coll','save'].forEach(n=>$('#'+n).hidden=n!==s);$$('#subs button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));if(s==='quests')renderQuests();if(s==='coll')renderColl();}
+function showSub(s){sub=s;['quests','rewards','coll','save'].forEach(n=>$('#'+n).hidden=n!==s);$$('#subs button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));if(s==='quests')renderQuests();if(s==='coll')renderColl();if(s==='rewards')renderRewards();if(s==='save')$('#consent').hidden=!(window.NativeAds&&NativeAds.privacyRequired&&NativeAds.privacyRequired());banner();}
 $$('#subs button').forEach(b=>b.onclick=()=>showSub(b.dataset.s));
 
 /* ---------- shell ---------- */
@@ -1065,11 +1177,13 @@ function show(v){
   $$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
   if(v!=='Moon')moving=null;
   if(v==='Merge')renderBoard();if(v==='Forge')renderForge();if(v==='Moon')renderMoon();if(v==='Pets')renderPets();if(v==='More')showSub(sub);
-  hud();tutor();
+  hud();tutor();banner();$('#gift').hidden=!ADS||guided();
 }
 $$('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
 $$('#tools button').forEach(b=>b.onclick=()=>{tool=b.dataset.t;moving=null;renderMoon();});
 $('#chest').onclick=openChest;
+$('#gift').onclick=()=>{sub='rewards';show('More');};
+if(!ADS)$('#subs [data-s=rewards]').remove();
 $('#mute').onclick=()=>{S.mute=!S.mute;save();hud();tone(660);};
 
 /* ---------- export and import ---------- */
@@ -1089,10 +1203,12 @@ function offer(text){
   $('#confirm').scrollIntoView({block:'nearest'});
 }
 function apply(next){S=next;sel=pick=focusPet=moving=null;zoom=1;build();save();hud();tutor();}
-$('#exFile').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([fileData()],{type:'application/json'}));
+$('#exFile').onclick=()=>{
+  if(window.NativeAds)return NativeAds.saveFile('moonpatch-save-'+today()+'.json',fileData());const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([fileData()],{type:'application/json'}));
   a.download='moonpatch-save-'+today()+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);toast('Progress file saved');};
 $('#exCode').onclick=()=>{const t=$('#code');t.value=toCode();
   const no=()=>{t.focus();t.select();toast('Press and hold the code, then choose Copy')};
+  if(window.NativeAds){NativeAds.copy(t.value);return toast('Code copied. Keep it somewhere safe.');}
   try{navigator.clipboard.writeText(t.value).then(()=>toast('Code copied. Keep it somewhere safe.'),no)}catch(e){no()}};
 $('#imFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>2e6)return offer('');f.text().then(offer,()=>offer(''));};
 $('#imCode').onclick=()=>offer($('#code').value);
@@ -1102,12 +1218,18 @@ $('#undo').onclick=()=>{apply(before);before=null;$('#undo').hidden=true;toast('
 let armed;$('#reset').onclick=e=>{const b=e.target;if(!armed){armed=setTimeout(()=>{armed=0;b.textContent='Start over'},3000);b.textContent='Tap again to erase your progress';return;}
   clearTimeout(armed);armed=0;b.textContent='Start over';apply(fresh());show('Merge');};
 
+/* Android back button: close what is open, then return to the Merge screen. False lets the app close. */
+window.__back=()=>{if(showId!==null){$('#showClose').click();return true;}if($('#vMerge').hidden&&!guided()){show('Merge');return true;}return false;};
+
+$('#consent').onclick=()=>NativeAds.showPrivacy();
+
 /* ---------- start ---------- */
 function daily(){
   const d=today();if(S.daily.d===d)return;
   const y=new Date();y.setDate(y.getDate()-1);
   S.daily={d,streak:S.daily.d===today(y)?S.daily.streak+1:1};
   const pay=20*Math.min(7,S.daily.streak);S.dust+=pay;save();hud();
+  adOffer('daily','Double daily bonus: +✦'+pay,m=>{S.dust+=Math.round(pay*m);toast('+✦'+Math.round(pay*m));});
   reveal('Day '+S.daily.streak+' bonus','+✦'+pay,icon('gemD',gem(0,0,.6,.6,'#ffd166'),null),'#FFD166',2000);
 }
 function tick(){
