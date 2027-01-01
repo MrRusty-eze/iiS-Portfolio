@@ -51,6 +51,18 @@ footer{font-size:10px;color:var(--dim)}footer a{color:var(--gold)}
 .c.pulse{animation:pulse .9s ease-in-out infinite;background:var(--gold)}@keyframes pulse{50%{transform:scale(1.13);filter:brightness(1.35)}}
 .c.pop img{animation:pop .25s ease-out}@keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
 .c.hint img{animation:wig .7s ease-in-out infinite}@keyframes wig{25%{transform:rotate(-9deg) scale(1.08)}75%{transform:rotate(9deg) scale(1.08)}}
+#help{width:32px;height:32px;flex:none;border-radius:50%;padding:0;font-size:19px;background:var(--gold);color:#1F1226;animation:pulse .9s ease-in-out infinite}
+/* metal level badge: bevelled frame, glossy face */
+.lv{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;flex:none;border-radius:28%;border:2px solid transparent;font:800 10px/1 var(--body);font-variant-numeric:tabular-nums;color:var(--t,#2b1600);pointer-events:none;
+background:linear-gradient(180deg,#0000001f 0 36%,#ffffff2e 40%,#0000 100%) padding-box,linear-gradient(135deg,var(--a),var(--b)) padding-box,linear-gradient(180deg,var(--hi) 0,var(--b) 30%,var(--lo) 100%) border-box;box-shadow:inset 0 0 0 1px var(--hi),0 1px 3px #000b}
+.bronze{--a:#b96f3a;--b:#e3a26a;--hi:#ffd9b0;--lo:#6a3412}.silver{--a:#9aa3ad;--b:#e6ebf0;--hi:#ffffff;--lo:#5c6670}
+.gold{--a:#b57a12;--b:#eecf6e;--hi:#fff3b8;--lo:#7a4d00}.diamond{--a:#3aa6e8;--b:#c4f1ff;--hi:#f0fdff;--lo:#136398}
+.amethyst{--a:#6b2fa8;--b:#a566e0;--hi:#e6c8ff;--lo:#3c1266;--t:#fff}.pink{--a:#e0458c;--b:#ff9cc8;--hi:#ffe0ef;--lo:#8c1650}
+.ruby{--a:#8e0a24;--b:#d92342;--hi:#ff9aa8;--lo:#4c0010;--t:#fff}
+#board>.lv{position:absolute;z-index:2}.hx{position:relative}.hx .lv{position:absolute;right:6%;bottom:17%}
+#vMerge.helping #orders,#vMerge.helping #chestrow{display:none}
+#info.help{gap:5px;max-height:260px;overflow-y:auto;justify-content:flex-start}#info.help>*{flex:none}#info.help>button{position:sticky;bottom:0;padding:6px 22px;box-shadow:0 0 0 4px var(--panel)}
+.eq{display:flex;align-items:center;justify-content:center;gap:6px}.eq figure{margin:0;font-size:10px}.eq figure div{position:relative;width:46px;height:40px}.eq img{width:100%;height:100%;object-fit:contain}.eq .lv{position:absolute;right:-2px;bottom:0}
 #chestrow{display:flex;align-items:center;gap:8px}#chestrow .meter{flex:1}#chest.go{animation:pulse .9s infinite}
 #info{background:var(--panel);border-radius:14px;padding:6px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:74px;font-size:12px;color:var(--dim)}
 #info b{display:block;color:var(--ink);font-size:14px}#info .row button{padding:4px 9px;font-size:11px}
@@ -87,7 +99,7 @@ label.file{display:block;width:100%;font-weight:800;background:var(--cell);borde
 <body>
 <div id="app">
 <a id="back" href="demos.html">&larr; All demos</a>
-<header><h1>Moonpatch</h1><span class="pill" id="dust" title="Stardust"></span><span class="pill" id="energy"></span><button id="mute" aria-label="Sound on or off">♪</button></header>
+<header><h1>Moonpatch</h1><span class="pill" id="dust" title="Stardust"></span><span class="pill" id="energy"></span><button id="mute" aria-label="Sound on or off">♪</button><button id="help" hidden>?</button></header>
 <div id="tut" hidden><span></span><button id="skip">Skip</button></div>
 <div id="warn" hidden>This browser is not letting the game save. Turn off private browsing, or export from More → Save before you leave.</div>
 <main id="vMerge">
@@ -153,10 +165,13 @@ const WOND=[['Moonlit Kingdom',1,0],['Tidecaller Spire',2,5],['World Tree',3,4],
 const EXTRA=[['Ferris Wheel',9,14],['Clock Tower',17,13],['Dragon Roost',18,12],['Balloon Harbor',7,15],['Mushroom Village',3,16],['Rainbow Falls',6,11]];
 const FINAL=LAND.length+WOND.length,PIECES=FINAL+1+EXTRA.length,MAXID=2000+PIECES*10;
 /* ids from FUSE up are two Level 10+ tiles merged: level 11..20, two families, theme */
-const FUSE=10000,fusedPair=i=>((i-FUSE)%4000)/10|0,fusedN=i=>(i-FUSE)/4000|0,mkF=(level,a,b,h)=>FUSE+(level-11)*4000+(Math.min(a,b)*20+Math.max(a,b))*10+h;
-const isFused=i=>i>=FUSE,isSpecial=i=>i>=2000,isPiece=i=>i>=2000&&i<FUSE;
-const isId=i=>Number.isInteger(i)&&i>=0&&(i<MAXID||i>=FUSE&&i<FUSE+40000&&(fusedPair(i)/20|0)<fusedPair(i)%20);
-const famOf=i=>i/100|0,tierOf=i=>i%10,pieceOf=i=>(i-2000)/10|0,thOf=i=>isSpecial(i)?i%10:(i/10|0)%10;
+const FUSE=10000,fusedPair=i=>((i%100000-FUSE)%4000)/10|0,fusedN=i=>(i%100000-FUSE)/4000|0,mkF=(level,a,b,h)=>FUSE+(level-11)*4000+(a*20+b)*10+h;
+/* an id is a core tile plus RAISE for each level gained on top of it */
+const RAISE=100000,core=i=>i%RAISE,extraOf=i=>i/RAISE|0;
+const isFused=i=>core(i)>=FUSE,isSpecial=i=>core(i)>=2000,isPiece=i=>core(i)>=2000&&core(i)<FUSE;
+const isCore=i=>i<MAXID||i>=FUSE&&i<FUSE+40000&&(fusedPair(i)/20|0)!==fusedPair(i)%20;
+const isId=i=>Number.isInteger(i)&&i>=0&&extraOf(i)<90&&isCore(core(i))&&(!extraOf(i)||core(i)>=2000||core(i)%10===9);
+const famOf=i=>core(i)/100|0,tierOf=i=>core(i)%10,pieceOf=i=>(core(i)-2000)/10|0,thOf=i=>isSpecial(i)?core(i)%10:(core(i)/10|0)%10;
 const mk=(f,h,t)=>f*100+h*10+t,mkP=(k,h)=>2000+k*10+h;
 const pname=k=>k<12?LAND[k][0]:k<FINAL?WOND[k-12][0]:k===FINAL?'Celestial Citadel':EXTRA[k-FINAL-1][0];
 /* the two families inside any tile, its level, and what makes it "the same kind" */
@@ -167,18 +182,21 @@ function famsOf(i){
   if(k<12)return [LAND[k][1],LAND[k][2]];if(k<FINAL)return [LAND[WOND[k-12][1]][1],LAND[WOND[k-12][2]][1]];
   return k===FINAL?[18,19]:[EXTRA[k-FINAL-1][1],EXTRA[k-FINAL-1][2]];
 }
-function lv(i){if(isFused(i))return 11+fusedN(i);if(!isPiece(i))return tierOf(i)+1;const k=pieceOf(i);return k<12||k>FINAL?11:k<FINAL?12:13;}
-const kindOf=i=>isFused(i)?'x'+fusedPair(i):isPiece(i)?'p'+pieceOf(i):'f'+famOf(i);
-const canFuse=(a,b)=>lv(a)===lv(b)&&lv(a)>=10&&lv(a)<20&&kindOf(a)!==kindOf(b);
-function fuseId(x,y){
-  const L=lv(x),h=Math.max(thOf(x),thOf(y));
-  if(L===10){const f=famOf(x),g=famOf(y),pair=([,a,b])=>a===f&&b===g||a===g&&b===f;
+function lv(i){const x=extraOf(i);if(isFused(i))return 11+fusedN(i)+x;if(!isPiece(i))return tierOf(i)+1+x;const k=pieceOf(i);return x+(k<12||k>FINAL?11:k<FINAL?12:13);}
+const kindOf=i=>{if(isFused(i)){const p=fusedPair(i),a=p/20|0,b=p%20;return 'x'+Math.min(a,b)+'.'+Math.max(a,b);}return isPiece(i)?'p'+pieceOf(i):'f'+famOf(i);};
+/* same level, and either the same kind or both Level 10+ */
+const canMerge=(a,b)=>lv(a)===lv(b)&&lv(a)<99&&(kindOf(a)===kindOf(b)||lv(a)>=10);
+/* x is dragged onto y. The result never depends on chance: y decides the theme, and the type when both are the same kind */
+function resultId(x,y){
+  const L=lv(y),h=thOf(y);
+  if(kindOf(x)===kindOf(y))return L<10?mk(famOf(y),h,L):y+RAISE;
+  if(L===10){const f=famOf(y),g=famOf(x),pair=([,a,b])=>a===f&&b===g||a===g&&b===f;
     const l=LAND.findIndex(pair);if(l>=0)return mkP(l,h);
     const e=EXTRA.findIndex(pair);if(e>=0)return mkP(FINAL+1+e,h);
     return mkF(11,f,g,h);}
   if(L===11&&isPiece(x)&&isPiece(y)){const a=pieceOf(x),b=pieceOf(y),w=WOND.findIndex(([,c,d])=>a===c&&b===d||a===d&&b===c);if(w>=0)return mkP(12+w,h);}
-  const A=famsOf(x),B=famsOf(y),a=A[0],b=B.find(f=>f!==a)??A.find(f=>f!==a);
-  return mkF(L+1,a,b,h);
+  const A=famsOf(y),B=famsOf(x),a=A[0],b=B.find(f=>f!==a)??A.find(f=>f!==a);
+  return mkF(11,a,b,h)+(L-10)*RAISE;
 }
 const name=i=>isFused(i)?TH[thOf(i)][0]+' '+famsOf(i).map(f=>FAM[f]).join(' & ')+' Fusion':isPiece(i)?TH[thOf(i)][0]+' '+pname(pieceOf(i)):TH[thOf(i)][0]+' '+TIER[tierOf(i)]+' '+FAM[famOf(i)];
 
@@ -401,7 +419,7 @@ const today=(d=new Date())=>d.toLocaleDateString('en-CA');
 const STATS=['merges','placed','care','forged','chests','legend'];
 function fresh(){
   const b=Array(CELLS).fill(null);b[GENS[0]]={g:0};
-  return {v:3,b,energy:MAXE,dust:30,xp:0,level:1,made:[0,0,0,0],mute:false,t:Date.now(),lib:{},seen:{},stage:0,taps:0,
+  return {v:3,b,energy:MAXE,dust:30,xp:0,level:1,made:[0,0,0,0],mute:false,t:Date.now(),lib:{},seen:{},stage:0,taps:0,mc:0,tips:{},
     n:2,tiles:{},orders:[{f:0,t:2},{f:0,t:3}],pets:[newPet(0,0)],stat:Object.fromEntries(STATS.map(k=>[k,0])),claimed:{},res:[20,20,20,20],tut:0,chest:0,daily:{d:'',streak:0}};
 }
 function newPet(s,c){return {s,c,food:80,joy:80,job:0,cell:null,bank:0,bond:0,last:Date.now()};}
@@ -435,7 +453,9 @@ function clean(o){
     job:int(p.job,0,5,0),bond:int(p.bond,0,100,0),cell:cellOk(p.cell)?p.cell:null,bank:num(p.bank,0,48,0),last:num(p.last,0,Date.now(),Date.now())}));
   const stat=Object.fromEntries(STATS.map(k=>[k,int(o.stat&&o.stat[k],0,1e9,0)])),claimed={};
   for(const [k] of QUESTS)claimed[k]=int(o.claimed&&o.claimed[k],0,1e6,0);
-  return {v:3,stage,taps:int(o.taps,0,9,0),b,tiles,lib,seen,orders,made,n,level,pets,stat,claimed,res:[0,1,2,3].map(i=>int(o.res&&o.res[i],0,1e9,d.res[i])),tut:legacy?9:int(o.tut,0,9,9),xp:int(o.xp,0,1e9,0),mute:o.mute===true,energy:int(o.energy,0,MAXE,MAXE),dust:int(old?o.stars:o.dust,0,1e9,0),
+  const tips={};
+  for(const [k,v] of Object.entries(o.tips||{}))if(/^(d|p?\d{1,2})$/.test(k)&&(v===-1||isId(v))&&(k[0]!=='p'||+k.slice(1)<PIECES)&&(k==='d'||k[0]==='p'||+k<20))tips[k]=v;
+  return {v:3,stage,taps:int(o.taps,0,9,0),mc:int(o.mc,0,4,0),tips,b,tiles,lib,seen,orders,made,n,level,pets,stat,claimed,res:[0,1,2,3].map(i=>int(o.res&&o.res[i],0,1e9,d.res[i])),tut:legacy?9:int(o.tut,0,9,9),xp:int(o.xp,0,1e9,0),mute:o.mute===true,energy:int(o.energy,0,MAXE,MAXE),dust:int(old?o.stars:o.dust,0,1e9,0),
     t:int(o.t,0,Date.now(),Date.now()),chest:int(o.chest,0,CHEST,0),daily:{d:o.daily&&typeof o.daily.d==='string'?o.daily.d.slice(0,10):'',streak:int(o.daily&&o.daily.streak,0,1e5,0)}};
 }
 /* quests repeat forever with a bigger target each time: [id, label, step, value] */
@@ -516,7 +536,7 @@ function gain(xp){
 /* ---------- guided start: one line of instructions that never covers the board ---------- */
 const TAPS=[1,2,3],LOCKSTEP=3; /* tut 0-2: tap rounds, 3: first merge, 4: keep merging, 5-6: moon, 9: done */
 const guided=()=>S.tut<=LOCKSTEP;
-const mergeable=(a,b)=>isItem(a)&&isItem(b)&&(same(a,b)||canFuse(a,b));
+const mergeable=(a,b)=>isItem(a)&&isItem(b)&&canMerge(a,b);
 const hasMerge=()=>S.b.some((a,i)=>S.b.some((b,j)=>j>i&&mergeable(a,b)));
 /* while only the Tree is open, its TAP rests whenever something can still be merged */
 const tapLocked=()=>S.tut===LOCKSTEP||S.tut>LOCKSTEP&&S.stage===0&&hasMerge();
@@ -525,8 +545,13 @@ function guide(){
   if(S.tut<TAPS.length){const left=TAPS[S.tut]-S.taps;return S.taps?`Tap the Tree TAP ${left} more time${left>1?'s':''}.`:['Tap the Tree TAP once.','Now tap it twice.','Now tap it 3 times.'][S.tut];}
   if(S.tut===3)return 'The Tree TAP is locked for now. Drag one tree onto a matching tree.';
   if(S.stage===0)return `Merge trees up to Level 10 to unlock Roads (best: ${bestLevel(0)}). The TAP reopens when nothing can merge.`;
-  if(S.stage===1&&bestLevel(10)>=10)return bestLevel(0)>=10?'Drag your Level 10 Road onto your Level 10 Tree.':'Your Road is ready. Make another Level 10 Tree to merge it with.';
-  if(S.stage===1)return `Make a Road Level 10 (best: ${bestLevel(10)}), then drag it onto your Level 10 Tree.`;
+  if(S.stage===1){
+    const at=f=>[...S.b.filter(isItem),...Object.keys(S.lib).map(Number).filter(i=>S.lib[i]>0)].filter(i=>!isSpecial(i)&&famOf(i)===f&&lv(i)>=10).map(lv);
+    const trees=at(0),roads=at(10),match=roads.find(n=>trees.includes(n));
+    if(match)return `Drag your Level ${match} Road onto your Level ${match} Tree.`;
+    if(roads.length)return `Your Road is ready. Make a Level ${Math.max(...roads)} Tree to match it.`;
+    return `Make a Road Level 10 (best: ${bestLevel(10)}), then drag it onto your Level 10 Tree.`;
+  }
   return ['Open Moon, pick a tile, then tap the moon.','Tap Build, tap your tile, and try it out.'][S.tut-5]||'';
 }
 function tutor(){
@@ -562,7 +587,7 @@ const earn=(f,n)=>S.res[f/5|0]+=n;
 /* ---------- hexagon merge board ---------- */
 let sel=null,popAt=[],drag=null,combo=0,lastMerge=0,idle=Date.now(),tapped=[0,0,0,0].map(()=>Date.now());
 const isItem=v=>typeof v==='number';
-const same=(a,b)=>isItem(a)&&isItem(b)&&!isSpecial(a)&&!isSpecial(b)&&famOf(a)===famOf(b)&&tierOf(a)===tierOf(b)&&tierOf(a)<9;
+const same=(a,b)=>mergeable(a,b)&&kindOf(a)===kindOf(b);
 const pos=i=>[i%COLS+((i/COLS|0)%2)*.5,(i/COLS|0)*.866];
 function renderBoard(){
   const B=$('#board');B.innerHTML='';
@@ -573,19 +598,60 @@ function renderBoard(){
         d.insertAdjacentHTML('beforeend',`<em>${off?'wait':'TAP'}</em>`);}else d.insertAdjacentHTML('beforeend',`<u style="background:${RARE(thOf(it))[1]}"></u>`);}
     if(i===sel)d.classList.add('sel');else if(sel!==null&&mergeable(S.b[sel],it))d.classList.add('match');
     if(popAt.includes(i))d.classList.add('pop');B.append(d);});
-  popAt=[];idle=Date.now();tutor();storeButton();layout();pulse();renderInfo();renderOrders();hud();
+  popAt=[];idle=Date.now();noteTypes();tutor();storeButton();badges();renderInfo();layout();pulse();renderOrders();hud();
 }
 function layout(){
   const w=$('#boardwrap');if(!w.clientWidth)return;
   const c=Math.min(w.clientWidth/(COLS+.5),w.clientHeight/(1.1547*(1+.75*(ROWS-1)))),h=c*1.1547,B=$('#board');
   B.style.width=c*(COLS+.5)+'px';B.style.height=h*(1+.75*(ROWS-1))+'px';
   [...B.children].forEach((d,i)=>{const r=i/COLS|0;Object.assign(d.style,{left:(i%COLS+(r%2)*.5)*c+1+'px',top:r*h*.75+1+'px',width:c-2+'px',height:h-2+'px'});});
+  placeBadges(c,h);
 }
+/* level badges sit on the lower right edge, outside the hexagon clip, and let touches pass through */
+const metal=i=>{const L=lv(i);return isSpecial(i)||isFused(i)?L>=30?'ruby':L>=20?'pink':'amethyst':L>=30?'diamond':L>=20?'gold':L>=10?'silver':'bronze';};
+const badge=i=>`<span class="lv ${metal(i)}">${lv(i)}</span>`;
+function badges(){
+  const B=$('#board');
+  S.b.forEach((it,i)=>{if(isItem(it))B.insertAdjacentHTML('beforeend',badge(it).replace('<span ',`<span data-at="${i}" `));});
+}
+function placeBadges(c,h){
+  $$('#board .lv').forEach(e=>{const i=+e.dataset.at,r=i/COLS|0,s=Math.max(17,c*.38);
+    Object.assign(e.style,{width:s+'px',height:s+'px',fontSize:s*.52+'px',left:(i%COLS+(r%2)*.5)*c+c*.93-s*.8+'px',top:r*h*.75+h*.93-s*.82+'px'});});
+}
+/* ---------- a help button for each new tile type ---------- */
+const typeKey=i=>isFused(i)?'d':isPiece(i)?'p'+pieceOf(i):''+famOf(i);
+const typeName=k=>k==='d'?'Dual tiles':k[0]==='p'?pname(+k.slice(1)):FAM[+k]+' tiles';
+let helping=null;
+function noteTypes(){
+  for(const v of S.b)if(isItem(v)){const k=typeKey(v);if(!(k in S.tips))S.tips[k]=v;}
+  const fresh_=Object.keys(S.tips).filter(k=>S.tips[k]!==-1),b=$('#help');
+  b.hidden=!fresh_.length||guided();b.setAttribute('aria-label',fresh_.length?'How merging works: new '+typeName(fresh_[0]):'Help');
+}
+/* one example: the dragged tile, the tile it lands on, and the exact result */
+function example(x,y){
+  const fig=(i,t)=>`<figure><div><img alt="${name(i)}" src="${itemIcon(i)}">${badge(i)}</div><figcaption>${t}</figcaption></figure>`;
+  return `<div class="eq">${fig(x,'drag this')}<b>→</b>${fig(y,'onto this')}<b>=</b>${fig(resultId(x,y),'you get')}</div>`;
+}
+function helpText(){
+  const id=helping.id,L=lv(id);let html=`<b>New: ${typeName(helping.key)}</b>`;
+  if(L<10)html+=example(mk(famOf(id),1,L-1),mk(famOf(id),0,L-1))+'<div>Both must be the same type and level.</div>';
+  else html+=example(id,id);
+  if(helping.key==='2'||helping.key==='10'||L>=10){const a=mk(10,1,9),b=mk(0,0,9);html+=example(a,b)+'<div>From Level 10 up, two different types of the same level make a dual tile.</div>';}
+  return html+'<div><strong>The tile you drop onto decides the result.</strong> Its theme is kept, and it stays in its spot.</div>';
+}
+$('#help').onclick=()=>{
+  const key=Object.keys(S.tips).find(k=>S.tips[k]!==-1);if(key===undefined)return;
+  show('Merge');helping={key,id:S.tips[key]};S.tips[key]=-1;sel=null;save();renderBoard();$('#info').scrollIntoView({block:'nearest'});
+};
+
 /* makers pulse when they have not been tapped for 20 seconds */
 function pulse(){const now=Date.now();$$('#board .gen').forEach(d=>{const it=S.b[+d.dataset.i];d.classList.toggle('pulse',!!it&&!d.classList.contains('off')&&now-tapped[it.g]>20000);});}
 function renderInfo(){
   const I=$('#info'),it=sel===null?null:S.b[sel];I.innerHTML='';
-  if(it===null){I.innerHTML='<div><b>Drag matching shapes together</b>Themes can differ. Every merge drops a new item.</div>';return;}
+  if(it!==null)helping=null;
+  I.classList.toggle('help',!!helping);$('#vMerge').classList.toggle('helping',!!helping);
+  if(helping){I.innerHTML=helpText();I.append(button('Got it','go',()=>{helping=null;renderBoard();}));return;}
+  if(it===null){I.innerHTML='<div><b>Drag matching shapes together</b>Themes can differ. Drop one onto the other. A free tile arrives every 2 to 3 merges.</div>';return;}
   const row=document.createElement('div');row.className='row';
   if(!isItem(it)){I.innerHTML=`<b>${MAKERS[it.g]}: pick what it makes</b>`;
     famList(it.g).forEach((f,k)=>row.append(button(FAM[f],k===S.made[it.g]?'on':'',()=>{S.made[it.g]=k;save();renderBoard();})));}
@@ -598,9 +664,9 @@ function renderInfo(){
 const storedHigh=()=>Object.keys(S.lib).map(Number).filter(i=>S.lib[i]>0&&lv(i)>=10).sort((a,b)=>lv(b)-lv(a)||a-b);
 function storeButton(){const n=storedHigh().reduce((s,i)=>s+S.lib[i],0),b=$('#store');b.hidden=!n;b.textContent='Storage '+n;}
 $('#store').onclick=()=>{
-  sel=null;renderBoard();const I=$('#info');I.innerHTML='<b>Tap a tile to put it back on the board</b>';
+  sel=null;renderBoard();const I=$('#info');I.classList.remove('help');I.innerHTML='<b>Tap a tile to put it back on the board</b>';
   const row=document.createElement('div');row.className='row';
-  storedHigh().slice(0,12).forEach(i=>row.append(button(`<img alt="" width="32" height="32" src="${itemIcon(i)}"><br>L${lv(i)} ×${S.lib[i]}`,'',()=>{
+  storedHigh().slice(0,12).forEach(i=>row.append(button(`<img alt="" width="32" height="32" src="${itemIcon(i)}">${badge(i)}<br>×${S.lib[i]}`,'',()=>{
     const at=free(20)[0];if(at===undefined)return toast('Board is full');S.b[at]=i;if(!--S.lib[i])delete S.lib[i];popAt=[at];save();renderBoard();})));
   I.append(row);
 };
@@ -620,46 +686,49 @@ function spawn(i){
   save();renderBoard();const [x,y]=centre(d.at);burst(x,y,[groundOf(d.id),'#ffffff'],8,.6);
   if(d.isNew){reveal(name(d.id),'New! '+RARE(thOf(d.id))[0],itemIcon(d.id),RARE(thOf(d.id))[1],800);chime([660,880]);}
 }
+/* a free tile arrives after 2 merges, then after 3, and so on in turn: S.mc counts merges */
+function freeTile(from,id){
+  S.mc=(S.mc+1)%5;if(S.mc!==2&&S.mc!==0)return null;
+  const open=famsOf(id).filter(famOpen),at=free(from)[0];if(at===undefined||!open.length)return null;
+  const t=mk(open[0],thOf(id),0);S.b[at]=t;popAt.push(at);return {at,id:t,isNew:discover(t)};
+}
 function merge(a,b){
   if(S.tut<TAPS.length)return toast('Finish tapping first');
-  const x=S.b[a],y=S.b[b],f=famOf(x),lucky=Math.random()<.04&&tierOf(x)<8,t=tierOf(x)+(lucky?2:1);
-  const h=Math.random()<.2?roll():Math.random()<.5?thOf(x):thOf(y),id=mk(f,h,t),isNew=discover(id),[rar,col]=RARE(h);
+  const id=resultId(S.b[a],S.b[b]),isNew=discover(id),L=lv(id),h=thOf(id),[rar,col]=RARE(h),xpL=Math.min(L,20);
   S.b[a]=null;S.b[b]=id;popAt=[b];sel=null;
   combo=Date.now()-lastMerge<3500?combo+1:1;lastMerge=Date.now();
-  S.stat.merges++;earn(f,t+1);step(1);S.chest=Math.min(CHEST,S.chest+1);
-  const maxed=t===9;if(maxed){S.stat.legend++;S.dust+=25;}
-  if(maxed&&S.stage===0&&f===0)unlockRoads();
-  const bonus=drop1(b,f,Math.random()<.1?1:0);
-  const xp=(t+1)*2*Math.min(combo,5);S.dust+=t>=4?t:0;gain(xp);
+  S.stat.merges++;famsOf(id).forEach(f=>earn(f,xpL));step(1);S.chest=Math.min(CHEST,S.chest+1);
+  const ten=L===10;if(ten){S.stat.legend++;S.dust+=25;}
+  if(ten&&S.stage===0&&famOf(id)===0)unlockRoads();
+  const bonus=freeTile(b,id);
+  const xp=xpL*2*Math.min(combo,5);S.dust+=L>=5?xpL-1:0;gain(xp);
   save();renderBoard();
   const [px,py]=centre(b),p=pal(h);
-  burst(px,py,[p.a,p.b,p.l,'#ffffff'],14+t*7+(lucky?40:0),.8+t*.1);
-  float(px,py-20,'+'+xp,'#FFD166',16+t*2);
+  burst(px,py,[p.a,p.b,p.l,'#ffffff'],14+xpL*7,.8+xpL*.1);
+  float(px,py-20,'+'+xp,'#FFD166',16+xpL*2);
   if(combo>1)float(innerWidth/2,innerHeight*.45,['','','Nice','Sweet','Wild','Unreal','LEGENDARY'][Math.min(combo,6)]+' x'+combo,['#ffffff','#5ee6d0','#ff8ad8','#FFD166'][combo%4],24+Math.min(combo,8)*2);
-  tone(330*Math.pow(1.09,Math.min(combo,14)+t),.16);tone(660*Math.pow(1.09,Math.min(combo,14)),.12,.05);
-  if(bonus){const [bx,by]=centre(bonus.at);burst(bx,by,['#ffffff',groundOf(bonus.id)],7,.5);float(bx,by,'BONUS','#ffffff',11);}
-  if(lucky)float(px,py-44,'LUCKY JUMP!','#5ee6d0',22);
-  if(t>=5||lucky||combo>=5)shake();
-  if(maxed){reveal(name(id),'Level 10! Merge it with a different Level 10. +✦25',itemIcon(id),'#FFD166',2400);party(5);chime([523,784,1046,1318,1568]);}
-  else if(isNew){reveal(name(id),'New! '+rar,itemIcon(id),col);chime(h>=6?[523,784,1046,1568]:[587,880,1174]);}
-  else if(bonus&&bonus.isNew)reveal(name(bonus.id),'New bonus! '+RARE(thOf(bonus.id))[0],itemIcon(bonus.id),RARE(thOf(bonus.id))[1],800);
-  navigator.vibrate?.(12+t*5);
+  tone(330*Math.pow(1.09,Math.min(combo,14)+xpL),.16);tone(660*Math.pow(1.09,Math.min(combo,14)),.12,.05);
+  if(bonus){const [bx,by]=centre(bonus.at);burst(bx,by,['#ffffff',groundOf(bonus.id)],7,.5);float(bx,by,'FREE TILE','#ffffff',11);}
+  if(L>=6||combo>=5)shake();
+  if(ten){reveal(name(id),'Level 10! Merge it with another Level 10. +✦25',itemIcon(id),'#FFD166',2400);party(5);chime([523,784,1046,1318,1568]);}
+  else if(isNew){reveal(name(id),'New! Level '+L,itemIcon(id),col);chime(h>=6?[523,784,1046,1568]:[587,880,1174]);}
+  navigator.vibrate?.(12+xpL*5);
 }
-/* two different tiles of the same level, 10 or higher, become one tile a level up */
+/* two different tiles of the same level, 10 or higher, become one dual tile a level up */
 function fuse(a,b){
-  const x=S.b[a],y=S.b[b],id=fuseId(x,y),isNew=discover(id),L=lv(id),h=thOf(id);
+  const id=resultId(S.b[a],S.b[b]),isNew=discover(id),L=lv(id),h=thOf(id);
   S.b[a]=null;S.b[b]=id;popAt=[b];sel=null;S.stat.merges++;if(isPiece(id))S.stat.forged++;
-  famsOf(id).forEach(f=>earn(f,L));S.chest=Math.min(CHEST,S.chest+5);S.dust+=L*5;
+  famsOf(id).forEach(f=>earn(f,Math.min(L,20)));S.chest=Math.min(CHEST,S.chest+5);S.dust+=Math.min(L,40)*5;
   if(S.stage===1)unlockHomes();
-  const fams=famsOf(id).filter(famOpen);drop1(b,fams.length?fams[Math.random()*fams.length|0]:famMade(anyMaker()),0);
-  gain(L*30);save();renderBoard();
+  freeTile(b,id);
+  gain(Math.min(L,20)*30);save();renderBoard();
   const [px,py]=centre(b),p=pal(h);burst(px,py,[p.a,p.b,'#FFD166','#ffffff'],120,1.6);float(px,py-30,'LEVEL '+L+'!','#FFD166',28);
-  reveal(name(id),(isNew?'New! ':'')+'Level '+L+' · +✦'+L*5,itemIcon(id),'#ff8ad8',2600);party(6);shake();chime([392,523,659,784,1046,1318]);
+  reveal(name(id),(isNew?'New! ':'')+'Level '+L,itemIcon(id),'#ff8ad8',2600);party(6);shake();chime([392,523,659,784,1046,1318]);
 }
 function drop(a,b){
   const u=S.b[a],v=S.b[b];
   if(same(u,v))return merge(a,b);
-  if(isItem(u)&&isItem(v)){if(canFuse(u,v))return guided()?null:fuse(a,b);
+  if(isItem(u)&&isItem(v)){if(canMerge(u,v))return guided()?null:fuse(a,b);
     if(lv(u)>=10&&lv(v)>=10&&lv(u)!==lv(v))toast('They must be the same level to merge');}
   if(guided()&&S.tut<TAPS.length)return;
   const x=S.b[a];S.b[a]=S.b[b];S.b[b]=x;sel=b;save();renderBoard();
@@ -706,14 +775,14 @@ function recipe(k){ /* each entry: [kind, what, count]. kind f = a Legendary of 
   if(k>FINAL)return [['f',EXTRA[k-FINAL-1][1],1],['f',EXTRA[k-FINAL-1][2],1]];
   return WOND.map((w,i)=>['p',12+i,2]);
 }
-const matches=([kind,what])=>Object.keys(S.lib).map(Number).filter(i=>S.lib[i]>0&&(kind==='f'?!isSpecial(i)&&famOf(i)===what&&tierOf(i)===9:isPiece(i)&&pieceOf(i)===what));
+const matches=([kind,what])=>Object.keys(S.lib).map(Number).filter(i=>S.lib[i]>0&&(kind==='f'?!isSpecial(i)&&famOf(i)===what&&lv(i)===10:isPiece(i)&&!extraOf(i)&&pieceOf(i)===what));
 const have=r=>matches(r).reduce((s,i)=>s+S.lib[i],0);
 const canForge=k=>recipe(k).every(r=>have(r)>=r[2]);
 /* how far along a Legendary is, counting every smaller copy you hold */
 function progress([kind,f]){
   if(kind!=='f')return 0;let u=0;
-  for(const v of S.b)if(isItem(v)&&famOf(v)===f)u+=2**tierOf(v);
-  for(const [i,n] of Object.entries(S.lib))if(!isSpecial(+i)&&famOf(+i)===f)u+=2**tierOf(+i)*n;
+  for(const v of S.b)if(isItem(v)&&!isSpecial(v)&&lv(v)<=10&&famOf(v)===f)u+=2**tierOf(v);
+  for(const [i,n] of Object.entries(S.lib))if(!isSpecial(+i)&&lv(+i)<=10&&famOf(+i)===f)u+=2**tierOf(+i)*n;
   return Math.min(1,u/512);
 }
 function forge(k){
@@ -895,7 +964,7 @@ function tap(x,y){
   else if(tool==='build'){spot=k;tone(480,.06);}
   else if(tool==='take'){if(!t)return toast('Nothing to pick up there');clearSpot(t);delete S.tiles[k];tone(260);}
   else if(tool==='style'){if(!has(t))return toast('Tap a tile to change its theme');
-    const next=Array.from({length:9},(_,n)=>{const h=(thOf(t.i)+n+1)%10;return isPiece(t.i)?mkP(pieceOf(t.i),h):isFused(t.i)?t.i-thOf(t.i)+h:mk(famOf(t.i),h,tierOf(t.i))}).find(i=>S.seen[i]);
+    const next=Array.from({length:9},(_,n)=>{const h=(thOf(t.i)+n+1)%10;return isPiece(t.i)?mkP(pieceOf(t.i),h)+extraOf(t.i)*RAISE:isFused(t.i)?t.i-thOf(t.i)+h:mk(famOf(t.i),h,tierOf(t.i))+extraOf(t.i)*RAISE}).find(i=>S.seen[i]);
     if(next===undefined)return toast('Find this in another theme to restyle it');t.i=next;burst(px,py,[pal(thOf(next)).a,'#ffffff'],18);tone(520);}
   else{if(pick===null||!S.lib[pick])return toast('Choose a tile below first');
     if(has(t)&&t.i===pick)return toast('That tile is already there');
@@ -946,7 +1015,7 @@ function renderMoon(){
   if(!list.includes(pick))pick=list.length?list[0]:null;
   const shown=list.slice(0,40);if(pick!==null&&!shown.includes(pick))shown.unshift(pick);
   const sc=T.scrollLeft;T.innerHTML=list.length?'':'<p>No tiles stored. Merge to find more.</p>';
-  shown.forEach(i=>T.append(button(`<img alt="${name(i)}" src="${itemIcon(i)}">×${S.lib[i]}`,'hx'+(i===pick&&tool==='place'?' on':''),()=>{pick=i;tool='place';renderMoon();})));
+  shown.forEach(i=>T.append(button(`<img alt="${name(i)}" src="${itemIcon(i)}">×${S.lib[i]}${badge(i)}`,'hx'+(i===pick&&tool==='place'?' on':''),()=>{pick=i;tool='place';renderMoon();})));
   T.scrollLeft=sc;T.hidden=tool==='build';$('#build').hidden=tool!=='build';if(tool==='build')renderBuild();hud();tutor();dirty=true;
 }
 const ptr=new Map();let moved=0,pinch=0;
