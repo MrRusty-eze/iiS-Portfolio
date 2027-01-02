@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<!-- © 2026 Internal Ink Softworks. All rights reserved. -->
+<html lang="en" style="background-color:#2A1E30">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily Workout Journal | Internal Ink Softworks</title>
+<meta name="description" content="A timed daily workout routine and check-in log that saves in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Internal Ink Softworks">
+<meta property="og:title" content="Daily Workout Journal | Internal Ink Softworks">
+<meta property="og:description" content="A timed daily workout routine and check-in log that saves in your browser.">
+<meta property="og:url" content="https://mrrusty-eze.github.io/iiS_Productions/workout-journal.html">
+<meta property="og:image" content="https://mrrusty-eze.github.io/iiS_Productions/logo.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Fraunces:wght@500;700&family=Montserrat:wght@400;600;700&family=Unbounded:wght@500;600&display=swap" rel="stylesheet">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#2D1036">
+<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="report-tab.css?v=2">
+<style>
+:root{--card:#302337;--acc:#90BBB3}
+#w{max-width:640px;margin:0 auto;padding:12px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0}
+button,input,select,textarea{font:inherit;color:var(--cream);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px}
+input,select,textarea{width:100%;box-sizing:border-box}input[type=checkbox]{width:22px;height:22px;flex:none}
+.r{display:flex;gap:10px;align-items:start;padding:8px 0;border-top:1px solid var(--line)}.r div{flex:1}small{opacity:.75}
+.now{outline:2px solid var(--acc)}#w h1{font-size:1.4rem;color:var(--acc)}#w nav button{margin-right:6px}
+</style>
+</head>
+<body class="" style="background-color:#2A1E30;color:#F1E2C6">
+<header class="site-header"><div class="wrap">
+<a class="brand" href="index.html">Internal Ink Softworks</a>
+<nav aria-label="Main"><ul class="site-nav"><li><a href="index.html">Home</a></li><li><a href="index.html#about">About</a></li><li><a href="index.html#work">Our work</a></li><li><a href="minecraft.html">Minecraft mods</a></li><li><a href="questionnaires.html">Questionnaires</a></li></ul></nav>
+</div></header>
+<main><div id="w">
+<h1>Daily Workout Journal</h1>
+<nav><button onclick="show('today')">Today</button><button onclick="show('log')">Log</button><button onclick="show('setup')">Routine</button></nav>
+<main id="m"></main>
+<a class="back" href="apps.html">← Back to apps</a></div></main>
+<script>
+const KEY='iis-workout-v1',$=id=>document.getElementById(id);
+const iso=(d=new Date())=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+let S={set:{start:'06:00',program:iso(),A:0,B:0,C:0,extra:''},days:{}},tab='today',date=iso(),timer;
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s)S=s}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){alert('This browser is not saving. Use Export.')}}
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt()+';');
+// [name, level 1, level 2, level 3]
+const W={
+A:[['Squat','Chair squat 2×8–12','Goblet squat 3×10–15','Backpack squat 3×8–12'],['Hip hinge','Unloaded 2×10','Dumbbells 3×10–15','Backpack/band 3×8–12'],['Push-up','Wall/incline 2×8–12','Floor 3×6–12','Harder variation 3×8–15'],['Row','Light band 2×10–12','Dumbbell 3×10–15 each','Heavier 3×8–15'],['Single leg','Supported split squat 2×6 each','Reverse lunge 2–3×8 each','Weighted lunge 3×8–10 each'],['Farmer carry','3×20 sec','3×30–45 sec','Heavier load, safely']],
+B:[['Walk','15–20 min','Brisk 20–35 min','Brisk/hilly 35–50 min'],['Step-ups','2×6 each','2×8–10 each','3×10 each'],['Footwork + balance','3×20 sec','4×20 sec','Faster 4×20 sec'],['Shadowboxing','3×1 min','4×1 min','5×1–2 min'],['Run/walk (only if pain-free)','Walk 3 min + jog 30 sec, up to 5×','Walk 2 + jog 1, up to 8×','Walk 1 + jog 3, up to 6×']],
+C:[['Sustained walk','15–25 min','30–45 min','45–75 min'],['Lift and set down','Light pack 2×5','Moderate 3×5','Heavier 3×6–8'],['Carry','3×20 sec','3×30–45 sec','Longer / light pack'],['Floor-to-stand','2 reps with support','3 reps','3–5 reps']],
+R:[['Gentle walk','10 min','15 min','20 min'],['Mobility + breathing','5 min','10 min','10 min']]};
+const NAMES={A:'Strength',B:'Endurance',C:'Field skills',R:'Recovery'};
+function plan(d){const day=new Date(d+'T12:00').getDay();return ['R','A','B','C','A','B','C'][day]}
+function steps(d,ready){let k=ready=='Red'?'R':plan(d);const l=S.set[k]||0;
+ const t=[['Wake, bathroom, get dressed',10],['Warm-up: march + mobility',5],...(ready=='Red'?[]:W[k].map(x=>[x[0]+': '+x[l+1],k=='B'&&x[0]=='Walk'?20:k=='C'&&x[0]=='Sustained walk'?25:5])),...(k=='R'&&ready=='Red'?[['Rest. Seek medical care for chest pain, fainting or unusual breathlessness',5]]:[]),...S.set.extra.split('\n').filter(x=>x.trim()&&ready!='Red').map(x=>[x.trim(),5]),['Cool-down: easy breathing',5],['Shower',20]];
+ return{k,t}}
+function day(){return S.days[date]||={ready:'Green',done:{},sleep:'',energy:'',pain:'',rpe:'',notes:''}}
+function upd(k,v){day()[k]=v;save();if(k=='ready')draw()}
+function tick(name,on){const d=day();d.done[name]=on;const {k,t}=steps(date,d.ready);d.workout=NAMES[k];d.total=t.length;d.count=t.filter(x=>d.done[x[0]]).length;save();draw()}
+function run(min,b){clearInterval(timer);const end=Date.now()+min*6e4;timer=setInterval(()=>{const s=Math.max(0,Math.ceil((end-Date.now())/1000));b.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(!s){clearInterval(timer);b.textContent='Done';navigator.vibrate?.(500)}},250)}
+const field=(k,label,type='number')=>`<label>${label}<input type="${type}" value="${esc(day()[k])}" onchange="upd('${k}',this.value)"></label>`;
+function draw(){clearInterval(timer);let h='';
+if(tab=='today'){const d=S.days[date]||{ready:'Green',done:{}},{k,t}=steps(date,d.ready);let [hh,mm]=S.set.start.split(':');let min=+hh*60+ +mm;const n=new Date(),nm=n.getHours()*60+n.getMinutes();
+ const week=Math.floor((new Date(date)-new Date(S.set.program))/6048e5)+1;
+ h=`<div class="c"><input type="date" value="${date}" onchange="date=this.value||iso();draw()"><p><b>${NAMES[k]}</b> · week ${week}${week>0&&week%4==0?' · Deload: do about 25% less':''}</p><label>How do you feel?<select onchange="upd('ready',this.value)">${['Green','Yellow','Red'].map((x,i)=>`<option value="${x}" ${d.ready==x?'selected':''}>${x} – ${['normal','tired or sore: do fewer sets','pain, dizzy or unwell: no workout'][i]}</option>`).join('')}</select></label></div><div class="c">`;
+ t.forEach(([name,len])=>{const a=min;min+=len;const clock=new Date(2000,0,1,0,a).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+  h+=`<div class="r ${date==iso()&&nm>=a&&nm<min?'now':''}"><input type="checkbox" ${d.done[name]?'checked':''} data-n="${esc(name)}" onchange="tick(this.dataset.n,this.checked)"><div>${esc(name)}<br><small>${clock} · ${len} min</small></div><button onclick="run(${len},this)">Timer</button></div>`});
+ h+=`</div><div class="c">${field('sleep','Sleep (hours)')}${field('energy','Energy (1–10)')}${field('pain','Pain (0–10)')}${field('rpe','Effort after (1–10)')}<label>Notes<textarea onchange="upd('notes',this.value)">${esc(d.notes)}</textarea></label></div>`}
+if(tab=='log'){h=`<div class="c"><button onclick="exp('json')">Export backup</button> <button onclick="exp('csv')">Export CSV</button><p>Import a backup<input type="file" accept=".json" onchange="imp(this.files[0])"></p></div>`+(Object.keys(S.days).sort().reverse().map(k=>{const d=S.days[k];return `<div class="c"><b>${esc(k)}</b> · ${esc(d.workout||'Check-in')} · ${+d.count||0}/${+d.total||0} done<br><small>${esc(d.ready)} · sleep ${esc(d.sleep||'–')} · energy ${esc(d.energy||'–')} · pain ${esc(d.pain||'–')} · effort ${esc(d.rpe||'–')}<br>${esc(d.notes)}</small></div>`}).join('')||'<p>No entries yet.</p>')}
+if(tab=='setup'){const s=S.set,f=(k,l,t)=>`<label>${l}<input type="${t}" value="${esc(s[k])}" onchange="S.set.${k}=this.value||S.set.${k};save()"></label>`;
+ h=`<div class="c">${f('start','Wake / start time','time')}${f('program','Program start date','date')}${['A','B','C'].map(k=>`<label>${NAMES[k]} level<select onchange="S.set.${k}=+this.value;save()">${[0,1,2].map(i=>`<option value="${i}" ${s[k]==i?'selected':''}>Level ${i+1}</option>`).join('')}</select></label>`).join('')}<label>My extra steps, one per line (pets, PT, habits)<textarea rows="4" onchange="S.set.extra=this.value;save()">${esc(s.extra)}</textarea></label></div><p><small>General fitness plan, not medical advice. Stop for sharp or worsening pain.</small></p>`}
+$('m').innerHTML=h}
+function show(t){tab=t;draw()}
+function exp(type){let text=JSON.stringify(S,null,2);if(type=='csv'){const c=['workout','ready','count','total','sleep','energy','pain','rpe','notes'];const q=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};text=['date,'+c,...Object.keys(S.days).sort().map(k=>[k,...c.map(x=>S.days[k][x])].map(q).join(','))].join('\n')}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text]));a.download='workout-journal-'+iso()+'.'+type;a.click()}
+async function imp(file){try{const x=JSON.parse(await file.text());if(!x.days||!x.set)throw 0;S={set:{...S.set,...x.set},days:{...S.days,...x.days}};save();draw();alert('Imported.')}catch(e){alert('That is not a journal backup file.')}}
+draw();
+</script>
+<footer class="site-footer"><div class="wrap">&copy; 2026 Internal Ink Softworks. All rights reserved. &middot; <a href="privacy.html">Privacy</a></div></footer>
+<a class="report-tab" href="feedback.html"><span class="long">Report an issue / Request a change</span><span class="short">Report / Request</span></a>
+</body>
+</html>
